@@ -138,6 +138,7 @@ function Cart() {
   // dashboards alongside the order.
   const [contactPhone, setContactPhone] = useState(authUser?.mobile || "");
   const [phoneError, setPhoneError] = useState("");
+  const [followupConsent, setFollowupConsent] = useState({ ticked: false, version: "" });
   // AuthContext resolves the user after first paint, so seed the contact
   // field once the profile mobile arrives — but never clobber what the
   // customer has already typed.
@@ -688,7 +689,7 @@ function Cart() {
 
   const handlePlaceOrder = usePlaceOrder({
     navigate, isGuest, isLoggedIn, authUser, clearCart, dineInOrderingOff, isTakeaway,
-    selectedTime, selectedDay, setTimeError, contactPhone, setPhoneError,
+    selectedTime, selectedDay, setTimeError, contactPhone, setPhoneError, followupConsent,
     deliveryActive, quoteState, quoteMessage, deliveryAddress, measuredDelivery,
     selectedSlabIndex, selectedSlab, setDeliveryError, setBranchError, deliveryConfig,
     deliveryCoords, deliveryFee, subtotal, finalTakeawayTotal, cartItems, couponDiscount,
@@ -827,7 +828,7 @@ function Cart() {
 
         <PickupTimeSection isTakeaway={isTakeaway} timeError={timeError} setTimeError={setTimeError} branchError={branchError} selectedDay={selectedDay} setSelectedDay={setSelectedDay} selectedTime={selectedTime} setSelectedTime={setSelectedTime} currentTimeSlots={currentTimeSlots} timeOffers={timeOffers} />
 
-        <ContactPhoneSection isTakeaway={isTakeaway} phoneError={phoneError} contactPhone={contactPhone} setContactPhone={setContactPhone} setPhoneError={setPhoneError} />
+        <ContactPhoneSection isTakeaway={isTakeaway} phoneError={phoneError} contactPhone={contactPhone} setContactPhone={setContactPhone} setPhoneError={setPhoneError} followupConsent={followupConsent} setFollowupConsent={setFollowupConsent} />
 
         <DeliverySection isTakeaway={isTakeaway} deliveryConfig={deliveryConfig} deliveryLocked={deliveryLocked} deliveryActive={deliveryActive} setWantsDelivery={setWantsDelivery} setDeliveryError={setDeliveryError} deliveryMinOrder={deliveryMinOrder} deliveryShortfall={deliveryShortfall} handleUseMyLocation={handleUseMyLocation} isLocating={isLocating} deliveryAddress={deliveryAddress} handleDeliveryAddressChange={handleDeliveryAddressChange} quoteState={quoteState} measuredDelivery={measuredDelivery} quoteMessage={quoteMessage} selectedSlabIndex={selectedSlabIndex} setSelectedSlabIndex={setSelectedSlabIndex} deliveryError={deliveryError} />
 

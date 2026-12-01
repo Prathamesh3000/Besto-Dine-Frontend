@@ -130,6 +130,8 @@ const AdminLayoutInner = () => {
     { name: 'Offers',     path: '/admin/offers',    icon: 'fi fi-rr-badge-percent',      permission: null,           feature: 'couponPromotions' },
     { name: 'Staff',      path: '/admin/staff',     icon: 'fi fi-rs-users',              permission: 'manageStaff',  feature: null },
     { name: 'CRM',        path: '/admin/crm',       icon: 'fi fi-rr-circle-user',        permission: 'crm',          feature: 'crm' },
+    // Customer Follow-up: consented customers + consent capture. Shown with a PRO badge when the plan lacks the module.
+    { name: 'Customer Follow-up', path: '/admin/followup', icon: 'fi fi-rr-comment-alt', permission: 'followup', feature: 'customerFollowup' },
     { name: 'Inventory',  path: '/admin/inventory', icon: 'fi fi-rr-box',                permission: null,           feature: 'inventory' },
     { name: 'Bookings',   path: '/admin/bookings',  icon: 'fi fi-rr-calendar-check',     permission: 'reservation',  feature: 'advanceBookingTable' },
     // Incentives: hidden (not PRO-badged) when the plan lacks the module,

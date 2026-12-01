@@ -48,6 +48,8 @@ describe('PlanFormModal tier / trial / card fields', () => {
     // No trial by default: structured object + synced legacy mirror.
     expect(payload.trial).toEqual({ enabled: false, durationDays: 14 })
     expect(payload.trialDays).toBe(0)
+    // Customer Follow-up quota: integer >= 0, defaults to 0 (no messages).
+    expect(payload.limits.messagesPerMonth).toBe(0)
     expect(payload.badge).toBe('')
     expect(payload.highlights).toEqual([])
   })
@@ -163,5 +165,24 @@ describe('PlanFormModal tier / trial / card fields', () => {
     await submit()
     expect(await screen.findByText(/Badge must be 40 characters or fewer/)).toBeInTheDocument()
     expect(api.post).not.toHaveBeenCalled()
+  })
+})
+
+describe('PlanFormModal Follow-up messages per month', () => {
+  test('field is sent inside limits as an integer, never negative', async () => {
+    api.post.mockResolvedValue({ data: { success: true, data: {} } })
+    render(<PlanFormModal onClose={() => {}} onSaved={() => {}} />)
+    type('plan-name', 'Gold')
+    type('plan-price', '999')
+    type('plan-tier', '30')
+    const field = screen.getByLabelText('Customer Follow-up messages per month')
+    expect(field.value).toBe('0')
+    expect(screen.getByText(/Provider messages only; wa\.me links are not counted/)).toBeInTheDocument()
+    fireEvent.change(field, { target: { value: '-5' } })
+    expect(field.value).toBe('0')
+    fireEvent.change(field, { target: { value: '500' } })
+    await submit()
+    await waitFor(() => expect(api.post).toHaveBeenCalled())
+    expect(api.post.mock.calls[0][1].limits.messagesPerMonth).toBe(500)
   })
 })

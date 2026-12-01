@@ -1,4 +1,5 @@
 import React from "react";
+import FollowupConsentCheckbox from "../../../Components/Common/FollowupConsentCheckbox";
 
 
 export default function ContactPhoneSection({
@@ -7,6 +8,8 @@ export default function ContactPhoneSection({
   contactPhone,
   setContactPhone,
   setPhoneError,
+  followupConsent,
+  setFollowupConsent,
 }) {
   return (
     <>
@@ -49,6 +52,15 @@ export default function ContactPhoneSection({
               <p role="alert" className="mt-2 text-xs text-red-600 flex items-center gap-1 font-varela">
                 <span aria-hidden="true">⚠</span>{phoneError}
               </p>
+            )}
+            {/* Separate from, and not implied by, the order-call number above. */}
+            {setFollowupConsent && (
+              <FollowupConsentCheckbox
+                id="checkout-followup-consent"
+                variant="compact"
+                value={!!followupConsent?.ticked}
+                onChange={(ticked, version) => setFollowupConsent({ ticked, version })}
+              />
             )}
           </section>
         )}

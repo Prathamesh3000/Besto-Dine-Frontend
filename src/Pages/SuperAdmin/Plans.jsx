@@ -248,6 +248,7 @@ const FEATURE_LABELS = {
     whiteLabelBranding: 'Own branding',
     incentives: 'Staff incentives',
     publicApi: 'API & webhooks',
+    customerFollowup: 'Customer follow-up',
 };
 
 const PlanCard = ({ plan: p, isFullSuperAdmin, onEdit, onToggle, onDelete, onPush }) => {

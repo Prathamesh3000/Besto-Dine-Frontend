@@ -26,7 +26,7 @@
  */
 
 import { useEffect, useState, useCallback } from 'react';
-import { isDineInLocked, isTablelessDineIn } from '../utils/dineInSession';
+import { isDineInLocked, isTablelessDineIn, isScanOrderExpired } from '../utils/dineInSession';
 import { isGuestSessionExpired } from '../utils/guestSession';
 
 /** Every key whose change should re-derive the session. */
@@ -39,6 +39,7 @@ const WATCHED_KEYS = new Set([
     'isGuest',
     'guest_bill_paid_at',
     'dineInBillSettled',
+    'scanOrderExpired',
 ]);
 
 function readLS(key) {
@@ -74,7 +75,10 @@ export function readCustomerSession() {
     // A guest whose 24h window has lapsed has no usable session left —
     // the backend will 401 every action — so treat them as unable to
     // act rather than letting them fill a cart that cannot be placed.
-    const sessionUsable = !guestExpired;
+    // A table session that ran out without an order leaves the menu
+    // browse-only until a fresh scan (utils/dineInSession).
+    const scanExpired = isScanOrderExpired();
+    const sessionUsable = !guestExpired && !scanExpired;
 
     return {
         phase,

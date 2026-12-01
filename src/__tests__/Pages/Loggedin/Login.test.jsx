@@ -13,6 +13,7 @@ vi.mock('@/utils/api', () => ({
   publicAPI: { getRestaurantBySlug: vi.fn(() => Promise.resolve({ data: { data: { name: 'Cafe Uno' } } })), listRestaurants: vi.fn(() => Promise.resolve({ data: { data: [] } })) },
 }))
 vi.mock('@/utils/tenant', () => ({ getActiveTenantSlug: () => 'cafe-uno', activeRestaurantPath: () => '/cafe-uno' }))
+vi.mock('@/utils/followupConsentApi', () => ({ getConsentText: vi.fn(() => Promise.resolve({ success: true, version: 'v1', text: 'Send me offers from Cafe Uno.' })) }))
 vi.mock('@/utils/googleSignIn', () => ({ isGoogleSignInAvailable: () => false }))
 vi.mock('@/Components/Common/GoogleSignInButton', () => ({ default: () => null }))
 vi.mock('@/Components/Common/ForgotPasswordModal', () => ({ default: () => null }))
@@ -101,6 +102,36 @@ describe('Customer Login — sign in', () => {
     expect(localStorage.getItem('dineInTable')).not.toBeNull()
   })
 
+  test('QR-scan "Continue as Guest" occupies the scanned table (the scan itself no longer does)', async () => {
+    localStorage.setItem('fromQrScan', 'true')
+    localStorage.setItem('dineInTable', JSON.stringify({ _id: 'tbl7', name: '7' }))
+    const user = await renderLogin()
+    await user.click(screen.getByRole('button', { name: /continue as guest/i }))
+    const buttons = await screen.findAllByRole('button', { name: /continue as guest/i })
+    await user.click(buttons[buttons.length - 1])
+    await screen.findByText('customer-home')
+    expect(auth.setGuestMode).toHaveBeenCalled()
+    expect(api.post).toHaveBeenCalledWith('/tables/tbl7/occupy')
+  })
+
+  test('after a table session expired with no order: "Browse the menu" enters browse-only (no table, no occupy call)', async () => {
+    localStorage.setItem('scanOrderExpired', '1')
+    api.post.mockClear()
+    const user = await renderLogin()
+    expect(screen.queryByRole('button', { name: /^Continue as Guest$/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Browse the menu' }))
+    await screen.findByText('customer-home')
+    expect(auth.setGuestMode).toHaveBeenCalled()
+    expect(api.post).not.toHaveBeenCalled()
+    expect(localStorage.getItem('dineInTable')).toBeNull()
+    expect(localStorage.getItem('scanOrderExpired')).toBe('1') // still browse-only
+  })
+
+  test('without an expired session the "Browse the menu" button is not offered', async () => {
+    await renderLogin()
+    expect(screen.queryByRole('button', { name: 'Browse the menu' })).not.toBeInTheDocument()
+  })
+
   test.each([
     [{ success: false, message: 'Invalid email or password' }, 'Invalid email or password'],
     [{ success: false }, 'Login failed. Please check your credentials.'],
@@ -137,5 +168,45 @@ describe('Customer Login — register validation', () => {
     expect(screen.getByText('Email is required')).toBeInTheDocument()
     expect(screen.getByText('Please confirm your password')).toBeInTheDocument()
     expect(auth.register).not.toHaveBeenCalled()
+  })
+})
+
+describe('Customer Login - register follow-up consent', () => {
+  async function reachStep2() {
+    const user = await renderLogin()
+    await user.click(screen.getAllByRole('button', { name: /Create (an )?account|Sign up|Register/i })[0])
+    await user.type(screen.getByLabelText('Full name'), 'Asha Rao')
+    await user.type(screen.getByLabelText('Email address'), 'asha@x.in')
+    await user.type(screen.getByLabelText('Password'), 'Str0ng#Pass1')
+    await user.type(screen.getByLabelText('Confirm password'), 'Str0ng#Pass1')
+    await user.click(screen.getByRole('button', { name: /Next|Continue/i }))
+    await user.type(await screen.findByLabelText('Mobile number'), '9876543210')
+    await screen.findByRole('checkbox', { name: /Terms of Service/ })
+    return user
+  }
+
+  test('the offers checkbox is unticked, separate from terms, and register omits consent when untouched', async () => {
+    auth.register.mockResolvedValue({ success: true })
+    const user = await reachStep2()
+    const offers = await screen.findByRole('checkbox', { name: 'Send me offers from Cafe Uno.' })
+    expect(offers).not.toBeChecked()
+    await user.click(screen.getByRole('checkbox', { name: /Terms of Service/ }))
+    expect(offers).not.toBeChecked() // terms never implies consent
+    await user.click(screen.getByRole('button', { name: /Create|Sign up|Register/i }))
+    await waitFor(() => expect(auth.register).toHaveBeenCalledTimes(1))
+    const payload = auth.register.mock.calls[0][0]
+    expect(payload).toMatchObject({ email: 'asha@x.in', mobile: '9876543210' })
+    expect(payload).not.toHaveProperty('followupConsent')
+    expect(payload).not.toHaveProperty('followupConsentVersion')
+  })
+
+  test('ticked: register carries followupConsent:true and the server version', async () => {
+    auth.register.mockResolvedValue({ success: true })
+    const user = await reachStep2()
+    await user.click(await screen.findByRole('checkbox', { name: 'Send me offers from Cafe Uno.' }))
+    await user.click(screen.getByRole('checkbox', { name: /Terms of Service/ }))
+    await user.click(screen.getByRole('button', { name: /Create|Sign up|Register/i }))
+    await waitFor(() => expect(auth.register).toHaveBeenCalledTimes(1))
+    expect(auth.register.mock.calls[0][0]).toMatchObject({ followupConsent: true, followupConsentVersion: 'v1' })
   })
 })

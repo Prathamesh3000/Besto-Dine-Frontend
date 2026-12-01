@@ -17,6 +17,8 @@ import { resolveImageUrl } from "../../utils/image";
 import toast from "react-hot-toast";
 import { sanitizeMobileInput } from "../../utils/mobile";
 import { IMAGE_ACCEPT, isImageFile } from '../../utils/imageFile';
+import { getActiveTenantSlug } from '../../utils/tenant';
+import { getMyFollowup, updateMyFollowup } from '../../utils/followupConsentApi';
 
 const fallbackAvatar = (name) =>
   `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'U')}&background=FE8301&color=fff&size=128`;
@@ -100,6 +102,126 @@ function Field({ id, label, required, optional, optionalLabel, error, hint, chil
         <p className="text-[11px] text-[#8D848F] mt-1 font-varela">{hint}</p>
       ) : null}
     </div>
+  );
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// Per-restaurant offers consent. Separate from the global dob / anniversary
+// fields above: these are month + day only, stored for this restaurant, and
+// only while the customer is opted in. Has its own Save button.
+function OffersSection() {
+  const [slug] = useState(() => { try { return getActiveTenantSlug() || ''; } catch { return ''; } });
+  const [data, setData] = useState(null);
+  const [granted, setGranted] = useState(false);
+  const [bd, setBd] = useState({ month: '', day: '' });
+  const [an, setAn] = useState({ month: '', day: '' });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return undefined;
+    let alive = true;
+    getMyFollowup().then((d) => {
+      if (!alive || !d || d.success === false) return;
+      setData(d);
+      setGranted(d.consent?.status === 'granted');
+      setBd({ month: d.birthday?.month ? String(d.birthday.month) : '', day: d.birthday?.day ? String(d.birthday.day) : '' });
+      setAn({ month: d.anniversary?.month ? String(d.anniversary.month) : '', day: d.anniversary?.day ? String(d.anniversary.day) : '' });
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [slug]);
+
+  if (!slug || !data) return null;
+
+  const md = (v) => (v.month && v.day ? { month: Number(v.month), day: Number(v.day) } : null);
+  const half = (v) => (!!v.month !== !!v.day);
+
+  const save = async () => {
+    if (granted && (half(bd) || half(an))) {
+      toast.error('Choose both a month and a day, or leave both empty.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const body = granted
+        ? { granted: true, version: data.consentText?.version, birthday: md(bd), anniversary: md(an) }
+        : { granted: false };
+      const res = await updateMyFollowup(body);
+      if (res && res.success === false) throw new Error(res.message || 'failed');
+      setData((d) => ({ ...d, consent: { ...(d.consent || {}), status: granted ? 'granted' : 'withdrawn' } }));
+      if (!granted) { setBd({ month: '', day: '' }); setAn({ month: '', day: '' }); }
+      toast.success(granted ? 'Your offer preferences are saved.' : 'You will no longer receive offers from this restaurant.');
+    } catch (e) {
+      toast.error(e?.response?.data?.message || 'Could not save your offer preferences. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const pick = (label, idPrefix, val, set) => (
+    <div>
+      <p className="text-[13px] font-semibold text-[#1A181B] font-varela mb-1.5">{label}</p>
+      <div className="grid grid-cols-2 gap-3">
+        <select
+          id={`${idPrefix}-month`}
+          aria-label={`${label} month`}
+          disabled={!granted}
+          value={val.month}
+          onChange={(e) => set((v) => ({ ...v, month: e.target.value }))}
+          className="h-12 px-3 bg-[#F9F9F9] border border-[#EEEEEE] rounded-xl text-[15px] font-varela disabled:opacity-50"
+        >
+          <option value="">Month</option>
+          {MONTHS.map((m, i) => <option key={m} value={String(i + 1)}>{m}</option>)}
+        </select>
+        <select
+          id={`${idPrefix}-day`}
+          aria-label={`${label} day`}
+          disabled={!granted}
+          value={val.day}
+          onChange={(e) => set((v) => ({ ...v, day: e.target.value }))}
+          className="h-12 px-3 bg-[#F9F9F9] border border-[#EEEEEE] rounded-xl text-[15px] font-varela disabled:opacity-50"
+        >
+          <option value="">Day</option>
+          {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={String(i + 1)}>{i + 1}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+
+  return (
+    <Section icon={Heart} title="Offers from this restaurant" subtitle={data.restaurant?.name || ''}>
+      <label className="flex items-start gap-3 cursor-pointer">
+        <input
+          id="followup-optin"
+          type="checkbox"
+          role="switch"
+          checked={granted}
+          onChange={(e) => setGranted(e.target.checked)}
+          className="mt-1 w-4 h-4 rounded border-[#D4D7CE] text-[#FF9B0B]"
+        />
+        <span className="text-[13px] text-[#645E66] font-varela leading-[1.5]">
+          {data.consentText?.text || 'Send me offers from this restaurant'}
+        </span>
+      </label>
+      <p className="text-[11.5px] text-[#8D848F] font-varela" data-testid="followup-status">
+        {granted === (data.consent?.status === 'granted') && data.consent?.status === 'granted'
+          ? `You are opted in${data.consent?.since ? ` since ${new Date(data.consent.since).toLocaleDateString()}` : ''}.`
+          : data.consent?.status === 'granted' ? 'You are opted in. Save to apply your change.' : 'You are not receiving offers.'}
+      </p>
+      {pick('Birthday', 'followup-birthday', bd, setBd)}
+      {pick('Anniversary', 'followup-anniversary', an, setAn)}
+      <p className="text-[11px] text-[#8D848F] font-varela">
+        Month and day only, shared with this restaurant only while you are opted in. This does not change the date fields above.
+      </p>
+      <button
+        type="button"
+        onClick={save}
+        disabled={saving}
+        className="h-11 px-5 rounded-xl bg-[#FE8301] text-white text-[14px] font-semibold disabled:opacity-60"
+      >
+        {saving ? 'Saving...' : 'Save offer preferences'}
+      </button>
+    </Section>
   );
 }
 
@@ -600,6 +722,8 @@ function EditProfile() {
             </Field>
           </div>
         </Section>
+
+        <OffersSection />
 
         {/* Spacer so last card isn't hidden behind sticky bar */}
         <div className="h-2" />

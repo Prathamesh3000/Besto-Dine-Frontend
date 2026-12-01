@@ -28,6 +28,7 @@ export const FEATURE_LABELS = {
     revenueAnalytics:    'Revenue Analytics',
     incentives:          'Staff Incentives',
     publicApi:           'API Keys & Webhooks',
+    customerFollowup:    'Customer Follow-up',
 };
 
 // Levels of the tiered revenueAnalytics module.

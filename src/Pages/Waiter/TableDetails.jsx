@@ -98,6 +98,9 @@ const TableDetails = () => {
 
     const [loading, setLoading] = useState(true);
     const [activeOrder, setActiveOrder] = useState(null);
+    // Ids of every unpaid order on this table — socket events for ANY of them
+    // refresh the screen, not just the most recent one.
+    const [tableOrderIds, setTableOrderIds] = useState([]);
     const [orderList, setOrderList] = useState([]); // Currently active items
     const [deliveredItems, setDeliveredItems] = useState([]); // Past/Served items
     const [areas, setAreas] = useState([]);
@@ -171,11 +174,28 @@ const TableDetails = () => {
             const res = await waiterAPI.getActiveOrderByTable(tableId);
             if (res.data.success && res.data.order) {
                 setActiveOrder(res.data.order);
-                const items = res.data.order.items || [];
-                setOrderList(items.filter(i => ['new', 'preparing', 'ready'].includes(res.data.order.status)));
-                setDeliveredItems(items.filter(i => i.status === 'served' || res.data.order.status === 'served'));
+                // The table can hold several unpaid orders (appending to a READY
+                // order, or a repeat, creates a separate one). Show the items of
+                // all of them, each tagged with its own order's status / id, not
+                // just the most recent order's. Falls back to the single order if
+                // the list call fails.
+                let orders = [res.data.order];
+                try {
+                    const listRes = await waiterAPI.getActiveOrdersByTable(tableId);
+                    const list = listRes.data?.orders;
+                    if (listRes.data?.success && Array.isArray(list) && list.length) {
+                        orders = [...list].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+                    }
+                } catch { /* keep the single order */ }
+                setTableOrderIds(orders.map(o => String(o._id)));
+                const tagged = (o) => (o.items || []).map(i => ({ ...i, __orderStatus: o.status, __orderId: o._id }));
+                setOrderList(orders.flatMap(o => (
+                    ['new', 'preparing', 'ready'].includes(o.status) ? tagged(o) : []
+                )));
+                setDeliveredItems(orders.flatMap(o => tagged(o).filter(i => i.status === 'served' || o.status === 'served')));
             } else {
                 setActiveOrder(null);
+                setTableOrderIds([]);
                 setOrderList([]);
                 setDeliveredItems([]);
             }
@@ -247,16 +267,19 @@ const TableDetails = () => {
     // backend fires `order:appended` + `order:updated`. Refetch so the
     // "Added later" section lights up without the waiter having to pull
     // the page down.
+    const isThisTablesOrder = (orderId) => Boolean(orderId) && (
+        String(orderId) === String(activeOrder?.orderId)
+        || String(orderId) === String(activeOrder?._id)
+        || tableOrderIds.includes(String(orderId))
+    );
     useSocketEvent('order:appended', (payload) => {
-        if (!payload?.orderId || !activeOrder?.orderId) return;
-        if (String(payload.orderId) !== String(activeOrder.orderId)) return;
+        if (!isThisTablesOrder(payload?.orderId)) return;
         const names = (payload.addedItems || []).map(i => i?.name).filter(Boolean).slice(0, 2).join(', ');
         toast.success(`New item${(payload.addedItems || []).length === 1 ? '' : 's'} added${names ? `: ${names}` : ''}`, { icon: '🍽️' });
         fetchActiveOrder();
     });
     useSocketEvent('order:updated', (payload) => {
-        if (!payload?.orderId || !activeOrder?.orderId) return;
-        if (String(payload.orderId) !== String(activeOrder.orderId)) return;
+        if (!isThisTablesOrder(payload?.orderId)) return;
         fetchActiveOrder();
     });
 
@@ -272,11 +295,13 @@ const TableDetails = () => {
         }
 
         try {
+            // The item may belong to an earlier order on this table, not the latest.
+            const sourceOrderId = itemToRepeat.__orderId || activeOrder._id;
             const res = await waiterAPI.repeatItem(
-                activeOrder._id, itemToRepeat._id, repeatQty,
-                repeatKeys.get(`repeat:${activeOrder._id}:${itemToRepeat._id}`, repeatQty),
+                sourceOrderId, itemToRepeat._id, repeatQty,
+                repeatKeys.get(`repeat:${sourceOrderId}:${itemToRepeat._id}`, repeatQty),
             );
-            repeatKeys.reset(`repeat:${activeOrder._id}:${itemToRepeat._id}`);
+            repeatKeys.reset(`repeat:${sourceOrderId}:${itemToRepeat._id}`);
             if (res.data.success) {
                 toast.success('Item added to order');
                 fetchActiveOrder();
@@ -610,7 +635,7 @@ const TableDetails = () => {
                                     </div>
                                     <div className={`px-[6px] py-[4px] rounded-[60px] gap-[4px] flex items-center shadow-sm ${isLate ? 'bg-[#FFEBDB] text-[#FE8301]' : 'bg-[#FFEFD0] text-[#FFB02E]'}`}>
                                         <Clock3 size={10} strokeWidth={3} />
-                                        <span className="text-[11px] font-[600] uppercase">{isLate ? 'New' : activeOrder.status}</span>
+                                        <span className="text-[11px] font-[600] uppercase">{isLate ? 'New' : (item.__orderStatus || activeOrder.status)}</span>
                                     </div>
                                 </div>
                                 <div className="flex items-end justify-between mt-2">

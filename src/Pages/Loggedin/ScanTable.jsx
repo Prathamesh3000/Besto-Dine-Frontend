@@ -16,7 +16,14 @@ import {
 import api from '../../utils/api';
 import { useAuth } from '../../Context/AuthContext';
 import { setActiveTenant, clearActiveTenant, activeRestaurantPath } from '../../utils/tenant';
-import { clearDineInLock, clearTablelessDineIn, markTablelessDineIn } from '../../utils/dineInSession';
+import {
+  clearDineInLock,
+  clearTablelessDineIn,
+  markTablelessDineIn,
+  clearScanOrderExpired,
+  isScanOrderExpired,
+  getScanOrderWindowMinutes,
+} from '../../utils/dineInSession';
 import { isTokenMode } from '../../utils/customerOrdering';
 import { resolveImageUrl } from '../../utils/image';
 
@@ -38,6 +45,9 @@ function clearStaleSession() {
   localStorage.removeItem('guest_cart_reset');
   localStorage.removeItem('cart');
   localStorage.removeItem('scanToken');
+  // A fresh table scan is a new visit: lift browse-only mode (the previous
+  // scan ran out of time without an order).
+  clearScanOrderExpired();
   clearActiveTenant();
 }
 
@@ -134,6 +144,10 @@ function ScanTable() {
         // can prove the browser actually scanned this table. The api.js
         // interceptor reads this and attaches X-Scan-Token on every
         // request; backend createOrder validates it for guest dine-in.
+        // How long this scan has to place a first order (server-configured).
+        if (Number(data.orderWindowMinutes) > 0) {
+          localStorage.setItem('scanOrderWindowMinutes', String(data.orderWindowMinutes));
+        }
         if (data.scanToken) {
           localStorage.setItem('scanToken', data.scanToken);
           // A fresh table scan is a new visit — any "guest mode is over"
@@ -146,8 +160,9 @@ function ScanTable() {
         // window, the overlay auto-exits the guest back to landing.
         localStorage.setItem('scanSessionStart', Date.now().toString());
 
-        // Note: table status is updated to 'occupied' when the order is created (orderController),
-        // not here, since this page runs without auth after session cleanup.
+        // Note: scanning does not occupy the table. It becomes occupied when
+        // the diner logs in (POST /tables/:id/claim), continues as guest
+        // (POST /tables/:id/occupy) or places an order.
 
         setTable(data);
         setStatus('success');
@@ -201,13 +216,19 @@ function ScanTable() {
     // Token-number restaurant (§12.2): there is no table to scan — offer
     // the tableless dine-in entry instead of a dead end.
     const tokenMode = isTokenMode();
+    // The previous scan ran out of time without an order: browse-only.
+    const sessionExpired = !tokenMode && isScanOrderExpired();
     const heading = tokenMode
       ? 'No table needed here'
+      : sessionExpired
+      ? 'Your table session ended'
       : reason === 'table_removed'
       ? 'This table is no longer available'
       : 'Scan your table to order';
     const body = tokenMode
       ? 'This restaurant works with token numbers. Order from the menu and collect your food at the counter when your token is called.'
+      : sessionExpired
+      ? `No order was placed within ${getScanOrderWindowMinutes()} minutes of scanning. You can keep browsing the menu, but to order please scan the QR code on your table again.`
       : reason === 'table_removed'
       ? 'The restaurant has removed the table you were seated at. Please scan the QR code on your current table to continue ordering.'
       : 'Dine-in orders are sent to a specific table. Scan the QR code placed on your table with your phone camera to start ordering.';

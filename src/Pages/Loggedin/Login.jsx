@@ -8,6 +8,7 @@ import api, { publicAPI } from '../../utils/api';
 import { getActiveTenantSlug, activeRestaurantPath } from '../../utils/tenant';
 import { resolveImageUrl } from '../../utils/image';
 import { staffHomePath } from '../../utils/roleRouting';
+import { isScanOrderExpired } from '../../utils/dineInSession';
 import toast from 'react-hot-toast';
 import AllergyPicker from '../../Components/Common/AllergyPicker';
 import ForgotPasswordModal from '../../Components/Common/ForgotPasswordModal';
@@ -15,6 +16,7 @@ import GoogleSignInButton from '../../Components/Common/GoogleSignInButton';
 import { isGoogleSignInAvailable } from '../../utils/googleSignIn';
 import { passwordError, MIN_LENGTH } from '../../utils/passwordPolicy';
 import PasswordStrengthMeter from '../../Components/Common/PasswordStrengthMeter';
+import FollowupConsentCheckbox from '../../Components/Common/FollowupConsentCheckbox';
 
 const REMEMBER_EMAIL_KEY = 'customer_remembered_email';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,9 +43,11 @@ function Login() {
     const { login, register, loginWithGoogle, isLoggedIn, user, setGuestMode, logout } = useAuth();
 
     const isFromQrScan = location.state?.from === 'qr-scan' || localStorage.getItem('fromQrScan') === 'true';
+    // The previous table scan ran out of time without an order (browse-only).
+    const scanOrderExpired = isScanOrderExpired();
 
     /* ── Tenant profile for the header/hero ───────────────────────── */
-    const [tenant, setTenant] = useState({ logo: '', name: '' });
+    const [tenant, setTenant] = useState({ logo: '', name: '', loginBanner: { image: '', title: '', subtitle: '' } });
 
     /* ── Mode + step state ────────────────────────────────────────── */
     const [isRegister, setIsRegister] = useState(false);
@@ -55,6 +59,7 @@ function Login() {
         mobile: '', allergy: '',
     });
     const [acceptTerms, setAcceptTerms] = useState(false);
+    const [followup, setFollowup] = useState({ ticked: false, version: '' });
     const [showForgotModal, setShowForgotModal] = useState(false);
     const [googleBusy, setGoogleBusy] = useState(false);
     // Evaluated once: the client id is a build-time constant, so this
@@ -156,7 +161,11 @@ function Login() {
         const slug = getActiveTenantSlug();
         const applyData = (r) => {
             if (!r) return;
-            setTenant({ logo: r.logo || '', name: r.name || '' });
+            setTenant({
+                logo: r.logo || '',
+                name: r.name || '',
+                loginBanner: { image: r.loginBanner?.image || '', title: r.loginBanner?.title || '', subtitle: r.loginBanner?.subtitle || '' },
+            });
         };
         (async () => {
             try {
@@ -277,6 +286,7 @@ function Login() {
                 password: formData.password,
                 mobile: formData.mobile.trim(),
                 allergy: formData.allergy.trim(),
+                ...(followup.ticked ? { followupConsent: true, followupConsentVersion: followup.version } : {}),
             });
             if (result.success) {
                 // The sheet recorded this as done; it wasn't. A
@@ -393,13 +403,20 @@ function Login() {
         // Resolve the table situation HERE instead, where we can still
         // explain it.
         let hasTable = false;
+        let tableId = null;
         try {
             const raw = localStorage.getItem('dineInTable');
             const parsed = raw ? JSON.parse(raw) : null;
-            hasTable = Boolean(parsed?._id || parsed?.id);
+            tableId = parsed?._id || parsed?.id || null;
+            hasTable = Boolean(tableId);
         } catch { /* malformed — treat as no table */ }
 
         if (hasTable || isFromQrScan) {
+            // The QR scan no longer occupies the table; continuing as a
+            // guest is the commitment that does. The scan token (sent by
+            // the api interceptor) proves they scanned THIS table.
+            // Best-effort — a failure must not block entering the menu.
+            if (tableId) api.post(`/tables/${tableId}/occupy`).catch(() => {});
             // Bound to a physical table: dine-in is genuinely available.
             navigate('/customer/home', { replace: true });
             return;
@@ -415,6 +432,16 @@ function Login() {
             'Browsing as a takeaway guest. To order to your table, scan the QR code on it.',
             { icon: '📷', duration: 5000 },
         );
+        navigate('/customer/home', { replace: true });
+    };
+
+    // Browse-only entry after the table session expired: no table, no
+    // ordering (needsTableScan / canOrder stay blocked until a fresh scan).
+    const handleBrowseMenuOnly = () => {
+        setGuestMode();
+        localStorage.setItem('orderType', 'takeaway');
+        localStorage.removeItem('dineInTable');
+        localStorage.removeItem('tableNumber');
         navigate('/customer/home', { replace: true });
     };
 
@@ -734,6 +761,23 @@ function Login() {
                                         Continue as Guest
                                     </button>
                                 )}
+
+                                {/* The table session ran out without an order: the menu is
+                                    still viewable, but ordering needs a fresh table scan. */}
+                                {!isFromQrScan && scanOrderExpired && (
+                                    <div className="mt-4">
+                                        <p className="text-[12px] text-[#8D848F] text-center mb-2">
+                                            Your table session ended. You can still look at the menu; scan the QR code on your table to order.
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={handleBrowseMenuOnly}
+                                            className="w-full border border-[#E6E8DF] text-[#645E66] py-3 rounded-[12px] font-semibold text-[14px] hover:bg-[#F6F7F1] hover:text-[#1A181B] transition-colors"
+                                        >
+                                            Browse the menu
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         )}
 
@@ -1011,6 +1055,13 @@ function Login() {
                                                 <FieldError id="terms-error" message={errors.terms} />
                                             </div>
 
+                                            {/* Optional offers consent (unticked, separate from terms) */}
+                                            <FollowupConsentCheckbox
+                                                id="signup-followup-consent"
+                                                value={followup.ticked}
+                                                onChange={(ticked, version) => setFollowup({ ticked, version })}
+                                            />
+
                                             {/* Actions */}
                                             <div className="flex gap-3 pt-2">
                                                 <button
@@ -1059,19 +1110,23 @@ function Login() {
             {/* ── Right: hero image panel (desktop only) ──────────────── */}
             <div className="hidden lg:block lg:w-[52%] xl:w-[58%] p-5 min-h-screen">
                 <div className="w-full h-full relative rounded-[24px] overflow-hidden">
-                    <img src="/Login.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    <img src={resolveImageUrl(tenant.loginBanner?.image) || '/Login.jpg'} alt="" data-testid="login-banner-image" className="absolute inset-0 w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-linear-to-br from-black/55 via-black/20 to-transparent" />
                     <div className="absolute inset-0 flex flex-col justify-end p-10 xl:p-14 text-white">
                         <h2
                             className="font-bold uppercase leading-[1.1] drop-shadow-lg max-w-[460px]"
                             style={{ ...serif, fontSize: 'clamp(28px, 2.8vw, 44px)' }}
                         >
-                            Dine Better.<br />Celebrate Bigger.
+                            {tenant.loginBanner?.title || <>Dine Better.<br />Celebrate Bigger.</>}
                         </h2>
                         <p className="mt-4 text-[14px] text-white/90 max-w-[420px]" style={sans}>
-                            Reserve tables, host events, and order takeaway from{' '}
-                            <span className="font-semibold text-[#FF9B0B]">{tenant.name || 'your favorite restaurant'}</span>{' '}
-                            — all in one place.
+                            {tenant.loginBanner?.subtitle || (
+                                <>
+                                    Reserve tables, host events, and order takeaway from{' '}
+                                    <span className="font-semibold text-[#FF9B0B]">{tenant.name || 'your favorite restaurant'}</span>{' '}
+                                    — all in one place.
+                                </>
+                            )}
                         </p>
                         <div className="mt-8 flex items-center gap-3 text-[12px] tracking-[1px] uppercase text-white/70">
                             <div className="h-px w-10 bg-[#FF9B0B]" />

@@ -11,7 +11,7 @@
  * same entry points the customer app already uses.
  */
 import { setActiveTenant, getActiveTenant } from './tenant';
-import { clearDineInLock, markTablelessDineIn, clearTablelessDineIn } from './dineInSession';
+import { clearDineInLock, markTablelessDineIn, clearTablelessDineIn, clearScanOrderExpired } from './dineInSession';
 import { mergePublicOperations } from './operations';
 import { isTokenMode } from './customerOrdering';
 
@@ -154,12 +154,16 @@ export function landingActionTarget(action, auth = {}, { itemId } = {}) {
             return { to: '/login', state: { from: 'qr-scan', next: '/customer/home' } };
         }
         case 'takeaway': {
+            // Choosing takeaway on the restaurant page is a new, deliberate
+            // visit - it lifts browse-only mode left by an expired table scan.
+            clearScanOrderExpired();
             localStorage.setItem('orderType', 'takeaway');
             leaveTable();
             if (isCustomer || auth.isGuest) return { to: '/customer/home' };
             return { to: '/login', state: { from: 'takeaway', next: '/customer/home' } };
         }
         case 'booking': {
+            clearScanOrderExpired();
             localStorage.setItem('orderType', 'dine-in');
             leaveTable();
             const nextState = { bookingType: 'table' };

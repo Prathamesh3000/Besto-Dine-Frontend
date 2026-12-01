@@ -56,6 +56,44 @@ export function markDineInBillSettled() {
     try { window.dispatchEvent(new Event(EVT)); } catch { /* ignore */ }
 }
 
+// ── Scan order window ───────────────────────────────────────────────────
+// A diner who scans a table QR must place a first order within a few
+// minutes (the server tells the app how many: `orderWindowMinutes`, default
+// 5). When that runs out the session ends: they are signed out and the menu
+// becomes browse-only - nothing can be added to a cart or ordered until they
+// scan a table again. The flag survives sign-out and reloads; a fresh table
+// scan (ScanTable.jsx), a counter-QR entry, or a deliberate takeaway /
+// booking entry from the restaurant page clears it.
+const EXPIRED_KEY = 'scanOrderExpired';
+export const DEFAULT_SCAN_ORDER_WINDOW_MIN = 5;
+
+/** True while the customer's table session ended without an order. */
+export function isScanOrderExpired() {
+    try { return localStorage.getItem(EXPIRED_KEY) === '1'; } catch { return false; }
+}
+
+/** The order window (minutes) the server gave for the current scan. */
+export function getScanOrderWindowMinutes() {
+    try {
+        const n = Number(localStorage.getItem('scanOrderWindowMinutes'));
+        return Number.isFinite(n) && n > 0 ? n : DEFAULT_SCAN_ORDER_WINDOW_MIN;
+    } catch { return DEFAULT_SCAN_ORDER_WINDOW_MIN; }
+}
+
+/** End-of-window: make the menu browse-only until a fresh scan. Idempotent. */
+export function markScanOrderExpired() {
+    try { localStorage.setItem(EXPIRED_KEY, '1'); } catch { /* ignore */ }
+    try { window.dispatchEvent(new Event(EVT)); } catch { /* ignore */ }
+    try { window.dispatchEvent(new Event('storage_sync')); } catch { /* ignore */ }
+}
+
+/** Lift browse-only mode (fresh scan / deliberate new entry). */
+export function clearScanOrderExpired() {
+    try { localStorage.removeItem(EXPIRED_KEY); } catch { /* ignore */ }
+    try { window.dispatchEvent(new Event(EVT)); } catch { /* ignore */ }
+    try { window.dispatchEvent(new Event('storage_sync')); } catch { /* ignore */ }
+}
+
 /** Route that asks the customer to scan their table's QR code. */
 export const SCAN_TABLE_PATH = '/scan';
 /** Fired when an action needs a scanned table; CustomerLayout routes to SCAN_TABLE_PATH. */
@@ -71,6 +109,10 @@ export const SCAN_REQUIRED_EVENT = 'dineInScanRequired';
  */
 export function needsTableScan() {
     try {
+        // The scan session ran out without an order (see markScanOrderExpired):
+        // browse-only until a fresh scan, whoever they are (guest, signed-in,
+        // or signed out by the expiry).
+        if (isScanOrderExpired()) return true;
         if (readDineInActive()) return false;
         // Token-number restaurant (§12.2): dine-in needs no table at all.
         if (isTablelessDineIn()) return false;
@@ -127,6 +169,7 @@ export function markTablelessDineIn() {
         localStorage.setItem('orderType', 'dine-in');
         localStorage.setItem('fromQrScan', 'true');
         localStorage.removeItem(FLAG);
+        localStorage.removeItem(EXPIRED_KEY); // a fresh counter-QR entry is a new visit
     } catch { /* ignore */ }
     try { window.dispatchEvent(new Event(EVT)); } catch { /* ignore */ }
     try { window.dispatchEvent(new Event('guestSessionChange')); } catch { /* ignore */ }

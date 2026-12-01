@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { X, Upload, Plus, Calendar, Clock, Edit2, Trash2, ChevronDown, Store, ChefHat, Search, AlertTriangle, Check } from 'lucide-react'
+import { X, Upload, Plus, Minus, Eye, Calendar, Clock, Edit2, Trash2, ChevronDown, Store, ChefHat, Search, AlertTriangle, Check } from 'lucide-react'
 import api, { inventoryAPI } from '../../../utils/api'
 import toast from 'react-hot-toast'
 import { useMenu } from '../../../Context/MenuContext'
 import { resolveImageUrl } from '../../../utils/image'
 import BranchPricesModal from './BranchPricesModal'
+import MenuItemPreview from './MenuItemPreview'
 import { IMAGE_ACCEPT, isImageFile } from '../../../utils/imageFile'
 
 // Recipe section — units accepted by the Recipe schema. Mirrors
@@ -55,6 +56,10 @@ const AddMenuItemModal = ({ onClose, editItem, onRefresh }) => {
     const [isUploading, setIsUploading] = useState(false)
     const [showBranchPrices, setShowBranchPrices] = useState(false)
     const fileInputRef = useRef(null)
+    // Live "how customers will see it" preview (MenuItemPreview). Open by default,
+    // like the combo form's Preview section; the header button scrolls to it.
+    const [previewOpen, setPreviewOpen] = useState(true)
+    const previewRef = useRef(null)
 
     // ── Size input state (replaces document.getElementById) ──────────────────
     const [newSizeName, setNewSizeName] = useState('')
@@ -566,6 +571,17 @@ const AddMenuItemModal = ({ onClose, editItem, onRefresh }) => {
                                 <Trash2 size={20} />
                             </button>
                         )}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setPreviewOpen(true)
+                                setTimeout(() => previewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white border border-[#F2F4F7] text-sm font-semibold text-[#FE8301] hover:bg-orange-50 transition-colors"
+                            aria-label="Preview how customers will see this item"
+                        >
+                            <Eye size={16} /> Preview
+                        </button>
                         <button
                             onClick={onClose}
                             disabled={isLoading}
@@ -1544,6 +1560,47 @@ const AddMenuItemModal = ({ onClose, editItem, onRefresh }) => {
                             )}
                         </div>
 
+                    </section>
+
+                    {/* Preview — how customers will see this dish (live, from the form above) */}
+                    <section ref={previewRef} className="rounded-2xl border border-[#EAECF0] bg-white overflow-hidden" aria-label="Item preview">
+                        <button
+                            type="button"
+                            onClick={() => setPreviewOpen((v) => !v)}
+                            aria-expanded={previewOpen}
+                            className="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors text-left"
+                        >
+                            <span className="flex items-center gap-2">
+                                <span className="text-[15px] font-bold text-[#1A181B] font-manrope">Preview</span>
+                                <span className="text-[12px] text-[#667085] font-manrope">ⓘ Review your item before saving it to the menu</span>
+                            </span>
+                            {previewOpen ? <Minus size={20} className="text-gray-400" /> : <Plus size={20} className="text-gray-400" />}
+                        </button>
+                        {previewOpen && (
+                            <div className="px-6 pb-6 pt-4 border-t border-gray-100">
+                                <MenuItemPreview
+                                    name={formData.name}
+                                    description={formData.description}
+                                    images={formData.images}
+                                    vegType={formData.vegType}
+                                    categoryName={contextCategories?.find((c) => String(c._id) === String(formData.category))?.name || ''}
+                                    basePrice={formData.basePrice}
+                                    offerPercentage={formData.offerPercentage}
+                                    offerExpiryDate={formData.offerExpiryDate}
+                                    sizes={sizes}
+                                    toppings={toppings}
+                                    cookingTime={formData.cookingTime}
+                                    serveUpto={formData.serveUpto}
+                                    ingredients={ingredients}
+                                    healthTags={formData.healthTags}
+                                    healthLevel={formData.isHealthy ? formData.healthLevel : ''}
+                                    isFeatured={formData.isFeatured}
+                                    availableDays={selectedDays}
+                                    startTime={formData.startTime}
+                                    endTime={formData.endTime}
+                                />
+                            </div>
+                        )}
                     </section>
 
                 </div>

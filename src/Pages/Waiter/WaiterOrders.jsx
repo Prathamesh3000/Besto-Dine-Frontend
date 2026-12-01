@@ -11,6 +11,7 @@ import useAutoRefresh from '../../hooks/useAutoRefresh';
 import { useAuth } from '../../Context/AuthContext';
 import { resolveImageUrl } from '../../utils/image';
 import { getWaiterScope, inWaiterScope } from '../../utils/waiterScope';
+import useOperations from '../../hooks/useOperations';
 import toast from 'react-hot-toast';
 import { useLocation } from 'react-router-dom';
 
@@ -65,6 +66,7 @@ const ReadyOrderCard = ({
     note = '',
     onCancel,
     onPickUp,
+    actionLabel = 'Pick up',
     onOpenDetails,
     isPending = false,
 }) => {
@@ -195,7 +197,7 @@ const ReadyOrderCard = ({
                     disabled={isPending}
                     className="py-2 px-6 gap-2 rounded-[12px] bg-[#FE8301] border border-[#FE8301] text-[#FFFFFF] font-bold text-[16px] transition-colors active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center"
                 >
-                    {isPending ? <Loader2 size={18} className="animate-spin" /> : 'Pick up'}
+                    {isPending ? <Loader2 size={18} className="animate-spin" /> : actionLabel}
                 </button>
             </div>
         </div>
@@ -401,6 +403,11 @@ const OrderDetailsModal = ({ order, onClose }) => {
 // --- Main WaiterOrders Component ---
 const WaiterOrders = () => {
     const { user } = useAuth();
+    const operations = useOperations();
+    // No kitchen screen (chef module off): nobody ever marks an order Ready, so
+    // an order stays 'new' until the floor serves it. Show those orders here so
+    // the waiter / captain can hand them over (PATCH /orders/:id/pickup).
+    const kitchenOff = operations?.orderFlow?.kitchenDisplay === false;
     const location = useLocation();
     const navArea = location.state?.area || null;
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -625,7 +632,8 @@ const WaiterOrders = () => {
     // CAP-010 — restrict to the waiter's assigned areas/tables (takeaway
     // stays visible to all). See utils/waiterScope.
     const visibleOrders = orders.filter(o => inWaiterScope(scope, o));
-    const filteredReadyOrders = visibleOrders.filter(o => o.status === 'ready' && matchesActiveFloor(o));
+    const isToServe = (o) => o.status === 'ready' || (kitchenOff && o.status === 'new');
+    const filteredReadyOrders = visibleOrders.filter(o => isToServe(o) && matchesActiveFloor(o));
     const filteredServedOrders = visibleOrders.filter(o => o.status === 'served' && matchesActiveFloor(o));
 
     // Per-area ready counts for the floor pills so a waiter can see at a
@@ -634,14 +642,14 @@ const WaiterOrders = () => {
     // pick an empty floor tab with no hint that the 3 orders are sitting
     // on a different floor.
     const readyCountByArea = visibleOrders.reduce((acc, o) => {
-        if (o.status !== 'ready' || !o.table) return acc;
+        if (!isToServe(o) || !o.table) return acc;
         const areaId = typeof o.table.area === 'object' ? o.table.area?._id : o.table.area;
         const key = String(areaId || '');
         if (!key) return acc;
         acc[key] = (acc[key] || 0) + 1;
         return acc;
     }, {});
-    const totalReadyCount = visibleOrders.filter(o => o.status === 'ready').length;
+    const totalReadyCount = visibleOrders.filter(isToServe).length;
 
     // Pretty name for the currently-selected floor — used in the empty
     // state message so the user never sees a 24-char hex ObjectId.
@@ -718,7 +726,7 @@ const WaiterOrders = () => {
                             : 'text-gray-500 hover:text-gray-700'
                             }`}
                     >
-                        Ready
+                        {kitchenOff ? 'To serve' : 'Ready'}
                         <span className={`inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full text-xs font-black tabular-nums ${
                             activeTab === 'ready' ? 'bg-white/25 text-white' : 'bg-[#702083]/10 text-[#702083]'
                         }`}>
@@ -760,6 +768,7 @@ const WaiterOrders = () => {
                                         note={order.note}
                                         onCancel={() => handleCancel(order.id, order.status)}
                                         onPickUp={() => handlePickUp(order.id)}
+                                        actionLabel={kitchenOff ? 'Serve' : 'Pick up'}
                                         onOpenDetails={() => setSelectedOrder(order)}
                                         isPending={pendingActions.has(order.id)}
                                     />
@@ -768,10 +777,12 @@ const WaiterOrders = () => {
                         ) : (
                             <WaiterEmptyState
                                 icon={CheckCircle2}
-                                title={`No ready orders${activeFloorName ? ` for ${activeFloorName}` : ''}`}
+                                title={`${kitchenOff ? 'No orders to serve' : 'No ready orders'}${activeFloorName ? ` for ${activeFloorName}` : ''}`}
                                 hint={totalReadyCount > 0
-                                    ? `${totalReadyCount} ready on other floor${totalReadyCount > 1 ? 's' : ''} — tap a pill with a red badge.`
-                                    : 'Cards land here the moment the kitchen marks an order ready.'}
+                                    ? `${totalReadyCount} ${kitchenOff ? 'to serve' : 'ready'} on other floor${totalReadyCount > 1 ? 's' : ''} — tap a pill with a red badge.`
+                                    : (kitchenOff
+                                        ? 'There is no kitchen screen, so new orders land here to be served.'
+                                        : 'Cards land here the moment the kitchen marks an order ready.')}
                             />
                         )
                     ) : (

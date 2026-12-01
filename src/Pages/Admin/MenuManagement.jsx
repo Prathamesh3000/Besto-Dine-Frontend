@@ -13,7 +13,8 @@ import ActivationSuccessModal from './components/ActivationSuccessModal'
 import ConfirmModal from './components/ConfirmModal'
 import BulkImportMenuModal from './components/BulkImportMenuModal'
 import BulkImportCombosModal from './components/BulkImportCombosModal'
-import ScanMenuModal from './components/ScanMenuModal'
+// DISABLED: "Import from photo or PDF" is not finished yet. To bring it back, restore the import below, the state, the button and the <ScanMenuModal> render (all marked 'scan-menu').
+// import ScanMenuModal from './components/ScanMenuModal' // scan-menu
 import ClearMenuModal from './components/ClearMenuModal'
 import { useAuth } from '../../Context/AuthContext'
 import { useMenu } from '../../Context/MenuContext'
@@ -81,7 +82,7 @@ const MenuManagement = () => {
   const [showCategoryModal, setShowCategoryModal] = useState(false)
   const [showBulkImportModal, setShowBulkImportModal] = useState(false)
   const [showBulkImportCombosModal, setShowBulkImportCombosModal] = useState(false)
-  const [showScanMenuModal, setShowScanMenuModal] = useState(false)
+  // const [showScanMenuModal, setShowScanMenuModal] = useState(false) // scan-menu
   const [showClearMenuModal, setShowClearMenuModal] = useState(false)
   const { user: authUser } = useAuth()
   const isMenuOwner = authUser?.isTenantOwner === true
@@ -425,6 +426,7 @@ const MenuManagement = () => {
             </button>
           )}
 
+          {/* scan-menu — "Import from photo or PDF" hidden until the feature is finished
           {activeTab === 'single' && (
             <button
               onClick={() => setShowScanMenuModal(true)}
@@ -434,6 +436,7 @@ const MenuManagement = () => {
               Import from photo or PDF
             </button>
           )}
+          */}
 
           {activeTab === 'single' && isMenuOwner && (
             <button
@@ -800,12 +803,14 @@ const MenuManagement = () => {
           onComplete={() => { refreshData(); fetchCategories(); }}
         />
       )}
+      {/* scan-menu — modal hidden together with its button
       {showScanMenuModal && (
         <ScanMenuModal
           onClose={() => setShowScanMenuModal(false)}
           onComplete={() => { refreshData(); fetchCategories(); }}
         />
       )}
+      */}
       {showClearMenuModal && (
         <ClearMenuModal
           onClose={() => setShowClearMenuModal(false)}

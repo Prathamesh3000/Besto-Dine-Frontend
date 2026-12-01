@@ -4,6 +4,16 @@ import api from '../../../utils/api'
 import CRMOrderDetailsModal from './CRMOrderDetailsModal'
 import CRMBookingDetailsModal from './CRMBookingDetailsModal'
 
+// "14 March" renders as is; empty / "-" / "N/A" / "Not shared" read as a
+// muted "Not shared" (the customer has not opted in to share the date).
+const renderSharedDate = (v) => {
+    const s = String(v ?? '').trim()
+    if (!s || s === '-' || /^(n\/a|not shared)$/i.test(s)) {
+        return <p className="font-[500] text-gray-400">Not shared</p>
+    }
+    return <p className="font-[500] text-[#1A181B]">{s}</p>
+}
+
 const CustomerDetailView = ({ customer, onBack }) => {
     const [activeTab, setActiveTab] = useState('Orders')
     const [selectedOrder, setSelectedOrder] = useState(null)
@@ -31,8 +41,11 @@ const CustomerDetailView = ({ customer, onBack }) => {
                         avatar: c.avatar || null,
                         tag: c.tag || 'New',
                         phone: c.phone || '-',
+                        phoneMasked: !!c.phoneMasked,
                         email: c.email || '-',
                         address: c.address || '-',
+                        // Month + day strings from the server (e.g. "14 March"),
+                        // or "Not shared" when the customer has not opted in.
                         dob: c.dob || '-',
                         anniversary: c.anniversary || '-',
                         memberSince: c.memberSince || '-',
@@ -172,7 +185,7 @@ const CustomerDetailView = ({ customer, onBack }) => {
                                 <div className="flex items-start gap-2">
                                     <Phone size={18} className="text-gray-400 mt-0.5" />
                                     <div className="flex flex-col">
-                                        <p className="text-[11px] text-gray-400 leading-[14px]">Phone Number</p>
+                                        <p className="text-[11px] text-gray-400 leading-[14px]">Phone Number{customerData.phoneMasked ? ' (masked)' : ''}</p>
                                         <p className="text-[14px] font-[500] text-[#1A181B] leading-[20px]">{customerData.phone}</p>
                                     </div>
                                 </div>
@@ -201,14 +214,14 @@ const CustomerDetailView = ({ customer, onBack }) => {
                                     <Gift size={16} className="text-gray-400" />
                                     <div>
                                         <p className="text-[12px] text-gray-400">Date of Birth</p>
-                                        <p className="font-[500] text-[#1A181B]">{customerData.dob}</p>
+                                        {renderSharedDate(customerData.dob)}
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2 text-[14px]">
                                     <Heart size={16} className="text-gray-400" />
                                     <div>
                                         <p className="text-[12px] text-gray-400">Anniversary</p>
-                                        <p className="font-[500] text-[#1A181B]">{customerData.anniversary}</p>
+                                        {renderSharedDate(customerData.anniversary)}
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2 text-[14px]">

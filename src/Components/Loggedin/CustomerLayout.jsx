@@ -14,6 +14,8 @@ import {
     clearDineInTable,
     requestTableScan,
     applyTableMoved,
+    markScanOrderExpired,
+    getScanOrderWindowMinutes,
 } from '../../utils/dineInSession';
 import { getCustomerOrderSession, readRecoveryOrderIds } from '../../utils/customerOrderIds';
 
@@ -40,7 +42,10 @@ import { getCustomerOrderSession, readRecoveryOrderIds } from '../../utils/custo
  * dineInTable in localStorage). A logged-in customer or an
  * unauthenticated browser at `/` is untouched.
  */
-const GRACE_MINUTES_DEFAULT = 30;
+// The grace window is the scan order window the server sent with the scan
+// (5 minutes by default, utils/dineInSession.getScanOrderWindowMinutes). When
+// it runs out with no order the diner is signed out and the menu becomes
+// browse-only until they scan again.
 const WATCHDOG_INTERVAL_MS = 60 * 1000;
 
 const CustomerLayout = () => {
@@ -70,13 +75,13 @@ const CustomerLayout = () => {
             navigate(SCAN_TABLE_PATH, { replace: true, state: { reason: 'no_table' } });
         }
     }, [pathname, navigate]);
-    const { exitGuestMode, logout, user, isLoggedIn } = useAuth();
+    const { exitGuestMode, logout, user, isLoggedIn, isGuest } = useAuth();
     const [expired, setExpired] = useState(false);
     // true when staff closed the table (free table / free all) — different
     // wording, and a logged-in customer is signed out for real on exit.
     const [staffClosed, setStaffClosed] = useState(false);
     const [countdown, setCountdown] = useState(10);
-    const [graceMinutes, setGraceMinutes] = useState(GRACE_MINUTES_DEFAULT);
+    const [graceMinutes, setGraceMinutes] = useState(getScanOrderWindowMinutes);
 
     // ── Safety net: claim the dine-in table for the logged-in user ──
     // Login.jsx and OTP.jsx fire POST /tables/:id/claim on the happy
@@ -115,6 +120,24 @@ const CustomerLayout = () => {
             }
         });
     }, [isLoggedIn, userIdForClaim, user?.role]);
+
+    // Guest counterpart of the claim above: a guest who reaches the menu by
+    // refresh / deep link (not through the "Continue as Guest" button, which
+    // already fires this) still occupies the table they scanned. Idempotent
+    // on the server; once per table per mount.
+    const occupiedRef = useRef(new Set());
+    useEffect(() => {
+        if (!isGuest || isLoggedIn) return;
+        let tableId = null;
+        try {
+            const t = JSON.parse(localStorage.getItem('dineInTable') || 'null');
+            tableId = t?._id || null;
+        } catch { /* ignore */ }
+        if (!tableId || !localStorage.getItem('scanToken')) return;
+        if (occupiedRef.current.has(tableId)) return;
+        occupiedRef.current.add(tableId);
+        api.post(`/tables/${tableId}/occupy`).catch(() => { /* best-effort */ });
+    }, [isGuest, isLoggedIn]);
 
     // Does this browser currently hold a QR scan session?
     const hasScanSession = useCallback(() => {
@@ -257,20 +280,41 @@ const CustomerLayout = () => {
             setExpired(true);
         };
         check();                                        // run once immediately
-        if (socketLive) return undefined;
+        // The window is only a few minutes long, so don't wait for the 60 s
+        // ticker (or the server push) to notice it: fire exactly when it ends.
+        const start = Number(localStorage.getItem('scanSessionStart') || 0);
+        const exactTimer = start
+            ? setTimeout(check, Math.max(500, start + graceMinutes * 60000 - Date.now() + 250))
+            : null;
+        if (socketLive) return () => { if (exactTimer) clearTimeout(exactTimer); };
         const id = setInterval(check, WATCHDOG_INTERVAL_MS);
-        return () => clearInterval(id);
+        return () => { clearInterval(id); if (exactTimer) clearTimeout(exactTimer); };
     }, [expired, graceMinutes, hasScanSession, currentTableId, hasPlacedAnyOrder, socketLive]);
+
+    // The server refused an order because the scan window had passed
+    // (403 SCAN_SESSION_EXPIRED, utils/api.js): end the session the same way.
+    useEffect(() => {
+        const onWindowEnded = () => { if (!expired) setExpired(true); };
+        window.addEventListener('bd:scan-order-window-ended', onWindowEnded);
+        return () => window.removeEventListener('bd:scan-order-window-ended', onWindowEnded);
+    }, [expired]);
 
     // Countdown + redirect once the overlay is up.
     const finishExit = () => {
-        if (staffClosed && user?.role === 'customer' && isLoggedIn && typeof logout === 'function') {
+        // Where to land afterwards - read before sign-out can clear the tenant.
+        const landing = activeRestaurantPath();
+        // Ran out of time with no order: the menu stays viewable but nothing
+        // can be ordered until they scan a table again (browse-only).
+        if (!staffClosed) markScanOrderExpired();
+        // Staff closing the table, or the order window running out, both end
+        // a signed-in customer's session too (not just a guest's).
+        if (user?.role === 'customer' && isLoggedIn && typeof logout === 'function') {
             try { logout(); } catch { /* ignore */ }
         }
         exitGuestMode();
         clearDineInTable();
         try { localStorage.removeItem('scanSessionStart'); } catch { /* ignore */ }
-        navigate(activeRestaurantPath(), { replace: true });
+        navigate(landing, { replace: true });
     };
 
     useEffect(() => {
@@ -300,7 +344,7 @@ const CustomerLayout = () => {
                         <p className="text-[14px] text-gray-500 mt-2 leading-relaxed">
                             {staffClosed
                                 ? 'Your table has been closed by the restaurant. Thank you for dining with us!'
-                                : `No order was placed for ${graceMinutes} minutes, so your dine-in session has ended. Scan the QR code again when you're ready.`}
+                                : `No order was placed within ${graceMinutes} minutes of scanning, so you have been signed out. You can still look at the menu, but to order please scan the QR code on your table again.`}
                         </p>
                         <p className="text-[12px] text-gray-400 mt-4">
                             Redirecting in {countdown}…

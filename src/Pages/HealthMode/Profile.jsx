@@ -418,6 +418,11 @@ function Profile() {
             icon="fi fi-rr-heart"
             label={t('profile.favorites')}
             onClick={() => navigate("/customer/favorites")}
+          />
+          <MenuItem
+            icon="fi fi-rr-ticket"
+            label={t('profile.my_offers', 'My offers')}
+            onClick={() => navigate("/customer/my-offers")}
             showBorder={false}
           />
         </div>

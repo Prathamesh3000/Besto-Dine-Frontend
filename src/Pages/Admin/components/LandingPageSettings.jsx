@@ -16,7 +16,7 @@ import { IMAGE_ACCEPT } from '../../../utils/imageFile'
  * Saved through PATCH /settings/landingPage by the parent's onSave.
  */
 
-const LANDING_LIMITS = { tagline: 120, about: 2000, coverImages: 6, featuredItems: 8 }
+const LANDING_LIMITS = { tagline: 120, about: 2000, coverImages: 6, featuredItems: 8, bannerTitle: 80, bannerSubtitle: 200 }
 const DEFAULT_ACCENT = '#FE8301'
 const ACCENT_PRESETS = ['#FE8301', '#E11D48', '#D97706', '#16A34A', '#0D9488', '#2563EB', '#7C3AED', '#702083', '#1F2937']
 const HEX_RE = /^#[0-9a-fA-F]{6}$/
@@ -56,6 +56,11 @@ function normalizeInitial(lp = {}) {
         },
         sections: Object.fromEntries(SECTION_OPTIONS.map(({ key }) => [key, sections[key] !== false])),
         accentColor: HEX_RE.test(lp.accentColor || '') ? lp.accentColor : DEFAULT_ACCENT,
+        loginBanner: {
+            image: lp.loginBanner?.image || '',
+            title: lp.loginBanner?.title || '',
+            subtitle: lp.loginBanner?.subtitle || '',
+        },
     }
 }
 
@@ -84,6 +89,8 @@ const Counter = ({ value, max }) => (
 const LandingPageSettings = ({ initial, slug, onSave, isSaving = false, readOnly = false }) => {
     const [form, setForm] = useState(() => normalizeInitial(initial))
     const [uploading, setUploading] = useState(false)
+    const [bannerUploading, setBannerUploading] = useState(false)
+    const bannerFileRef = useRef(null)
     const fileRef = useRef(null)
 
     // Featured dishes — chips hold {_id, name, vegType, image}.
@@ -168,6 +175,26 @@ const LandingPageSettings = ({ initial, slug, onSave, isSaving = false, readOnly
     })
     const removeImage = (index) => setForm(prev => ({ ...prev, coverImages: prev.coverImages.filter((_, i) => i !== index) }))
 
+    // ── Customer sign-in banner ─────────────────────────────────────────
+    const setBanner = (key, value) => setForm(prev => ({ ...prev, loginBanner: { ...prev.loginBanner, [key]: value } }))
+    const handleBannerUpload = async (e) => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (!file) return
+        if (file.size > 5 * 1024 * 1024) { toast.error(`${file.name} is larger than 5MB`); return }
+        const fd = new FormData()
+        fd.append('image', file)
+        setBannerUploading(true)
+        try {
+            const res = await api.post('/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+            const url = resolveImageUrl(res.data?.url) || res.data?.url
+            if (url) { setBanner('image', url); toast.success('Banner image uploaded') }
+        } catch {
+            toast.error('Banner upload failed')
+        }
+        setBannerUploading(false)
+    }
+
     // ── Featured dishes ─────────────────────────────────────────────────
     const featuredIds = new Set(featured.map(f => f._id))
     const addFeatured = (item) => {
@@ -186,6 +213,10 @@ const LandingPageSettings = ({ initial, slug, onSave, isSaving = false, readOnly
         if (tagline.length > LANDING_LIMITS.tagline) { toast.error(`Tagline must be ${LANDING_LIMITS.tagline} characters or fewer`); return }
         if (about.length > LANDING_LIMITS.about) { toast.error(`About must be ${LANDING_LIMITS.about} characters or fewer`); return }
         if (!HEX_RE.test(form.accentColor)) { toast.error('Accent colour must be a hex value like #FE8301'); return }
+        const bannerTitle = form.loginBanner.title.trim()
+        const bannerSubtitle = form.loginBanner.subtitle.trim()
+        if (bannerTitle.length > LANDING_LIMITS.bannerTitle) { toast.error(`Banner title must be ${LANDING_LIMITS.bannerTitle} characters or fewer`); return }
+        if (bannerSubtitle.length > LANDING_LIMITS.bannerSubtitle) { toast.error(`Banner text must be ${LANDING_LIMITS.bannerSubtitle} characters or fewer`); return }
         onSave?.({
             enabled: form.enabled,
             tagline,
@@ -195,6 +226,7 @@ const LandingPageSettings = ({ initial, slug, onSave, isSaving = false, readOnly
             featuredItems: featured.map(f => f._id).slice(0, LANDING_LIMITS.featuredItems),
             sections: form.sections,
             accentColor: form.accentColor.toUpperCase(),
+            loginBanner: { image: form.loginBanner.image, title: bannerTitle, subtitle: bannerSubtitle },
         })
     }
 
@@ -324,6 +356,84 @@ const LandingPageSettings = ({ initial, slug, onSave, isSaving = false, readOnly
                     )}
                 </div>
                 <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} multiple className="hidden" onChange={handleUpload} />
+            </Card>
+
+            {/* Customer sign-in banner */}
+            <Card
+                title="Customer sign-in banner"
+                description="The image and headline customers see beside the sign-in form on your restaurant's login page. Leave empty to use the BestoDine default."
+            >
+                <div className="grid md:grid-cols-2 gap-5">
+                    <div>
+                        <div className="relative rounded-xl overflow-hidden border border-gray-200 bg-gray-50 aspect-[16/10]" data-testid="login-banner-preview">
+                            {form.loginBanner.image ? (
+                                <img src={sizedImage(resolveImageUrl(form.loginBanner.image) || form.loginBanner.image, { w: 480 })} alt="Sign-in banner preview" className="w-full h-full object-cover" />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center text-[12px] text-[#9CA3AF]">Default BestoDine banner</div>
+                            )}
+                            {(form.loginBanner.title || form.loginBanner.subtitle) && (
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-3 text-white">
+                                    <p className="text-[14px] font-[700] leading-tight">{form.loginBanner.title}</p>
+                                    <p className="text-[11px] opacity-90 mt-0.5">{form.loginBanner.subtitle}</p>
+                                </div>
+                            )}
+                        </div>
+                        <div className="flex gap-2 mt-3">
+                            <button
+                                type="button"
+                                onClick={() => bannerFileRef.current?.click()}
+                                disabled={bannerUploading || readOnly}
+                                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-gray-200 text-[13px] font-[600] text-[#374151] hover:border-[#FE8301] hover:text-[#FE8301] disabled:opacity-60"
+                            >
+                                {bannerUploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                                {form.loginBanner.image ? 'Change image' : 'Upload image'}
+                            </button>
+                            {form.loginBanner.image && (
+                                <button
+                                    type="button"
+                                    onClick={() => setBanner('image', '')}
+                                    disabled={readOnly}
+                                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-gray-200 text-[13px] font-[600] text-red-600 hover:bg-red-50 disabled:opacity-60"
+                                >
+                                    <Trash2 size={14} /> Remove
+                                </button>
+                            )}
+                        </div>
+                        <input ref={bannerFileRef} type="file" accept={IMAGE_ACCEPT} className="hidden" aria-label="Sign-in banner image" onChange={handleBannerUpload} />
+                    </div>
+                    <div className="space-y-4">
+                        <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                                <label htmlFor="login-banner-title" className="text-[13px] font-[600] text-[#374151]">Headline</label>
+                                <Counter value={form.loginBanner.title} max={LANDING_LIMITS.bannerTitle} />
+                            </div>
+                            <input
+                                id="login-banner-title"
+                                type="text"
+                                value={form.loginBanner.title}
+                                onChange={(e) => setBanner('title', e.target.value)}
+                                disabled={readOnly}
+                                placeholder="e.g. Welcome to Spice Garden"
+                                className={inputCls}
+                            />
+                        </div>
+                        <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                                <label htmlFor="login-banner-subtitle" className="text-[13px] font-[600] text-[#374151]">Text under the headline</label>
+                                <Counter value={form.loginBanner.subtitle} max={LANDING_LIMITS.bannerSubtitle} />
+                            </div>
+                            <textarea
+                                id="login-banner-subtitle"
+                                rows={3}
+                                value={form.loginBanner.subtitle}
+                                onChange={(e) => setBanner('subtitle', e.target.value)}
+                                disabled={readOnly}
+                                placeholder="e.g. Sign in to order, earn rewards and track your meal."
+                                className={inputCls}
+                            />
+                        </div>
+                    </div>
+                </div>
             </Card>
 
             {/* Featured dishes */}

@@ -499,6 +499,7 @@ api.interceptors.request.use(
 
 // ─── Response interceptor — centralised error handling ────────────────────────
 let _lastTableSessionEnded = 0;
+let _lastRoleNotInUse = 0;
 api.interceptors.response.use(
     (response) => {
         // A successful response means the server is reachable.
@@ -644,6 +645,29 @@ api.interceptors.response.use(
                     window.dispatchEvent(new CustomEvent('bd:table-session-ended', { detail: { reason: 'table-freed' } }));
                 } catch { /* ignore */ }
             }
+            error.config = { ...(error.config || {}), _silent: true };
+            return Promise.reject(error);
+        }
+
+        // The restaurant no longer uses this staff role (Super Admin switched
+        // the module off): tell OperationsSync to re-read the profile and sign
+        // the user out. Debounced; no error toast per refused call.
+        if (status === 403 && error.response?.data?.code === 'ROLE_NOT_IN_USE') {
+            const now = Date.now();
+            if (now - _lastRoleNotInUse > 2000) {
+                _lastRoleNotInUse = now;
+                try { window.dispatchEvent(new CustomEvent('bd:role-not-in-use')); } catch { /* ignore */ }
+            }
+            error.config = { ...(error.config || {}), _silent: true };
+            return Promise.reject(error);
+        }
+
+        // The scan session ran out without a first order (server enforces the
+        // same window the app counts down): end it exactly like the timer does.
+        if (status === 403 && error.response?.data?.code === 'SCAN_SESSION_EXPIRED') {
+            try {
+                window.dispatchEvent(new CustomEvent('bd:scan-order-window-ended'));
+            } catch { /* ignore */ }
             error.config = { ...(error.config || {}), _silent: true };
             return Promise.reject(error);
         }
@@ -866,6 +890,10 @@ export const waiterAPI = {
     getPastOrders:         ()                       => api.get('/orders/past'),
     getRefunds:            (params)                 => api.get('/orders/refunds', { params }),
     getActiveOrderByTable: (tableId)                => api.get(`/orders/active/table/${tableId}`),
+    // Every unpaid order on the table (independent-orders model: an append to a
+    // READY order, or a repeat, lands on its OWN order). getActiveOrderByTable
+    // above returns only the most recent one.
+    getActiveOrdersByTable: (tableId)               => api.get(`/orders/active-list/table/${tableId}`),
     pickupOrder:           (orderId)                => api.patch(`/orders/${orderId}/pickup`),
     repeatItem:            (orderId, itemId, qty, idemKey) => api.post(`/orders/${orderId}/repeat/${itemId}`, { quantity: qty }, withIdempotencyKey(idemKey)),
     // Append a second / third KOT round to an already-active order
@@ -913,6 +941,9 @@ export const staffAPI = {
     // Admin/manager clears a staff member's temporary login lock (10 wrong
     // passwords → 15 min cooldown). A password reset also clears it.
     unlockLogin: (id) => api.post(`/staff/${id}/unlock-login`),
+    // Admin/manager sets a password they choose (policy-checked server side).
+    setPassword: (id, newPassword, mustChangePassword = false) =>
+        api.put(`/staff/${id}/password`, { newPassword, mustChangePassword }),
 };
 
 export const walletAPI = {
@@ -946,6 +977,59 @@ export const incentiveAPI = {
     deleteCampaign: (id)        => api.delete(`/incentives/campaigns/${id}`, { _silent: true }),
     getReport:      (params)    => api.get('/incentives/report', { params, _silent: true, _skipAdminBranchParam: true }),
     exportReportCsv:(params)    => api.get('/incentives/report.csv', { params, responseType: 'blob', _silent: true, _skipAdminBranchParam: true }),
+};
+
+// Customer Follow-up page (module `customerFollowup`). The page owns its errors.
+const FU_OPTS = { _silent: true, _skipAdminBranchParam: true };
+export const followupAPI = {
+    listCustomers: (params)     => api.get('/followup/customers', { params, _silent: true, _skipAdminBranchParam: true }),
+    getCustomer:   (key)        => api.get(`/followup/customers/${encodeURIComponent(key)}`, { _silent: true, _skipAdminBranchParam: true }),
+    addContact:    (body)       => api.post('/followup/contacts', body, { _silent: true, _skipAdminBranchParam: true }),
+    updateContact: (key, body)  => api.put(`/followup/contacts/${encodeURIComponent(key)}`, body, { _silent: true, _skipAdminBranchParam: true }),
+    setConsent:    (key, action)=> api.post(`/followup/contacts/${encodeURIComponent(key)}/consent`, { action }, { _silent: true, _skipAdminBranchParam: true }),
+    getConsentText:()           => api.get('/followup/consent-text', { _silent: true, _skipAdminBranchParam: true }),
+    logExport:     (body)       => api.post('/followup/audit/export', body, { _silent: true, _skipAdminBranchParam: true }),
+
+    // ── Slice 1b: offers, templates, settings, sending, send log (wa.me link mode; nothing is sent by the platform)
+    listOffers:    (params)     => api.get('/followup/offers', { params, ...FU_OPTS }),
+    createOffer:   (body)       => api.post('/followup/offers', body, FU_OPTS),
+    getOffer:      (id)         => api.get(`/followup/offers/${id}`, FU_OPTS),
+    updateOffer:   (id, body)   => api.put(`/followup/offers/${id}`, body, FU_OPTS),
+    setOfferStatus:(id, action) => api.post(`/followup/offers/${id}/${action}`, {}, FU_OPTS),   // activate | pause | archive
+    offerStats:    (id)         => api.get(`/followup/offers/${id}/stats`, FU_OPTS),
+    listTemplates: ()           => api.get('/followup/templates', FU_OPTS),
+    saveTemplate:  (key, body)  => api.put(`/followup/templates/${key}`, { body }, FU_OPTS),    // key: offer | reminder
+    resetTemplate: (key)        => api.delete(`/followup/templates/${key}`, FU_OPTS),
+    previewTemplate:(body)      => api.post('/followup/templates/preview', body, FU_OPTS),
+    getConfig:     ()           => api.get('/followup/config', FU_OPTS),
+    saveConfig:    (body)       => api.put('/followup/config', body, FU_OPTS),
+    // selection = { contactKeys: [...] } or { allMatching: true, filter: { filter, lapsedDays, search } }
+    previewSend:   (offerId, selection) => api.post(`/followup/offers/${offerId}/send?preview=true`, { channel: 'whatsapp_link', ...selection }, FU_OPTS),
+    sendOffer:     (offerId, selection) => api.post(`/followup/offers/${offerId}/send`, { channel: 'whatsapp_link', ...selection }, FU_OPTS),
+    previewRemind: (offerId, selection) => api.post(`/followup/offers/${offerId}/remind?preview=true`, { channel: 'whatsapp_link', ...selection }, FU_OPTS),
+    remind:        (offerId, selection) => api.post(`/followup/offers/${offerId}/remind`, { channel: 'whatsapp_link', ...selection }, FU_OPTS),
+    listOutbox:    (params)     => api.get('/followup/outbox', { params, ...FU_OPTS }),
+    openLink:      (id)         => api.post(`/followup/outbox/${id}/open`, {}, FU_OPTS),
+    markSent:      (id)         => api.post(`/followup/outbox/${id}/mark-sent`, {}, FU_OPTS),
+    cancelOutbox:  (id)         => api.post(`/followup/outbox/${id}/cancel`, {}, FU_OPTS),
+    usage:         ()           => api.get('/followup/usage', FU_OPTS),
+
+    // ── Slice 1c: counter redemption (lookup never consumes a code) and re-queue of a cancelled message
+    requeueOutbox: (id)         => api.post(`/followup/outbox/${id}/requeue`, {}, FU_OPTS),
+    lookupVoucher: (code)       => api.post('/followup/vouchers/lookup', { code }, FU_OPTS),
+    redeemVoucher: (id, body)   => api.post(`/followup/vouchers/${id}/redeem`, body, FU_OPTS),   // { guests, note? }
+    listVouchers:  (params)     => api.get('/followup/vouchers', { params, ...FU_OPTS }),
+    // Owner only: void a redemption so the code can be used again (reason required, 3-200 chars)
+    // ── Slice 2: test mode (mock provider). Both refuse outside mock mode.
+    runNow:        ()           => api.post('/followup/outbox/run-now', {}, FU_OPTS),
+    simulateInbound:(phone, text) => api.post('/followup/mock/inbound', { phone, text }, FU_OPTS),
+    voidRedemption:(id, reason) => api.post(`/followup/vouchers/${id}/void`, { reason }, FU_OPTS),
+
+    // ── Slice 3: due-soon birthdays/anniversaries, server CSV export, erase one customer (owner only)
+    due:           (days)       => api.get('/followup/due', { params: { days }, ...FU_OPTS }),
+    // Same query params as listCustomers (+ unmask when the user may). Resolves with a blob; see Content-Disposition for the filename.
+    exportCustomers:(params)    => api.get('/followup/customers/export', { params, responseType: 'blob', ...FU_OPTS }),
+    eraseContact:  (key, reason)=> api.delete(`/followup/contacts/${encodeURIComponent(key)}`, { data: { reason }, ...FU_OPTS }),
 };
 
 // Developers page: API keys + webhooks (owner only, module `publicApi`).

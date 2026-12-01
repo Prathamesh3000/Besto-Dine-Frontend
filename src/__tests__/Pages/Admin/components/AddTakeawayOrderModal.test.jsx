@@ -109,3 +109,66 @@ describe('OrdersDashboard — staff takeaway create', () => {
     expect(api.patch).not.toHaveBeenCalled()
   })
 })
+
+describe('AddTakeawayOrderModal - offers consent (staff entry)', () => {
+  const OFFERS = 'Send offers from Cafe Uno on WhatsApp. Reply STOP to opt out.'
+  beforeEach(() => {
+    api.get.mockImplementation((url) => {
+      if (String(url).startsWith('/menu')) return Promise.resolve({ data: { data: [THALI] } })
+      if (url === '/followup/consent-text') return Promise.resolve({ data: { success: true, version: 'v1', text: OFFERS } })
+      return Promise.resolve({ data: { success: true } })
+    })
+  })
+  const mount = (onPlaceOrder) => render(<AddTakeawayOrderModal onClose={() => {}} onPlaceOrder={onPlaceOrder} adminBranches={[{ _id: 'b1', name: 'MG Road' }]} activeBranchId="b1" />)
+
+  test('unticked by default, disabled until a valid 10-digit mobile is entered', async () => {
+    const user = userEvent.setup()
+    mount(vi.fn())
+    const box = await screen.findByRole('checkbox', { name: 'Customer agreed to receive offers' })
+    expect(box).not.toBeChecked()
+    expect(box).toBeDisabled()
+    expect(screen.getByText(OFFERS)).toBeInTheDocument()
+    await user.type(screen.getByPlaceholderText('Enter number'), '98765')
+    expect(box).toBeDisabled()
+    await user.type(screen.getByPlaceholderText('Enter number'), '43210')
+    expect(box).toBeEnabled()
+    expect(box).not.toBeChecked()
+  })
+
+  test('payload omits consent unless ticked', async () => {
+    const onPlaceOrder = vi.fn()
+    const user = userEvent.setup()
+    mount(onPlaceOrder)
+    await screen.findByRole('checkbox', { name: 'Customer agreed to receive offers' })
+    await user.type(screen.getByPlaceholderText('Enter number'), '9876543210')
+    await waitFor(() => expect(settingsAPI.getSettings).toHaveBeenCalled())
+    await buildOrder(user, { discount: 0 })
+    const payload = onPlaceOrder.mock.calls[0][0]
+    expect(payload).toMatchObject({ phone: '9876543210' })
+    expect(payload).not.toHaveProperty('followupConsent')
+  })
+
+  test('ticked with a valid mobile: payload carries followupConsent and the server version', async () => {
+    const onPlaceOrder = vi.fn()
+    const user = userEvent.setup()
+    mount(onPlaceOrder)
+    await user.type(screen.getByPlaceholderText('Enter number'), '9876543210')
+    await user.click(await screen.findByRole('checkbox', { name: 'Customer agreed to receive offers' }))
+    await waitFor(() => expect(settingsAPI.getSettings).toHaveBeenCalled())
+    await buildOrder(user, { discount: 0 })
+    expect(onPlaceOrder.mock.calls[0][0]).toMatchObject({ phone: '9876543210', followupConsent: true, followupConsentVersion: 'v1' })
+  })
+
+  test('ticking then clearing the mobile does not send consent', async () => {
+    const onPlaceOrder = vi.fn()
+    const user = userEvent.setup()
+    mount(onPlaceOrder)
+    const phone = screen.getByPlaceholderText('Enter number')
+    await user.type(phone, '9876543210')
+    await user.click(await screen.findByRole('checkbox', { name: 'Customer agreed to receive offers' }))
+    await user.clear(phone)
+    await waitFor(() => expect(settingsAPI.getSettings).toHaveBeenCalled())
+    await buildOrder(user, { discount: 0 })
+    expect(onPlaceOrder.mock.calls[0][0]).not.toHaveProperty('followupConsent')
+  })
+})

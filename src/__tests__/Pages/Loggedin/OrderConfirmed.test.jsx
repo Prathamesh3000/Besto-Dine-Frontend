@@ -4,7 +4,7 @@
  * and the Track Order button only when there is live status to follow.
  */
 import { describe, test, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, act } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 
 vi.mock('@/hooks/useBlockBackNav', () => ({ default: () => {} }))
@@ -148,5 +148,37 @@ describe('OrderConfirmed — mixed cart split into kitchen + counter orders', ()
     expect(screen.getByText('Cold Coffee')).toBeInTheDocument()
     expect(screen.getByText('Garlic Naan')).toBeInTheDocument()
     expect(screen.getByTestId('pay-at-counter-note')).toHaveTextContent('#ORD-C')
+  })
+})
+
+
+describe('OrderConfirmed — pay at the counter ends when the counter takes the money', () => {
+  const held = { ...BASE, status: 'awaiting-payment', paymentStatus: 'Pending', type: 'dine-in', items: BASE.items, total: BASE.total }
+  const paid = { ...held, status: 'served', paymentStatus: 'Paid' }
+
+  test('while held: keeps asking for payment; once the server says paid it switches to "Order Confirmed!"', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      let current = held
+      api.get.mockImplementation(() => Promise.resolve({ data: { success: true, order: current } }))
+      renderPage({ ...BASE, payFirstDineIn: true, payAtCounter: true, tracking: false })
+      await act(async () => { await vi.advanceTimersByTimeAsync(100) })
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Please pay at the counter')
+
+      current = paid // the counter marks it paid; the page polls every few seconds
+      await act(async () => { await vi.advanceTimersByTimeAsync(4500) })
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Order Confirmed!')
+      expect(screen.queryByTestId('pay-at-counter-note')).not.toBeInTheDocument()
+      expect(screen.getByTestId('collect-note')).toHaveTextContent('#ORD-DI-7')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('a held order that is still unpaid keeps the counter note', async () => {
+    api.get.mockResolvedValue({ data: { success: true, order: held } })
+    renderPage({ ...BASE, payFirstDineIn: true, payAtCounter: true, tracking: false })
+    await act(async () => { await Promise.resolve() })
+    expect(screen.getByTestId('pay-at-counter-note')).toBeInTheDocument()
   })
 })

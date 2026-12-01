@@ -329,7 +329,11 @@ const OrderCard = React.memo(
                 Cancel Order
               </h4>
               <p className="text-[10px] font-varela font-regular text-[#8D848F]">
-                Cancel before the chef starts preparing.
+                {/* With no kitchen screen nobody presses "Preparing", so the chef is not
+                    the cut-off: the order can be cancelled until it is served. */}
+                {getCustomerOperations().orderFlow?.customerTracking === false
+                  ? 'Cancel before the restaurant serves your order.'
+                  : 'Cancel before the chef starts preparing.'}
               </p>
             </div>
             <button

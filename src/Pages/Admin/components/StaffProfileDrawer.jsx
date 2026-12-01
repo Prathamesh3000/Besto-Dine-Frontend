@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react'
-import { X, Check, Pencil, Ban, KeyRound, LockOpen, Copy, Trash2, Clock, ChevronRight } from 'lucide-react'
+import { X, Check, Pencil, Ban, KeyRound, LockOpen, Copy, Trash2, Clock, ChevronRight, Eye, EyeOff } from 'lucide-react'
 import StaffPerformanceModal from './StaffPerformanceModal'
 import { toast } from 'react-hot-toast'
 import api, { staffAPI } from '../../../utils/api'
 import { backendOrigin } from '../../../utils/apiOrigin';
+import PasswordStrengthMeter from '../../../Components/Common/PasswordStrengthMeter'
+import { isPasswordAcceptable, passwordError } from '../../../utils/passwordPolicy'
 
 const BACKEND_URL = backendOrigin();
 const resolveAvatar = (url, name) => {
@@ -19,6 +21,14 @@ const StaffProfileDrawer = ({ staff, isActive, onClose, onEdit, onToggleStatus, 
     const [resettingPassword, setResettingPassword] = useState(false)
     const [resetResult, setResetResult] = useState(null) // { tempPassword }
     const [unlockingLogin, setUnlockingLogin] = useState(false)
+    // Set Password — admin types the new password instead of a random temp one.
+    const [setPwOpen, setSetPwOpen] = useState(false)
+    const [newPw, setNewPw] = useState('')
+    const [confirmPw, setConfirmPw] = useState('')
+    const [showPw, setShowPw] = useState(false)
+    const [forceChange, setForceChange] = useState(false)
+    const [savingPw, setSavingPw] = useState(false)
+    const [pwTouched, setPwTouched] = useState(false)
 
     // ADM-070 — Shift history state. Lazily fetched when the section is
     // expanded so opening the drawer doesn't pay the round-trip every
@@ -37,6 +47,14 @@ const StaffProfileDrawer = ({ staff, isActive, onClose, onEdit, onToggleStatus, 
         setShiftStats({ totalShifts: 0, totalHours: 0 })
         setShowAllShifts(false)
         setShiftsExpanded(true)
+        // Never carry a half-typed password or a temp password to another member.
+        setSetPwOpen(false)
+        setNewPw('')
+        setConfirmPw('')
+        setShowPw(false)
+        setForceChange(false)
+        setPwTouched(false)
+        setResetResult(null)
     }, [staff?._id])
 
     useEffect(() => {
@@ -56,6 +74,34 @@ const StaffProfileDrawer = ({ staff, isActive, onClose, onEdit, onToggleStatus, 
             .finally(() => { if (!cancelled) setShiftsLoading(false) })
         return () => { cancelled = true }
     }, [staff?._id, shiftsExpanded, shiftRows])
+
+    const closeSetPassword = () => {
+        setSetPwOpen(false)
+        setNewPw('')
+        setConfirmPw('')
+        setShowPw(false)
+        setForceChange(false)
+        setPwTouched(false)
+    }
+
+    const pwMismatch = confirmPw.length > 0 && confirmPw !== newPw
+    const canSavePw = isPasswordAcceptable(newPw) && confirmPw === newPw && !savingPw
+
+    const handleSetPassword = async (e) => {
+        e.preventDefault()
+        setPwTouched(true)
+        if (!canSavePw || !staff?._id) return
+        setSavingPw(true)
+        try {
+            await staffAPI.setPassword(staff._id, newPw, forceChange)
+            toast.success(`Password updated for ${staff.name}. They have been signed out of all devices.`)
+            closeSetPassword()
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Failed to update password')
+        } finally {
+            setSavingPw(false)
+        }
+    }
 
     if (!staff) return null
 
@@ -326,6 +372,74 @@ const StaffProfileDrawer = ({ staff, isActive, onClose, onEdit, onToggleStatus, 
                         >
                             <KeyRound size={18} />
                             {resettingPassword ? 'Resetting...' : 'Reset Password'}
+                        </button>
+                    )}
+
+                    {/* Set Password — admin chooses the new password. */}
+                    {setPwOpen ? (
+                        <form onSubmit={handleSetPassword} className="border border-gray-200 rounded-xl p-4 space-y-3" noValidate>
+                            <p className="text-[14px] font-[600] text-[#1A181B]">Set a new password for {staff.name}</p>
+                            <div>
+                                <label htmlFor="staff-new-pw" className="block text-[12px] font-[500] text-gray-600 mb-1">New password</label>
+                                <div className="relative">
+                                    <input
+                                        id="staff-new-pw"
+                                        type={showPw ? 'text' : 'password'}
+                                        autoComplete="new-password"
+                                        value={newPw}
+                                        onChange={(e) => setNewPw(e.target.value)}
+                                        aria-describedby="staff-new-pw-strength"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 text-[14px] focus:outline-none focus:border-[#FE8301]"
+                                        autoFocus
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPw(v => !v)}
+                                        aria-label={showPw ? 'Hide password' : 'Show password'}
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600"
+                                    >
+                                        {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                                    </button>
+                                </div>
+                                {newPw && <PasswordStrengthMeter password={newPw} id="staff-new-pw-strength" />}
+                                {pwTouched && !isPasswordAcceptable(newPw) && (
+                                    <p className="text-[12px] text-red-500 mt-1">{passwordError(newPw)}</p>
+                                )}
+                            </div>
+                            <div>
+                                <label htmlFor="staff-confirm-pw" className="block text-[12px] font-[500] text-gray-600 mb-1">Confirm password</label>
+                                <input
+                                    id="staff-confirm-pw"
+                                    type={showPw ? 'text' : 'password'}
+                                    autoComplete="new-password"
+                                    value={confirmPw}
+                                    onChange={(e) => setConfirmPw(e.target.value)}
+                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-[14px] focus:outline-none focus:border-[#FE8301]"
+                                />
+                                {pwMismatch && <p className="text-[12px] text-red-500 mt-1">Passwords do not match</p>}
+                            </div>
+                            <label className="flex items-center gap-2 text-[13px] text-gray-600 cursor-pointer">
+                                <input type="checkbox" checked={forceChange} onChange={(e) => setForceChange(e.target.checked)} className="accent-[#FE8301]" />
+                                Ask them to change it at next login
+                            </label>
+                            <p className="text-[12px] text-gray-400 font-manrope">
+                                {staff.name} will be signed out of all devices.
+                            </p>
+                            <div className="flex gap-3">
+                                <button type="button" onClick={closeSetPassword} className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-600 rounded-xl text-[14px] font-[600] hover:bg-gray-50">
+                                    Cancel
+                                </button>
+                                <button type="submit" disabled={!canSavePw} className="flex-1 px-4 py-2.5 bg-[#FE8301] text-white rounded-xl text-[14px] font-[600] hover:bg-[#e57600] disabled:opacity-50">
+                                    {savingPw ? 'Saving...' : 'Save Password'}
+                                </button>
+                            </div>
+                        </form>
+                    ) : (
+                        <button
+                            onClick={() => { setResetResult(null); setSetPwOpen(true) }}
+                            className="w-full flex items-center justify-center gap-2 px-6 py-3 border border-[#FE8301] text-[#FE8301] rounded-xl text-[14px] font-[600] hover:bg-orange-50 transition-colors"
+                        >
+                            <KeyRound size={18} /> Set Password
                         </button>
                     )}
 

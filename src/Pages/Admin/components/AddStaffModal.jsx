@@ -256,6 +256,11 @@ export const PERMISSION_CATALOG = [
     { key: 'manageStock',         label: 'View Stock',               description: 'View inventory stock levels + low-stock alerts (read-only). Stock adjustments stay admin-only.', enforcedBy: 'backend' },
     // adminOnly: only the owner/admin may grant it (it exposes other staff's earnings).
     { key: 'incentives',          label: 'Staff Incentives',        description: 'Set up item incentive campaigns and see the incentive report (needs the Incentives plan module). Only an Admin can grant this.', enforcedBy: 'backend', adminOnly: true },
+    { key: 'followup',            label: 'Customer Follow-up',      description: 'Open the Customer Follow-up page: see opted-in customers and record consent (needs the Customer Follow-up plan module).', enforcedBy: 'backend' },
+    // adminOnly: full customer phone numbers are personal data; only the owner/admin may grant it.
+    { key: 'followupUnmask',      label: 'View full phone numbers', description: 'See full customer phone numbers in Customer Follow-up (otherwise masked). Only an Admin can grant this.', enforcedBy: 'backend', adminOnly: true },
+    // Per-staff: a waiter, captain or manager may look up and redeem a customer's code at the counter.
+    { key: 'followupRedeem',      label: 'Redeem follow-up offers at the counter', description: 'Look up a customer\'s offer code and mark it as redeemed (needs the Customer Follow-up plan module).', enforcedBy: 'backend', roles: ['Waiter', 'Captain', 'Manager'] },
 ]
 
 const PERMISSION_KEYS = PERMISSION_CATALOG.map(p => p.key)
@@ -272,34 +277,34 @@ const INITIAL_PERMISSIONS = PERMISSION_KEYS.reduce((acc, k) => { acc[k] = false;
 //   Captain → covers the floor; menu, refund, staff and CRM are off.
 //   Chef    → KDS + order status + recipe building + read-only stock view. No floor / guest controls.
 //   Waiter  → tables, requests, tips, take orders. Reads, not approves.
-const DEFAULT_PERMISSIONS_BY_ROLE = {
+export const DEFAULT_PERMISSIONS_BY_ROLE = {
     Manager: {
         tables: true, viewTableDetails: true, mergeTables: true,
         viewOrders: true, addOrders: true, updateOrderStatus: true, accessKitchen: false,
         viewCustomerRequests: true, reservation: true, crm: true,
         viewTips: true, viewPayments: true, refund: true,
-        editMenu: true, manageStaff: true, manageRecipe: true, manageStock: true, incentives: false,
+        editMenu: true, manageStaff: true, manageRecipe: true, manageStock: true, incentives: false, followup: false, followupUnmask: false, followupRedeem: false,
     },
     Captain: {
         tables: true, viewTableDetails: true, mergeTables: true,
         viewOrders: true, addOrders: true, updateOrderStatus: true, accessKitchen: false,
         viewCustomerRequests: true, reservation: true, crm: false,
         viewTips: true, viewPayments: true, refund: false,
-        editMenu: false, manageStaff: false, manageRecipe: false, manageStock: false, incentives: false,
+        editMenu: false, manageStaff: false, manageRecipe: false, manageStock: false, incentives: false, followup: false, followupUnmask: false, followupRedeem: false,
     },
     Chef: {
         tables: false, viewTableDetails: false, mergeTables: false,
         viewOrders: true, addOrders: false, updateOrderStatus: true, accessKitchen: true,
         viewCustomerRequests: false, reservation: false, crm: false,
         viewTips: false, viewPayments: false, refund: false,
-        editMenu: false, manageStaff: false, manageRecipe: true, manageStock: true, incentives: false,
+        editMenu: false, manageStaff: false, manageRecipe: true, manageStock: true, incentives: false, followup: false, followupUnmask: false, followupRedeem: false,
     },
     Waiter: {
         tables: true, viewTableDetails: true, mergeTables: true,
         viewOrders: true, addOrders: true, updateOrderStatus: false, accessKitchen: false,
         viewCustomerRequests: true, reservation: false, crm: false,
         viewTips: true, viewPayments: false, refund: false,
-        editMenu: false, manageStaff: false, manageRecipe: false, manageStock: false, incentives: false,
+        editMenu: false, manageStaff: false, manageRecipe: false, manageStock: false, incentives: false, followup: false, followupUnmask: false, followupRedeem: false,
     },
 }
 
@@ -952,7 +957,7 @@ const AddStaffModal = ({ onClose, onSubmit, editData }) => {
                                 )}
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {PERMISSION_CATALOG.map(({ key, label, description, adminOnly }) => {
+                                {PERMISSION_CATALOG.filter(p => !p.roles || p.roles.includes(formData.role)).map(({ key, label, description, adminOnly }) => {
                                     const locked = !!adminOnly && user?.role !== 'admin'
                                     return (
                                     <div key={key} className="flex items-start justify-between gap-3 px-4 py-3 bg-gray-50 rounded-xl border border-gray-100">

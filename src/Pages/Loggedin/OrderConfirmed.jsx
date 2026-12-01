@@ -32,7 +32,7 @@ function OrderConfirmed() {
     // `tracking: false` = the restaurant has no kitchen screen, so there
     // is no live status to follow — the customer collects when called.
     payFirstDineIn = false,
-    payAtCounter = false,
+    payAtCounter: payAtCounterState = false,
     tracking = true,
     // Token-number mode (§12.2): the order was placed without a table
     // and carries a token ("T-042") the customer collects on. The
@@ -84,6 +84,25 @@ function OrderConfirmed() {
       })
       .catch(() => { /* the kitchen order alone is still shown */ });
   }, [splitOrderId]);
+
+  // "Please pay at the counter" is only true until the counter takes the money:
+  // once the held order is paid (released to the kitchen, or completed outright
+  // when there is no kitchen screen) the page must stop asking for payment. The
+  // navigation state can't know that, so ask the server until it answers.
+  const stillHeld = !!(order && order.status === 'awaiting-payment' && order.paymentStatus !== 'Paid');
+  const payAtCounter = payAtCounterState && (!order || stillHeld);
+  useEffect(() => {
+    if (!orderId || !payAtCounter) return undefined;
+    const refetch = () => {
+      api.get(`/orders/${orderId}/detail`, { _silent: true, _isBackground: true })
+        .then((res) => { if (res.data?.success && res.data.order) setOrder(res.data.order); })
+        .catch(() => { /* try again on the next tick */ });
+    };
+    const id = setInterval(refetch, 4000);
+    const onVisible = () => { if (document.visibilityState === 'visible') refetch(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+  }, [orderId, payAtCounter]);
 
   // Both halves of a split cart must be loaded before they are combined —
   // showing only one would put the whole cart's taxes on part of the items.

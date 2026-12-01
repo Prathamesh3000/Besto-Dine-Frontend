@@ -3,6 +3,8 @@ import { X, Search, Plus, Minus } from 'lucide-react'
 import api, { settingsAPI } from '../../../utils/api'
 import toast from 'react-hot-toast'
 import { computeBill, toTaxConfig } from '../../../utils/billing'
+import { sanitizeMobileInput, isValidMobile } from '../../../utils/mobile'
+import FollowupConsentCheckbox from '../../../Components/Common/FollowupConsentCheckbox'
 
 // ─── Main Modal ─────────────────────────────────────────────────────────────
 // `mode`: 'takeaway' (default) or 'dine-in-token' — token-number mode
@@ -18,6 +20,9 @@ const AddTakeawayOrderModal = ({ onClose, onPlaceOrder, adminBranches, activeBra
     // Customer fields
     const [customerName, setCustomerName] = useState('')
     const [customerMobile, setCustomerMobile] = useState('')
+    // Staff-recorded offers consent (unticked; needs a valid mobile).
+    const [followup, setFollowup] = useState({ ticked: false, version: '' })
+    const mobileOk = isValidMobile(sanitizeMobileInput(customerMobile))
 
     // Item search
     const [itemSearch, setItemSearch] = useState('')
@@ -199,6 +204,7 @@ const AddTakeawayOrderModal = ({ onClose, onPlaceOrder, adminBranches, activeBra
             // paise). It stays outside order.total — no GST effect.
             ...(manualDiscount > 0 ? { manualDiscount: Math.round(manualDiscount * 100) / 100 } : {}),
             note: orderType === 'admin' ? 'Admin Order' : '',
+            ...(!isTokenOrder && mobileOk && followup.ticked ? { followupConsent: true, followupConsentVersion: followup.version } : {}),
         }
         const result = onPlaceOrder?.(orderPayload)
         setOrderPlaced(true)
@@ -331,6 +337,17 @@ const AddTakeawayOrderModal = ({ onClose, onPlaceOrder, adminBranches, activeBra
                                 />
                             </div>
                         </div>
+                        {!isTokenOrder && (
+                            <FollowupConsentCheckbox
+                                id="staff-followup-consent"
+                                variant="compact"
+                                label="Customer agreed to receive offers"
+                                showText
+                                disabled={!mobileOk}
+                                value={mobileOk && followup.ticked}
+                                onChange={(ticked, version) => setFollowup({ ticked, version })}
+                            />
+                        )}
 
                         {/* Branch Selector — locked for Branch Admins, picker
                             for tenant owners with multiple branches, read-only

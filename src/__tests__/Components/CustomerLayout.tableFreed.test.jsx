@@ -75,16 +75,48 @@ describe('CustomerLayout — staff freed the table', () => {
     expect(localStorage.getItem('scanToken')).toBe('tok')
   })
 
-  test('idle-sweeper payload (no reason) keeps the old wording and does not log out', async () => {
+  // Scan order window: no order within the window ends the session - the diner
+  // is signed out (guest or signed-in) and the menu turns browse-only.
+  test('idle-sweeper payload (no reason): signs a signed-in customer out and makes the menu browse-only', async () => {
     seat()
     auth = { ...auth, user: { role: 'customer' }, isLoggedIn: true }
     renderIt()
-    act(() => socketHandlers['session:ended']({ tableId: 't1', graceMinutes: 15 }))
-    expect(await screen.findByText(/No order was placed for 15 minutes/)).toBeInTheDocument()
+    act(() => socketHandlers['session:ended']({ tableId: 't1', graceMinutes: 5 }))
+    expect(await screen.findByText(/No order was placed within 5 minutes of scanning/)).toBeInTheDocument()
     expect(screen.queryByText(STAFF)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Leave now' }))
-    expect(auth.logout).not.toHaveBeenCalled()
+    expect(auth.logout).toHaveBeenCalled()
     expect(auth.exitGuestMode).toHaveBeenCalled()
+    expect(localStorage.getItem('scanOrderExpired')).toBe('1')
+    expect(localStorage.getItem('scanToken')).toBeNull()
+    expect(localStorage.getItem('dineInTable')).toBeNull()
+  })
+
+  test('idle-sweeper payload for a guest: exits guest mode and makes the menu browse-only', async () => {
+    seat()
+    renderIt()
+    act(() => socketHandlers['session:ended']({ tableId: 't1', graceMinutes: 5 }))
+    expect(await screen.findByText(/No order was placed within 5 minutes of scanning/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Leave now' }))
+    expect(auth.exitGuestMode).toHaveBeenCalled()
+    expect(localStorage.getItem('scanOrderExpired')).toBe('1')
+  })
+
+  test('staff closing the table does NOT mark the menu browse-only', async () => {
+    seat()
+    auth = { ...auth, user: { role: 'customer' }, isLoggedIn: true }
+    renderIt()
+    act(() => socketHandlers['session:ended']({ tableId: 't1', reason: 'table-freed' }))
+    await screen.findByText(STAFF)
+    fireEvent.click(screen.getByRole('button', { name: 'Leave now' }))
+    expect(localStorage.getItem('scanOrderExpired')).toBeNull()
+  })
+
+  test('the server refusing a late first order (bd:scan-order-window-ended) ends the session too', async () => {
+    seat()
+    renderIt()
+    act(() => { window.dispatchEvent(new CustomEvent('bd:scan-order-window-ended')) })
+    expect(await screen.findByText(/No order was placed within/)).toBeInTheDocument()
   })
 
   test('bd:table-session-ended window event runs the same sign-out', async () => {

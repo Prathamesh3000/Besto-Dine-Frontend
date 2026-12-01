@@ -239,7 +239,7 @@ const Login = () => {
 
                 <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 w-full text-white">
                     {/* Brand mark */}
-                    <div className="flex items-center gap-3">
+                    <Link to="/" aria-label="Go to BestoDine home" className="flex items-center gap-3 w-fit focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-xl">
                         <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center ring-1 ring-white/30">
                             <BestoDineMark className="w-7 h-7 text-white" />
                         </div>
@@ -247,7 +247,7 @@ const Login = () => {
                             <h2 className="text-[20px] font-bold tracking-tight leading-none">BestoDine</h2>
                             <p className="text-white/80 text-[12px] font-medium mt-0.5">Restaurant Management</p>
                         </div>
-                    </div>
+                    </Link>
 
                     {/* Headline + feature highlights */}
                     <div className="max-w-lg">
@@ -290,7 +290,7 @@ const Login = () => {
             <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-10 relative">
                 <div className={`relative w-full max-w-md transition-all duration-500 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
                     {/* Mobile brand (shown only when left panel is hidden) */}
-                    <div className="lg:hidden flex items-center justify-center gap-3 mb-6">
+                    <Link to="/" aria-label="Go to BestoDine home" className="lg:hidden flex items-center justify-center gap-3 mb-6 w-fit mx-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FE8301] rounded-xl">
                         <div className="w-11 h-11 bg-linear-to-br from-[#FE8301] to-[#FF6B00] rounded-xl flex items-center justify-center shadow-[0px_4px_14px_0px_#FE830140]">
                             <BestoDineMark className="w-6 h-6 text-white" />
                         </div>
@@ -298,7 +298,7 @@ const Login = () => {
                             <h2 className="text-[18px] font-bold text-[#1A181B] tracking-tight leading-none">BestoDine</h2>
                             <p className="text-[#7D7380] text-[11px] font-medium mt-0.5">Restaurant Management</p>
                         </div>
-                    </div>
+                    </Link>
 
                     <InstallAppBanner className="mb-4" />
                     {/* Windows installer for the counter / kitchen PC. Hidden in the desktop app and on phones. */}

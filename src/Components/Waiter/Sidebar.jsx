@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { X, UserCircle, Utensils, Bell, History, CircleDollarSign, LogOut, ChevronRight, Home, ClipboardList, BellRing, LayoutDashboard } from 'lucide-react';
+import { X, UserCircle, Utensils, Bell, History, CircleDollarSign, LogOut, ChevronRight, Home, ClipboardList, BellRing, LayoutDashboard, Ticket } from 'lucide-react';
+import { canRedeemAtCounter } from '../../Pages/Admin/Followup/redeemUtils';
 import { useAuth } from '../../Context/AuthContext';
 import { useStaffOrderOff } from '../RequireStaffOrder';
 import useOperations from '../../hooks/useOperations';
@@ -8,7 +9,9 @@ import useOperations from '../../hooks/useOperations';
 const Sidebar = ({ isOpen, onClose }) => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user, isCaptain, hasPermission, logout } = useAuth();
+    const { user, isCaptain, hasPermission, hasFeature, logout } = useAuth();
+    // Counter redemption of follow-up codes: per-staff permission + plan module.
+    const canRedeem = canRedeemAtCounter(user, hasPermission) && (!hasFeature || hasFeature('customerFollowup'));
     // Floor Overview follows the route guard (CAPTAIN_ROLES = admin, manager,
     // captain). AuthContext.isCaptain deliberately excludes manager (it also
     // drives captain-only actions elsewhere), so don't use it for this link.
@@ -56,6 +59,9 @@ const Sidebar = ({ isOpen, onClose }) => {
         { icon: UserCircle,      label: 'My Profile',     path: '/waiter/profile' },
         ...((isCaptain || hasPermission('editMenu')) && !staffOrderOff ? [
             { icon: Utensils,    label: 'Menu Card',      path: '/waiter/menu' },
+        ] : []),
+        ...(canRedeem ? [
+            { icon: Ticket,      label: 'Redeem offer',   path: '/waiter/redeem' },
         ] : []),
         { icon: Bell,            label: 'Shift Status',   path: '/waiter/shift-status' },
         { icon: History,         label: 'Order History',  path: '/waiter/order-history' },

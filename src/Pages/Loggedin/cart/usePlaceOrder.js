@@ -17,7 +17,7 @@ import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from "./checko
 // handling (moved verbatim from Cart.jsx).
 export default function usePlaceOrder({
   navigate, isGuest, isLoggedIn, authUser, clearCart, dineInOrderingOff, isTakeaway,
-  selectedTime, selectedDay, setTimeError, contactPhone, setPhoneError,
+  selectedTime, selectedDay, setTimeError, contactPhone, setPhoneError, followupConsent,
   deliveryActive, quoteState, quoteMessage, deliveryAddress, measuredDelivery,
   selectedSlabIndex, selectedSlab, setDeliveryError, setBranchError, deliveryConfig,
   deliveryCoords, deliveryFee, subtotal, finalTakeawayTotal, cartItems, couponDiscount,
@@ -220,6 +220,8 @@ export default function usePlaceOrder({
             customerName: authUser?.name || "Guest",
             // Validated 10-digit contact captured above — staff call this.
             phone: phoneDigits,
+            // Only when the customer ticked the separate offers checkbox.
+            ...(followupConsent?.ticked ? { followupConsent: true, followupConsentVersion: followupConsent.version } : {}),
             tableId: null,
             pickupTime: selectedTime,
             // Phase 6 step 4 — the pickup location is a free-text

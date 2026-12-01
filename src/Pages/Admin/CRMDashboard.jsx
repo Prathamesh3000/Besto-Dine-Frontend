@@ -6,6 +6,7 @@ import CustomerDetailView from './components/CustomerDetailView'
 import api from '../../utils/api'
 import { SkeletonRows } from '../../Components/Common/Skeleton'
 import { adminKeys } from '../../hooks/queries/queryKeys'
+import { postExportAudit } from '../../utils/followupConsentApi'
 
 const tagStyles = {
     'VIP': 'bg-[#FFF3E6] text-[#FE8301] border-[#FE8301]',
@@ -23,6 +24,8 @@ const CRMDashboard = () => {
     const [selectedCategory, setSelectedCategory] = useState('Select Category')
     const [sortBy, setSortBy] = useState('Sort by')
     const [selectedCustomer, setSelectedCustomer] = useState(null)
+    // "Show full numbers" (only offered when the API says canViewFullPhone).
+    const [unmask, setUnmask] = useState(false)
     const [showSortDropdown, setShowSortDropdown] = useState(false)
     const [showCategoryDropdown, setShowCategoryDropdown] = useState(false)
     const [showRowsDropdown, setShowRowsDropdown] = useState(false)
@@ -42,15 +45,16 @@ const CRMDashboard = () => {
     // The CRM list rarely needs sub-minute freshness; tab switches paint
     // from cache instantly with a quiet background revalidate.
     const { data: crmData, isLoading: loading } = useQuery({
-        queryKey: [...adminKeys.crm, 'customers'],
+        queryKey: [...adminKeys.crm, 'customers', unmask ? 'unmasked' : 'masked'],
         queryFn: async () => {
-            const res = await api.get('/crm/customers')
-            if (!res.data?.success) return { customers: [], stats: null }
-            return { customers: res.data.customers || [], stats: res.data.stats || null }
+            const res = await api.get('/crm/customers', unmask ? { params: { unmask: true } } : undefined)
+            if (!res.data?.success) return { customers: [], stats: null, canViewFullPhone: false }
+            return { customers: res.data.customers || [], stats: res.data.stats || null, canViewFullPhone: !!res.data.canViewFullPhone }
         },
         staleTime: 60_000,
         onError: () => toast.error('Failed to load customer data'),
     })
+    const canViewFullPhone = !!crmData?.canViewFullPhone
     const allCustomers = useMemo(() => crmData?.customers ?? [], [crmData?.customers])
     const stats = crmData?.stats ?? { totalCustomers: 0, activeCustomers: 0, loggedIn: 0, guestUsers: 0, newCustomers: 0 }
 
@@ -68,7 +72,7 @@ const CRMDashboard = () => {
         const term = searchTerm.trim().toLowerCase()
         const matchSearch = !term ||
             customer.name.toLowerCase().includes(term) ||
-            (customer.phone || '').replace(/\s+/g, '').includes(term.replace(/\s+/g, ''))
+            (customer.phone || '').toLowerCase().replace(/\s+/g, '').includes(term.replace(/\s+/g, ''))
 
         const matchCategory = selectedCategory === 'Select Category' || customer.tagCategory === selectedCategory
 
@@ -222,6 +226,13 @@ const CRMDashboard = () => {
             toast.error('Could not load the Excel exporter. Check your connection and try again.')
             return
         }
+        // Audit the export (who exported how many rows, masked or not). The
+        // export still goes ahead if the audit call fails, with a warning.
+        try {
+            await postExportAudit({ source: 'crm', rows: list.length, unmasked: !!(unmask && canViewFullPhone) })
+        } catch {
+            toast('Export was not recorded in the audit log.', { icon: '⚠️' })
+        }
         const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoA)
         wsSummary['!cols'] = [{ wch: 32 }, { wch: 16 }, { wch: 14 }]
 
@@ -285,6 +296,18 @@ const CRMDashboard = () => {
                     <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">Customer Management</h1>
                     <p className="font-manrope font-[600] text-[16px] leading-[22px] text-[#645E66] mt-1">Manage customers, engagement, and loyalty</p>
                 </div>
+                <div className="flex items-center gap-3">
+                {canViewFullPhone && (
+                    <button
+                        type="button"
+                        onClick={() => setUnmask(u => !u)}
+                        aria-pressed={unmask}
+                        className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 bg-white text-[#1A181B] rounded-[12px] text-[14px] font-manrope font-[600] hover:bg-gray-50 transition-colors"
+                    >
+                        <Eye size={18} />
+                        {unmask ? 'Hide full numbers' : 'Show full numbers'}
+                    </button>
+                )}
                 <button
                     onClick={handleExport}
                     className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-[12px] text-[16px] font-manrope font-[600] hover:bg-orange-600 transition-colors shadow-sm"
@@ -292,6 +315,7 @@ const CRMDashboard = () => {
                     <Download size={20} />
                     Export
                 </button>
+                </div>
             </div>
 
             {/* Stats Cards */}

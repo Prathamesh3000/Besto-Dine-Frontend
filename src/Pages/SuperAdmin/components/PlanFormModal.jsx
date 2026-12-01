@@ -44,6 +44,7 @@ const FEATURE_FIELDS = [
     { key: 'paymentGateway',      label: 'Payment Gateway (Razorpay)', group: 'Management' },
     { key: 'kiosk',               label: 'Self-Order Kiosk',           group: 'Management' },
     { key: 'incentives',          label: 'Staff Incentives',           group: 'Management' },
+    { key: 'customerFollowup',    label: 'Customer Follow-up',         group: 'Advanced' },
     { key: 'dataExport',          label: 'Data Export (CSV)',          group: 'Technical' },
     { key: 'accountingExport',    label: 'Tally / Accounting Export',  group: 'Technical' },
     { key: 'aggregatorOrders',    label: 'Zomato / Swiggy Orders',     group: 'Technical' },
@@ -98,7 +99,7 @@ const EMPTY_PLAN = {
     highlightsText: '',
     sortOrder: 0,
     isPublic: true,
-    limits: { maxBranches: 1, maxStaff: 5, maxMenuItems: 50, maxTables: 10, apiRateLimit: 100 },
+    limits: { maxBranches: 1, maxStaff: 5, maxMenuItems: 50, maxTables: 10, apiRateLimit: 100, messagesPerMonth: 0 },
     features: FEATURE_FIELDS.reduce((acc, f) => { acc[f.key] = false; return acc; }, { revenueAnalytics: 'none' }),
 };
 
@@ -156,6 +157,7 @@ const PlanFormModal = ({ plan, onClose, onSaved }) => {
                     maxMenuItems: plan.limits?.maxMenuItems ?? 50,
                     maxTables:    plan.limits?.maxTables    ?? 10,
                     apiRateLimit: plan.limits?.apiRateLimit ?? 100,
+                    messagesPerMonth: plan.limits?.messagesPerMonth ?? 0,
                 },
                 features: {
                     ...EMPTY_PLAN.features,
@@ -550,6 +552,10 @@ const PlanFormModal = ({ plan, onClose, onSaved }) => {
                         <Field label="API rate limit /min">
                             <input type="number" min="0" value={form.limits.apiRateLimit}
                                 onChange={e => setLimit('apiRateLimit', e.target.value)} className={inputClass} />
+                        </Field>
+                        <Field label="Customer Follow-up messages per month" hint="Provider messages only; wa.me links are not counted. Whole number, 0 = none.">
+                            <input type="number" min="0" step="1" aria-label="Customer Follow-up messages per month" value={form.limits.messagesPerMonth}
+                                onChange={e => setLimit('messagesPerMonth', Math.max(0, Math.floor(Number(e.target.value) || 0)))} className={inputClass} />
                         </Field>
                     </div>
                 </FormSection>

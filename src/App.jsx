@@ -214,6 +214,7 @@ const WaiterProfile = lazy(() => import('./Pages/Waiter/WaiterProfile'));
 const OrderHistory = lazy(() => import('./Pages/Waiter/OrderHistory'));
 const ShiftStatus = lazy(() => import('./Pages/Waiter/ShiftStatus'));
 const WaiterNotifications = lazy(() => import('./Pages/Waiter/WaiterNotifications'));
+const RedeemOffer = lazy(() => import('./Pages/Waiter/RedeemOffer'));
 
 // Chef
 const ChefDashboard = lazy(() => import('./Pages/Chef/ChefDashboard'));
@@ -239,6 +240,7 @@ const Wallet = lazy(() => import('./Pages/Loggedin/wallet.jsx'));
 const EditProfile = lazy(() => import('./Pages/Loggedin/EditProfile'));
 const BookingHistory = lazy(() => import('./Pages/Loggedin/BookingHistory'));
 const Favorites = lazy(() => import('./Pages/Loggedin/Favorites'));
+const MyOffers = lazy(() => import('./Pages/Loggedin/MyOffers'));
 const Notifications = lazy(() => import('./Pages/Notifications'));
 
 // Advance Booking
@@ -302,6 +304,7 @@ const OfferPerformance = lazy(() => import('./Pages/Admin/components/OfferPerfor
 const StaffDashboard = lazy(() => import('./Pages/Admin/StaffDashboard'));
 const CRMDashboard = lazy(() => import('./Pages/Admin/CRMDashboard'));
 const Bookings = lazy(() => import('./Pages/Admin/Bookings'));
+const FollowupPage = lazy(() => import('./Pages/Admin/Followup/FollowupPage'));
 const Incentives = lazy(() => import('./Pages/Admin/Incentives'));
 const Payroll = lazy(() => import('./Pages/Admin/Payroll'));
 const Developers = lazy(() => import('./Pages/Admin/Developers'));
@@ -432,6 +435,10 @@ function App() {
                   element={<ProtectedRoute requiredRole={STAFF_ROLES}><RequireFeature feature="waiterDashboard" roles={WAITER_APP_ROLES}><OrderHistory /></RequireFeature></ProtectedRoute>} />
                 <Route path="/waiter/shift-status"
                   element={<ProtectedRoute requiredRole={STAFF_ROLES}><RequireFeature feature="waiterDashboard" roles={WAITER_APP_ROLES}><ShiftStatus /></RequireFeature></ProtectedRoute>} />
+                {/* Counter redemption of Customer Follow-up codes. The page itself
+                    redirects staff who lack `followupRedeem` (backend enforces too). */}
+                <Route path="/waiter/redeem"
+                  element={<ProtectedRoute requiredRole={STAFF_ROLES}><RequireFeature feature="waiterDashboard" roles={WAITER_APP_ROLES}><RequireFeature feature="customerFollowup"><RedeemOffer /></RequireFeature></RequireFeature></ProtectedRoute>} />
                 <Route path="/waiter/notifications"
                   element={<ProtectedRoute requiredRole={STAFF_ROLES}><RequireFeature feature="waiterDashboard" roles={WAITER_APP_ROLES}><WaiterNotifications /></RequireFeature></ProtectedRoute>} />
 
@@ -527,6 +534,7 @@ function App() {
                   <Route path="offers/performance" element={<RequireFeature feature="couponPromotions"><OfferPerformance /></RequireFeature>} />
                   <Route path="staff" element={<StaffDashboard />} />
                   <Route path="crm" element={<RequireFeature feature="crm"><CRMDashboard /></RequireFeature>} />
+                  <Route path="followup" element={<RequireFeature feature="customerFollowup"><FollowupPage /></RequireFeature>} />
                   <Route path="incentives" element={<RequireFeature feature="incentives"><Incentives /></RequireFeature>} />
                   <Route path="payroll" element={<ProtectedRoute requiredRole={['admin']}><RequireFeature feature="tipManagement"><Payroll /></RequireFeature></ProtectedRoute>} />
                   <Route path="developers" element={<RequireFeature feature="publicApi"><Developers /></RequireFeature>} />
@@ -648,6 +656,9 @@ function App() {
 
                 <Route path="/customer/favorites"
                   element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
+
+                <Route path="/customer/my-offers"
+                  element={<ProtectedRoute><MyOffers /></ProtectedRoute>} />
 
                 <Route path="/customer/booking-history"
                   element={<ProtectedRoute><BookingHistory /></ProtectedRoute>} />
