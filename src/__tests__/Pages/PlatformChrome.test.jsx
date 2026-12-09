@@ -179,7 +179,7 @@ describe('PlatformFooter', () => {
     expect(within(product).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/#faq')
 
     const start = screen.getByRole('navigation', { name: 'Get started' })
-    expect(within(start).getByRole('link', { name: 'Start 14-day free trial' })).toHaveAttribute('href', '/start-trial')
+    expect(within(start).getByRole('link', { name: 'Start 7-day free trial' })).toHaveAttribute('href', '/start-trial')
     expect(within(start).getByRole('link', { name: 'Register your hotel' })).toHaveAttribute('href', '/register-restaurant')
     expect(within(start).getByRole('link', { name: 'Request a demo' })).toHaveAttribute('href', '/request-demo')
     expect(within(start).getByRole('link', { name: 'Staff login' })).toHaveAttribute('href', '/staff-login')

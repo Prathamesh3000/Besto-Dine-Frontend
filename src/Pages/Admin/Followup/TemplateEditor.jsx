@@ -6,7 +6,7 @@ import { PLACEHOLDERS } from './offerUtils'
 const PREVIEW_DELAY = 400
 
 // One message template: text box, placeholder chips, live preview, save, reset.
-export default function TemplateEditor({ template, title, help }) {
+export default function TemplateEditor({ template, title, help, onSaved }) {
     const key = template.key
     const [body, setBody] = useState(template.body || '')
     const [saved, setSaved] = useState(template.body || '')
@@ -45,6 +45,7 @@ export default function TemplateEditor({ template, title, help }) {
             const res = await followupAPI.saveTemplate(key, body)
             const t = res.data?.template
             setSaved(t?.body ?? body); setIsDefault(!!t?.isDefault)
+            if (t) onSaved?.({ ...t, key })
             toast.success('Message saved')
         } catch (err) {
             setError(err.response?.data?.message || 'Could not save the message.')
@@ -57,6 +58,7 @@ export default function TemplateEditor({ template, title, help }) {
             const res = await followupAPI.resetTemplate(key)
             const t = res.data?.template
             if (t) { setBody(t.body); setSaved(t.body); setIsDefault(true) }
+            if (t) onSaved?.({ ...t, key })
             toast.success('Message reset to the default')
         } catch (err) {
             setError(err.response?.data?.message || 'Could not reset the message.')

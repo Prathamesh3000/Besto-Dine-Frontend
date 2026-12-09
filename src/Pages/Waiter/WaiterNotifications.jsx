@@ -101,6 +101,7 @@ const WaiterNotifications = () => {
                             amount: meta.amount,
                             tableName: meta.table || '',
                             fromCounterRequest: true,
+                            upiClaim: meta.method === 'upi',
                         },
                     });
                 } else {

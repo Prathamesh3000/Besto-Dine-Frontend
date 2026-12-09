@@ -177,7 +177,7 @@ export function PlatformFooter() {
                 <div className="flex flex-col gap-8">
                     <nav className={colCls} aria-label={t('platform.footer.get_started', 'Get started')}>
                         <h3 className={headCls}>{t('platform.footer.get_started', 'Get started')}</h3>
-                        <Link to="/start-trial" className={linkCls}>{t('platform.cta.trial', 'Start 14-day free trial')}</Link>
+                        <Link to="/start-trial" className={linkCls}>{t('platform.cta.trial', 'Start 7-day free trial')}</Link>
                         <Link to="/register-restaurant" className={linkCls}>{t('platform.cta.register', 'Register your hotel')}</Link>
                         <Link to="/request-demo" className={linkCls}>{t('platform.cta.demo', 'Request a demo')}</Link>
                         <DesktopDownloadLink icon={false} className={linkCls}>{t('platform.cta.download', 'Download desktop app')}</DesktopDownloadLink>

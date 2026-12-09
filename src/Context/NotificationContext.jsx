@@ -468,11 +468,11 @@ export const NotificationProvider = ({ children }) => {
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="text-[14px] font-nunito font-bold text-[#1A181B]">
-                                Cash payment requested
+                                {payload?.method === 'upi' ? 'UPI payment to check' : 'Cash payment requested'}
                             </p>
                             <p className="text-[12px] font-varela text-[#645E66] mt-0.5">
                                 {canSettle
-                                    ? `${tableLabel} — collect ₹${amount.toFixed(0)}`
+                                    ? (payload?.method === 'upi' ? `${tableLabel} — customer says they paid ₹${amount.toFixed(0)}. Check your UPI app` : `${tableLabel} — collect ₹${amount.toFixed(0)}`)
                                     : `${tableLabel} — customer asked to pay cash; the captain will collect`}
                             </p>
                         </div>
@@ -505,12 +505,13 @@ export const NotificationProvider = ({ children }) => {
                                     amount,
                                     tableName,
                                     fromCounterRequest: true,
+                                    upiClaim: payload?.method === 'upi',
                                 },
                             });
                         }}
                         className="w-full bg-[#FE8301] hover:bg-[#E67700] text-white text-[13px] font-nunito font-semibold py-2.5 rounded-xl active:scale-[0.98] transition-all"
                     >
-                        Settle Cash for {tableLabel}
+                        {payload?.method === 'upi' ? `Check UPI for ${tableLabel}` : `Settle Cash for ${tableLabel}`}
                     </button>
                     )}
                 </div>

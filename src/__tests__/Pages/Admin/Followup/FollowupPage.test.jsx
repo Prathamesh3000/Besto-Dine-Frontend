@@ -127,9 +127,9 @@ describe('Followup customers tab - list', () => {
     await waitFor(() => expect(followupAPI.listOutbox).toHaveBeenCalled())
   })
 
-  test('six tabs', async () => {
+  test('seven tabs', async () => {
     renderPage()
-    expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['Customers', 'Due soon', 'Offers', 'Send log', 'Redeem', 'Settings'])
+    expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['Customers', 'Due soon', 'Offers', 'Send log', 'Automations', 'Redeem', 'Settings'])
   })
 })
 

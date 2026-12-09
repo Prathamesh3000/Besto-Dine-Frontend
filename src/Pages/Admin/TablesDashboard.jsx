@@ -4,6 +4,7 @@ import { useLocation, Link as RouterLink } from 'react-router-dom'
 import { ArrowRightLeft, CalendarPlus, Plus, QrCode, Edit2, Link, X, CheckCircle, ArrowLeft, Minus, ChevronDown, Download, Trash2, AlertTriangle, Loader2, UtensilsCrossed, Upload, Ticket } from 'lucide-react'
 import TokenBoard from './components/TokenBoard'
 import SeatedCount, { seatInfo } from '../../Components/Common/SeatedCount'
+import TableFloor from './components/TableFloor'
 import AddReservationModal from './components/AddReservationModal'
 import AddAreaModal from './components/AddAreaModal'
 import AddTableModal from './components/AddTableModal'
@@ -15,8 +16,8 @@ import LateArrivalBanner from './components/LateArrivalBanner'
 import SplitTenderEditor from './components/SplitTenderEditor'
 import { buildPayments, summarizeLines } from '../../utils/tenderLines'
 import {
-  statusColors, statusTextColors, hoverShadows, statusBadgeStyle,
-  drawerHeaderBg, drawerTitleColor, statusLabel, LEGEND_ITEMS, InitialsAvatar
+  statusBadgeStyle,
+  drawerHeaderBg, drawerTitleColor, statusLabel, InitialsAvatar
 } from './utils/tableStyles.jsx'
 import api, { printAPI } from '../../utils/api'
 import useSocketEvent from '../../hooks/useSocketEvent'
@@ -29,6 +30,7 @@ import { useAdminBootstrap } from '../../hooks/queries/useAdminBootstrap'
 import useOperations from '../../hooks/useOperations'
 import AuthContext from '../../Context/AuthContext'
 import { SkeletonTablesGrid, SkeletonStatGrid } from '../../Components/Common/Skeleton'
+
 
 // ─── Pay-first held orders ───────────────────────────────────────────────────
 // A pay-first order waiting for cash at the counter is created with
@@ -400,6 +402,7 @@ const TablesDashboard = () => {
               counterPaymentRequestedAt: primaryOrder.counterPaymentRequestedAt
                 || mergedOrders.find(o => o.counterPaymentRequestedAt)?.counterPaymentRequestedAt
                 || null,
+              upiClaimedAt: mergedOrders.find(o => o.upiClaimedAt)?.upiClaimedAt || primaryOrder.upiClaimedAt || null,
               movedFrom: primaryOrder.movedFrom || mergedOrders.find(o => o.movedFrom)?.movedFrom || null,
               // A held (pay-first) order rides along → "Mark Paid"
               // must settle every order in the group, held one included.
@@ -480,6 +483,7 @@ const TablesDashboard = () => {
                 paymentStatus: primary.paymentStatus || 'Pending',
                 paymentMethod: primary.paymentMethod || '',
                 counterPaymentRequestedAt: anyCounterRequest?.counterPaymentRequestedAt || null,
+                upiClaimedAt: list.find(o => o.upiClaimedAt)?.upiClaimedAt || null,
                 movedFrom: list.find(o => o.movedFrom)?.movedFrom || null,
                 // Independent-orders extras for the new aggregated UI.
                 allOrderIds: list.map(o => o._id),
@@ -1119,10 +1123,13 @@ const TablesDashboard = () => {
             Add Reservation
           </button>
           {canFreeAll && (
-            <button type="button" onClick={() => setFreeAllStep('confirm')} disabled={occupiedTableCount === 0} className="flex items-center gap-2 px-5 py-2.5 text-red-600 font-[600] border border-red-300 rounded-[10px] hover:bg-red-50 transition-colors font-manrope text-[14px] disabled:opacity-50 disabled:cursor-not-allowed">
-              <CheckCircle size={18} />
-              Free all tables
-            </button>
+            <span className="flex flex-col items-center" title={occupiedTableCount === 0 ? 'No occupied or reserved tables to free' : undefined}>
+              <button type="button" onClick={() => setFreeAllStep('confirm')} disabled={occupiedTableCount === 0} className="flex items-center gap-2 px-5 py-2.5 text-red-600 font-[600] border border-red-300 rounded-[10px] hover:bg-red-50 transition-colors font-manrope text-[14px] disabled:opacity-50 disabled:cursor-not-allowed">
+                <CheckCircle size={18} />
+                Free all tables
+              </button>
+              {occupiedTableCount === 0 && <span className="mt-1 text-[11px] font-[600] text-[#667085] font-manrope">No occupied tables</span>}
+            </span>
           )}
           {canMoveTable && (
             <button type="button" onClick={() => { setMoveSourceId(null); setMoveTableOpen(true) }} disabled={occupiedTableCount === 0} className="flex items-center gap-2 px-5 py-2.5 text-orange-500 font-[600] border border-orange-500 rounded-[10px] hover:bg-[#FFF3E6] active:bg-[#FFE6CC] transition-colors font-manrope text-[14px] disabled:opacity-50 disabled:cursor-not-allowed">
@@ -1158,57 +1165,13 @@ const TablesDashboard = () => {
         ))}
       </div>
 
-      <div className="bg-white p-6 rounded-[20px]">
-        {/* Legend */}
-        <div className="flex items-center gap-6 mb-4 text-sm flex-wrap">
-          {LEGEND_ITEMS.map(l => (
-            <div key={l.label} className="flex items-center gap-2">
-              <div className={`w-4 h-4 ${l.bg} border ${l.border} rounded shadow-sm ${l.opacity ? 'opacity-50' : ''} flex items-center justify-center`}>
-                {l.icon && <AlertTriangle size={10} className="text-[#F5CD00]" />}
-              </div>
-              <span className="text-gray-600">{l.label}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Tables Grid */}
-        <div className="flex flex-wrap gap-4 overflow-y-auto pb-4">
-          {tablesGrid.length === 0 ? (
-            <div className="w-full py-12 text-center text-gray-400">
-              <p className="text-[15px] font-[600]">No tables found</p>
-              <p className="text-[13px] mt-1">{activeFilter !== 'All' ? 'Try selecting a different area' : 'Add tables in the Management tab'}</p>
-            </div>
-          ) : tablesGrid.map((table) => (
-            <div
-              key={table._id}
-              onClick={() => setSelectedTable(table)}
-              className={`w-[110px] p-4 rounded-[12px] border shadow-sm transition-all cursor-pointer ${hoverShadows[table.status] || ''} ${statusColors[table.status]}`}
-            >
-              <div className="flex items-start justify-between mb-2">
-                <span className={`text-[18px] leading-[24px] font-[700] font-manrope ${statusTextColors[table.status]}`}>{table.name}</span>
-                {table.status === 'alert' && <AlertTriangle size={16} className="text-[#FF3B30]" />}
-              </div>
-              <p className={`text-[12px] leading-[18px] font-[600] font-manrope ${table.status === 'disabled' ? 'text-gray-400' : 'text-[#667085]'}`}>
-                Capacity: {table.capacity}
-              </p>
-              {table.status !== 'disabled' && (() => {
-                const seats = seatInfo(table, processedTablesData)
-                return (
-                  <SeatedCount
-                    taken={seats.taken}
-                    capacity={seats.capacity}
-                    size={11}
-                    className="mt-0.5 text-[11px] leading-[16px] font-[600] font-manrope text-[#667085]"
-                  />
-                )
-              })()}
-              {showTableTimer && table.sessionStartedAt && ['occupied', 'alert', 'merged'].includes(table.status) && (
-                <div className="mt-1"><TableTimer startedAt={table.sessionStartedAt} /></div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+      <TableFloor
+        tables={tablesGrid}
+        allTables={processedTablesData}
+        onSelect={setSelectedTable}
+        showTimer={showTableTimer}
+        emptyHint={activeFilter !== 'All' ? 'Try selecting a different area' : 'Add tables in the Management tab'}
+      />
     </>
   )
 
@@ -2299,14 +2262,15 @@ const TablesDashboard = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-[14px] font-manrope font-[700] text-[#B42318] leading-tight">
-                        Counter-payment requested
+                        {activeOrderMeta?.upiClaimedAt ? 'UPI payment to check' : 'Counter-payment requested'}
                         {activeOrderMeta?.movedFrom?.tableName && (
                           <span data-testid="moved-from-note" className="ml-2 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[11px] font-[700] align-middle">Moved from {activeOrderMeta.movedFrom.tableName}</span>
                         )}
                       </p>
                       <p className="text-[12px] font-manrope text-[#7A1F1F] mt-0.5">
-                        Customer wants to settle ₹{counterSettleTotal.toFixed(2)} in cash.
-                        Send a waiter with the bill slip, collect cash, then mark paid below.
+                        {activeOrderMeta?.upiClaimedAt
+                          ? `Customer says they paid ₹${counterSettleTotal.toFixed(2)} by UPI. Check your own UPI app, not their screenshot, then mark paid below.`
+                          : `Customer wants to settle ₹${counterSettleTotal.toFixed(2)} in cash. Send a waiter with the bill slip, collect cash, then mark paid below.`}
                       </p>
                     </div>
                   </div>
@@ -2342,7 +2306,8 @@ const TablesDashboard = () => {
                           const amt = full ? orderAmountDue(full, taxConfig) : (Number(meta?.total) || 0)
                           const payBody = {
                             paymentStatus: 'Paid',
-                            paymentMethod: 'cash',
+                            paymentMethod: activeOrderMeta?.upiClaimedAt ? 'upi' : 'cash',
+                            ...(activeOrderMeta?.upiClaimedAt ? { manualConfirm: true } : {}),
                             amountPaid: amt,
                           }
                           await api.patch(`/orders/${oid}/status`, payBody, orderPayConfig(oid, payBody))
@@ -2360,8 +2325,8 @@ const TablesDashboard = () => {
                   >
                     <CheckCircle size={16} />
                     {(activeOrderMeta?.orderCount || 1) > 1
-                      ? `Mark ${activeOrderMeta.orderCount} orders Paid · Cash · ₹${counterSettleTotal.toFixed(2)}`
-                      : `Mark Paid · Cash · ₹${counterSettleTotal.toFixed(2)}`}
+                      ? `Mark ${activeOrderMeta.orderCount} orders Paid · ${activeOrderMeta?.upiClaimedAt ? 'UPI' : 'Cash'} · ₹${counterSettleTotal.toFixed(2)}`
+                      : `Mark Paid · ${activeOrderMeta?.upiClaimedAt ? 'UPI' : 'Cash'} · ₹${counterSettleTotal.toFixed(2)}`}
                   </button>
                 </div>
               </div>

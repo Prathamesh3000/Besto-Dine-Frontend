@@ -34,7 +34,7 @@ import {
  * Leads — two pipelines under one page:
  *
  *   Signups (default, `?tab=signups`) — self-service restaurants that
- *   signed up on the product itself (free plan or 14-day trial). The
+ *   signed up on the product itself (free plan or 7-day trial). The
  *   tenant record is the lead; see components/SignupLeads.jsx.
  *
  *   Demo requests (`?tab=demo`) — prospects captured by the standalone
@@ -52,7 +52,7 @@ const TABS = [
 ];
 
 const TAB_COPY = {
-    signups: 'Restaurants that signed up on their own — on a free plan or a 14-day trial. Follow up before the trial ends, keep notes, and watch who converts.',
+    signups: 'Restaurants that signed up on their own — on a free plan or a 7-day trial. Follow up before the trial ends, keep notes, and watch who converts.',
     demo: "Prospects captured by the marketing site's demo / contact forms. Follow up over WhatsApp or call, move them through the pipeline, and convert the winners into tenants.",
 };
 

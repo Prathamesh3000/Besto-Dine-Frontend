@@ -3,12 +3,12 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 
-const auth = vi.hoisted(() => ({ current: { user: { role: 'waiter' } } }))
+const auth = vi.hoisted(() => ({ current: { user: { role: 'waiter' } }, method: 'cash' }))
 vi.mock('@/Context/AuthContext', () => ({ useAuth: () => auth.current, CAPTAIN_ROLES: ['captain', 'admin', 'manager'] }))
 vi.mock('react-hot-toast', () => ({ default: Object.assign(vi.fn(), { success: vi.fn() }) }))
 vi.mock('@/Context/NotificationContext', () => ({
   useNotifications: () => ({
-    notifications: [{ _id: 'n1', category: 'Payment', status: 'read', title: 'Cash request', message: 'Table 5 wants to pay cash', createdAt: new Date().toISOString(), meta: { orderId: 'O1', amount: 420, table: '5' } }],
+    notifications: [{ _id: 'n1', category: 'Payment', status: 'read', title: 'Cash request', message: 'Table 5 wants to pay cash', createdAt: new Date().toISOString(), meta: { orderId: 'O1', amount: 420, table: '5', method: auth.method } }],
     unreadCount: 0, loading: false, markAsRead: vi.fn(), markAllAsRead: vi.fn(), clearAll: vi.fn(),
     soundEnabled: true, toggleSound: vi.fn(), testSound: vi.fn(),
   }),
@@ -41,5 +41,13 @@ describe('WaiterNotifications payment-notification tap', () => {
     await tapPayment(role)
     expect(loc.pathname).toBe('/waiter/payment')
     expect(loc.state.fromCounterRequest).toBe(true)
+    expect(loc.state.upiClaim).toBe(false)
+  })
+  test('a UPI-claim notification opens the settle screen in UPI mode', async () => {
+    auth.method = 'upi'
+    await tapPayment('captain')
+    auth.method = 'cash'
+    expect(loc.pathname).toBe('/waiter/payment')
+    expect(loc.state.upiClaim).toBe(true)
   })
 })

@@ -4,7 +4,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import api, { razorpayAPI, walletAPI, settingsAPI } from '../../utils/api';
+import api, { walletAPI } from '../../utils/api';
+import UpiPaySheet from '../../Components/Loggedin/UpiPaySheet';
 import { useAuth } from '../../Context/AuthContext';
 import { useCart } from '../../Context/CartContext';
 import { markDineInBillSettled } from '../../utils/dineInSession';
@@ -94,21 +95,6 @@ function clearCheckoutIdempotencyKey() {
   try { sessionStorage.removeItem(CHECKOUT_IDEM_KEY); } catch { /* ignore */ }
 }
 
-// Load Razorpay script dynamically
-function loadRazorpayScript() {
-  return new Promise((resolve) => {
-    if (window.Razorpay) {
-      resolve(true);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
-
 function Payment() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -187,10 +173,6 @@ function Payment() {
   // order (data.splitOrder). The confirmation page needs the second id to
   // show ONE combined bill instead of the kitchen order's taxes alone.
   const splitOrderIdRef = useRef(null);
-  // True from rzp.open() until the modal is dismissed / the handler finishes:
-  // a second Razorpay checkout must never open while one is on screen (the
-  // modal stays open after payment.failed so the customer can retry in it).
-  const rzpOpenRef = useRef(false);
   // Retry-stable Idempotency-Keys for the non-create payment calls; reset
   // after a successful payment (see navigateAfterPayment callers).
   const payKeysRef = useRef(createKeyStore());
@@ -199,26 +181,33 @@ function Payment() {
     setIsProcessing(false);
   };
   const [walletBalance, setWalletBalance] = useState(0);
-  const [merchantName, setMerchantName] = useState('BestoDine');
   // Counter-payment "Waiting for staff" overlay state. Flipped on
   // when the customer commits to Pay-at-Counter; flipped off on
   // admin's mark-paid socket event or customer cancel.
   const [waitingForCounter, setWaitingForCounter] = useState(false);
+  // "Pay Online" = UPI to the restaurant's own UPI ID (shown only when one is configured).
+  const [upiOk, setUpiOk] = useState(false);
+  const [upiOrderId, setUpiOrderId] = useState(null);   // the sheet is open for this order
+  const [claimedUpi, setClaimedUpi] = useState(false);  // waiting overlay text
+  const [waitOrderId, setWaitOrderId] = useState(null); // order created here (takeaway / pay-first)
+  const createdForUpiRef = useRef(null);
+  const watchedOrderId = existingOrderId || waitOrderId;
 
-  // Fetch wallet balance and merchant name
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(api.get('/orders/upi-available', { _silent: true }))
+      .then((res) => { if (alive) setUpiOk(!!res?.data?.available); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  // Fetch wallet balance
   useEffect(() => {
     if (isLoggedIn) {
       walletAPI.getWallet()
         .then(({ data }) => setWalletBalance(data.balance || 0))
         .catch(() => toast.error('Could not load wallet balance'));
     }
-    settingsAPI.getSettings()
-      .then(res => {
-        // GET /settings returns the settings object at the top level.
-        const name = res?.data?.general?.cafeName;
-        if (name) setMerchantName(name);
-      })
-      .catch(() => {});
   }, [isLoggedIn]);
 
   // While the counter-payment overlay is up, watch for the order to
@@ -226,7 +215,7 @@ function Payment() {
   // event + 5s fallback poll — so a dropped socket still resolves
   // the wait reliably without forcing the customer to refresh.
   useEffect(() => {
-    if (!waitingForCounter || !existingOrderId) return;
+    if (!waitingForCounter || !watchedOrderId) return;
     let cancelled = false;
     let socket = null;
 
@@ -245,7 +234,7 @@ function Payment() {
         navigate('/customer/order-confirmed', {
           replace: true,
           state: {
-            orderId: existingOrderId,
+            orderId: watchedOrderId,
             items: cartItemsForStorage || [],
             total: totalAmount,
             isTakeaway: true,
@@ -265,9 +254,9 @@ function Payment() {
       try {
         const { getSocket, joinRoom } = await import('../../utils/socket');
         socket = getSocket();
-        joinRoom(`order:${existingOrderId}`);
+        joinRoom(`order:${watchedOrderId}`);
         const handleOrderUpdated = (data) => {
-          if (!data?.orderId || data.orderId !== existingOrderId) return;
+          if (!data?.orderId || data.orderId !== watchedOrderId) return;
           if (String(data.paymentStatus).toLowerCase() === 'paid') {
             onPaid(data.paymentMethod || 'cash');
           }
@@ -281,7 +270,7 @@ function Payment() {
     const pollId = setInterval(async () => {
       if (cancelled) return;
       try {
-        const res = await api.get(`/orders/${existingOrderId}/detail`, { _isBackground: true });
+        const res = await api.get(`/orders/${watchedOrderId}/detail`, { _isBackground: true });
         const order = res.data?.order;
         if (order && String(order.paymentStatus).toLowerCase() === 'paid') {
           onPaid(order.paymentMethod || 'cash');
@@ -294,7 +283,7 @@ function Payment() {
       clearInterval(pollId);
       try { unsubSocket(); } catch { /* ignore */ }
     };
-  }, [waitingForCounter, existingOrderId, isGuest, isTakeawayDeferred, navigate, totalAmount, cartItemsForStorage]);
+  }, [waitingForCounter, watchedOrderId, isGuest, isTakeawayDeferred, navigate, totalAmount, cartItemsForStorage]);
 
   // Compute the wallet method's state once so the card can show a
   // helpful subtitle in every situation (logged out / insufficient
@@ -311,8 +300,8 @@ function Payment() {
     {
       id: 'online',
       icon: Smartphone,
-      title: 'Pay Online',
-      subtitle: 'UPI, Card, Net Banking — secured by Razorpay',
+      title: 'Pay by UPI',
+      subtitle: 'Pay the restaurant directly with any UPI app',
       accent: 'orange',
       badge: 'Recommended',
       badgeTone: 'warning',
@@ -338,34 +327,24 @@ function Payment() {
     },
   ];
   const PAY_FIRST_METHOD = { online: 'online', wallet: 'wallet', cash: 'counterCash' };
-  const paymentMethods = payFirstDineIn
+  const paymentMethods = (payFirstDineIn
     ? allPaymentMethods.filter(m => ops.payment?.methods?.[PAY_FIRST_METHOD[m.id]])
-    : allPaymentMethods;
+    : allPaymentMethods).filter(m => m.id !== 'online' || upiOk);
 
-  // Create the cafe order on backend (for takeaway deferred flow).
-  // `checkout` is the Razorpay checkout result of a pay-first order: it
-  // is sent with the create so the server links the payment to the order
-  // the moment the order exists (it can then no longer be orphan-refunded).
-  const createCafeOrder = async (paymentMethod, checkout = null) => {
+  // Create the cafe order on backend (takeaway / pay-first flow).
+  const createCafeOrder = async (paymentMethod) => {
     const idemKey = idemKeyRef.current || generateIdempotencyKey();
     idemKeyRef.current = idemKey;
     // Pay-first dine-in: tell the server how the customer is paying first,
     // so it holds the order from the kitchen until the money arrives.
-    const paymentIntent = payFirstDineIn && !checkout
-      ? (paymentMethod === 'wallet' ? 'wallet' : paymentMethod === 'cash' ? 'counterCash' : undefined)
+    const paymentIntent = payFirstDineIn
+      ? ({ wallet: 'wallet', cash: 'counterCash', upi: 'upi' })[paymentMethod]
       : undefined;
     const { data } = await api.post('/orders', {
       ...orderPayload,
       clientIdempotencyKey: idemKey,
       paymentMethod,
       ...(paymentIntent ? { paymentIntent } : {}),
-      ...(checkout ? {
-        razorpayPayment: {
-          razorpay_order_id: checkout.razorpay_order_id,
-          razorpay_payment_id: checkout.razorpay_payment_id,
-          razorpay_signature: checkout.razorpay_signature,
-        },
-      } : {}),
     }, { headers: { 'Idempotency-Key': idemKey } });
     if (!data.success) throw new Error('Failed to create order');
 
@@ -447,143 +426,29 @@ function Payment() {
     }
   };
 
+  // UPI to the restaurant: make sure the order exists, then show its QR. Nothing is "paid" here.
   const handleOnlinePayment = async () => {
-    const scriptLoaded = await loadRazorpayScript();
-    if (!scriptLoaded) {
-      toast.error('Failed to load payment gateway. Please check your internet connection.', { id: 'pay-gateway-load' });
-      endProcessing();
-      return;
-    }
-
     try {
-      // Step 1: Create Razorpay order on backend (no cafeOrderId for deferred takeaway)
-      const { data } = await razorpayAPI.createOrder(
-        totalAmount,
-        isTakeawayDeferred ? null : existingOrderId,
-        payKeysRef.current.get('rzp-create', `${totalAmount}|${isTakeawayDeferred ? '' : existingOrderId}`),
-      );
-      if (!data.success) {
-        toast.error('Failed to initiate payment. Please try again.', { id: 'pay-init' });
-        endProcessing();
-        return;
+      let cafeOrderId = existingOrderId || createdForUpiRef.current;
+      if (!cafeOrderId) {
+        if (!isTakeawayDeferred) throw new Error('No order to pay for.');
+        const created = await createCafeOrder('upi');
+        cafeOrderId = created.orderId;
+        createdForUpiRef.current = cafeOrderId;
       }
-
-      // Step 2: Open Razorpay checkout.
-      //
-      // DEV-ONLY: when the backend is running the mock gateway it sets
-      // `mock: true`. Razorpay's hosted checkout would reject a
-      // synthetic order_id, so skip it and hand the handler the same
-      // shape a real successful payment produces. Everything after this
-      // point — order creation, verification, the bill — runs its
-      // normal path, which is the whole point: the mock replaces the
-      // gateway, not the flow being tested.
-      const options = {
-        key: data.key,
-        amount: data.razorpayOrder.amount,
-        currency: data.razorpayOrder.currency,
-        name: merchantName,
-        description: `Order Payment${existingOrderId ? ` - ${existingOrderId}` : ''}`,
-        order_id: data.razorpayOrder.id,
-        handler: async (response) => {
-          let cafeOrderId = existingOrderId;
-          let createdOrderJustNow = false;
-          try {
-            // For takeaway: create the cafe order NOW (payment succeeded).
-            // This is the step that can fail server-side on a stock check
-            // or total-tamper check; the catch below auto-refunds.
-            if (isTakeawayDeferred) {
-              const createdOrder = await createCafeOrder('online', response);
-              cafeOrderId = createdOrder.orderId;
-              createdOrderJustNow = true;
-            }
-
-            // Step 3: Verify payment on backend & link to cafe order
-            const verifyRes = await razorpayAPI.verifyPayment({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-              cafeOrderId,
-            }, payKeysRef.current.get('rzp-verify', response.razorpay_payment_id));
-
-            if (verifyRes.data.success) {
-              payKeysRef.current.reset();
-              toast.success('Payment successful! Thank you.', { id: 'pay-success', duration: 4000 });
-              navigateAfterPayment(cafeOrderId);
-            } else {
-              toast.error('Payment verification failed. Please contact staff at the counter.', { id: 'pay-verify-err' });
-            }
-          } catch (err) {
-            console.error('Post-payment flow failed:', err);
-            // If the failure was during createCafeOrder (takeaway flow),
-            // the customer is holding a Razorpay charge with NO order to
-            // back it. Auto-refund the orphan payment immediately — the
-            // server fires an admin alert with the underlying cause.
-            if (createdOrderJustNow === false && isTakeawayDeferred) {
-              const reason = err?.response?.data?.message
-                || err?.response?.data?.code
-                || err?.message
-                || 'Order could not be saved.';
-              try {
-                razorpayAPI.orphanRefund({
-                  razorpay_payment_id: response.razorpay_payment_id,
-                  // Checkout signature proves this browser made the payment
-                  // (required for guests without a login).
-                  razorpay_order_id: response.razorpay_order_id,
-                  razorpay_signature: response.razorpay_signature,
-                  reason,
-                }, payKeysRef.current.get('rzp-orphan', response.razorpay_payment_id)).catch((refundErr) => {
-                  console.warn('Orphan-refund call failed:', refundErr);
-                });
-              } catch { /* fire-and-forget */ }
-              toast.error(
-                "We couldn't place this order. Your payment is being refunded automatically — it'll be back in your account in 5–7 business days.",
-                { id: 'pay-verify-err', duration: 12000 }
-              );
-            } else {
-              toast.error('Payment verification failed. Please contact staff at the counter.', { id: 'pay-verify-err' });
-            }
-          }
-          rzpOpenRef.current = false;
-          endProcessing();
-        },
-        prefill: {
-          name: user?.name || '',
-          email: user?.email || '',
-          contact: user?.mobile || '',
-        },
-        theme: {
-          color: '#FE8301',
-        },
-        modal: {
-          ondismiss: () => {
-            rzpOpenRef.current = false;
-            endProcessing();
-          },
-        },
-      };
-
-      if (data.mock) {
-        toast('Mock payment — no money will be charged', { icon: '🧪', duration: 4000 });
-        await options.handler({
-          razorpay_order_id: data.razorpayOrder.id,
-          razorpay_payment_id: `pay_mock_${Date.now().toString(16)}`,
-          razorpay_signature: 'mock_signature_not_verified',
-        });
-        return;
-      }
-
-      const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', (response) => {
-        toast.error(`Payment failed: ${response.error.description}`);
-        endProcessing();
-      });
-      rzpOpenRef.current = true;
-      rzp.open();
+      setUpiOrderId(cafeOrderId);
     } catch (err) {
-      console.error('Payment Error:', err);
-      toast.error('Failed to initiate payment. Please try again.');
+      toast.error(err?.response?.data?.message || 'Could not start the UPI payment. Please pay at the counter.', { id: 'pay-upi-err' });
+    } finally {
       endProcessing();
     }
+  };
+
+  const handleUpiClaimed = () => {
+    setWaitOrderId(upiOrderId);
+    setUpiOrderId(null);
+    setClaimedUpi(true);
+    setWaitingForCounter(true);
   };
 
   const handleWalletPayment = async () => {
@@ -682,6 +547,7 @@ function Payment() {
       // can tap Cancel and switch to another method if they change
       // their mind.
       endProcessing();
+      setClaimedUpi(false);
       setWaitingForCounter(true);
       return;
     } catch (err) {
@@ -716,7 +582,6 @@ function Payment() {
     setMethodError('');
 
     // Synchronous guard first — before any await or state update.
-    if (rzpOpenRef.current) return;
     if (!payGuardRef.current.enter()) return;
     setIsProcessing(true);
 
@@ -744,7 +609,7 @@ function Payment() {
   const ctaLabel = !selectedMethod
     ? 'Choose a payment method'
     : selectedMethod === 'online'
-      ? `Pay ₹${Number(totalAmount).toFixed(2)} via Razorpay`
+      ? `Pay ₹${Number(totalAmount).toFixed(2)} by UPI`
       : selectedMethod === 'wallet'
         ? `Pay ₹${Number(totalAmount).toFixed(2)} from Wallet`
         : `Send Request to Counter · ₹${Number(totalAmount).toFixed(2)}`;
@@ -796,7 +661,7 @@ function Payment() {
             </p>
             <div className="flex items-center gap-1.5 mt-3 text-white/85 text-[12px] font-varela">
               <Lock size={12} />
-              <span>Secured by Razorpay · 256-bit encrypted</span>
+              <span>You pay the restaurant directly</span>
             </div>
           </div>
         </div>
@@ -899,6 +764,10 @@ function Payment() {
         </button>
       </div>
 
+      {upiOrderId && (
+        <UpiPaySheet orderId={upiOrderId} onPaid={handleUpiClaimed} onClose={() => setUpiOrderId(null)} />
+      )}
+
       {/* Waiting-for-staff overlay — full-screen so the customer
           knows the next move is on the cafe side. Cancellable so a
           change-of-mind switches them back to the method picker. */}
@@ -921,14 +790,18 @@ function Payment() {
                 Waiting for staff…
               </h2>
               <p className="text-[13px] font-varela text-[#645E66] mt-1.5 max-w-[300px]">
-                A waiter is on the way to <span className="font-semibold text-[#1A181B]">Table {tableNumber || '—'}</span> with your bill slip.
-                Please pay <span className="font-semibold text-[#1A181B]">₹{Number(totalAmount).toFixed(2)}</span> in cash.
+                {claimedUpi ? (
+                  <>The staff are checking your UPI payment of <span className="font-semibold text-[#1A181B]">₹{Number(totalAmount).toFixed(2)}</span>. Keep your payment screen handy.</>
+                ) : (
+                  <>A waiter is on the way to <span className="font-semibold text-[#1A181B]">Table {tableNumber || '—'}</span> with your bill slip.
+                  Please pay <span className="font-semibold text-[#1A181B]">₹{Number(totalAmount).toFixed(2)}</span> in cash.</>
+                )}
               </p>
 
               {/* Stepper — three steps, current step highlighted */}
               <div className="w-full mt-5 bg-[#FAFAFA] border border-gray-100 rounded-2xl p-4 space-y-3">
-                <StepRow done label="Request sent to counter" />
-                <StepRow active label="Waiter brings the bill slip" />
+                <StepRow done label={claimedUpi ? 'You told us you paid' : 'Request sent to counter'} />
+                <StepRow active label={claimedUpi ? 'Staff check the money arrived' : 'Waiter brings the bill slip'} />
                 <StepRow label="Payment marked Paid · You're done" />
               </div>
 

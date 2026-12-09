@@ -8,12 +8,14 @@ import SettingsTab from './SettingsTab'
 import RedeemTab from './RedeemTab'
 import { useFollowupMode, isMock } from './followupStatus'
 import DueSoonTab from './DueSoonTab'
+import AutomationsTab from './AutomationsTab'
 
 const TABS = [
     { id: 'customers', label: 'Customers', Component: CustomersTab },
     { id: 'due', label: 'Due soon', Component: DueSoonTab },
     { id: 'offers', label: 'Offers', Component: OffersTab },
     { id: 'log', label: 'Send log', Component: LogTab },
+    { id: 'automations', label: 'Automations', Component: AutomationsTab },
     { id: 'redeem', label: 'Redeem', Component: RedeemTab },
     { id: 'settings', label: 'Settings', Component: SettingsTab },
 ]

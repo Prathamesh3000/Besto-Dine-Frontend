@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { followupAPI } from '../../../utils/api'
-import { useFollowupMode, isMock } from './followupStatus'
+import { useFollowupMode, isMock, isWhatsapp } from './followupStatus'
 
 const SEND_ROWS = [
     ['eligible', 'Will be queued'],
@@ -36,7 +36,9 @@ export default function SendDrawer({ open, onClose, selection, count, onDone }) 
     const [offersLoaded, setOffersLoaded] = useState(false)
     const [offerId, setOfferId] = useState('')
     const [mode, setMode] = useState('send')
-    const test = isMock(useFollowupMode())
+    const modeNow = useFollowupMode()
+    const test = isMock(modeNow)
+    const auto = isWhatsapp(modeNow)
     const [preview, setPreview] = useState(null)
     const [loading, setLoading] = useState(false)
     const [busy, setBusy] = useState(false)
@@ -96,15 +98,18 @@ export default function SendDrawer({ open, onClose, selection, count, onDone }) 
                     {count} selected. Only customers who opted in can be sent offers. Customers who replied STOP are always skipped.
                 </p>
 
+                {auto && <p className="rounded-lg bg-green-50 text-green-800 text-[12px] px-3 py-2" data-testid="send-auto-note">Automatic WhatsApp: messages are sent from your own WhatsApp number and need an approved message. Each status (sent, delivered, read) comes from WhatsApp.</p>}
                 {test && <p className="rounded-lg bg-amber-50 text-amber-800 text-[12px] px-3 py-2" data-testid="send-test-note">Test mode: nothing real is sent to anyone. Messages go to a test sender so you can try the flow.</p>}
 
                 {error && <p role="alert" className="rounded-lg bg-red-50 text-red-700 text-[13px] px-3 py-2">{error}</p>}
 
                 {result ? (
                     <div className="space-y-3" data-testid="send-result">
-                        <p className="text-[14px] font-semibold text-green-700">{result.queued} messages are ready in the Send log</p>
+                        <p className="text-[14px] font-semibold text-green-700">{result.queued} {result.queued === 1 ? 'message is' : 'messages are'} {auto || test ? 'queued' : 'ready'} in the Send log</p>
                         {test
                             ? <p className="text-[12px] text-gray-600">Queued for test sending. Nothing real is sent. Check the Send log for the result.</p>
+                            : auto
+                            ? <p className="text-[12px] text-gray-600">Queued for automatic sending from your WhatsApp number. Check the Send log for each message status.</p>
                             : <p className="text-[12px] text-gray-600">Nothing has been sent yet. Open each one in the Send log, press send in WhatsApp, then mark it sent.</p>}
                         <div className="flex gap-2">
                             <button type="button" onClick={() => finish(true)} className="px-3 py-2 rounded-lg bg-[#1A181B] text-white text-[13px]">Go to Send log</button>

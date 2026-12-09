@@ -1,20 +1,21 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, Smartphone, Zap, IndianRupee, Wallet } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import api, { razorpayAPI } from '../../utils/api';
-import { paymentKeys, orderPayConfig, resetOrderPayKey, createActionGuard } from '../../utils/idempotency';
-import { useAuth } from '../../Context/AuthContext';
+import api from '../../utils/api';
+import { orderPayConfig, resetOrderPayKey, createActionGuard } from '../../utils/idempotency';
 import toast from 'react-hot-toast';
 
 const PaymentOption = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user } = useAuth();
-    const { tableId, tableName, orderId, orderDisplayId, amount: rawAmount } = location.state || {};
+    // upiClaim: the customer says they already paid the hotel's UPI ID (alert opened from a notification).
+    const { tableId, tableName, orderId, orderDisplayId, amount: rawAmount, upiClaim } = location.state || {};
 
     const amount = Number(rawAmount) || 0;
 
-    const [selectedMethod, setSelectedMethod] = useState('qr');
+    const [selectedMethod, setSelectedMethod] = useState(upiClaim ? 'upi' : 'cash');
+    const [upi, setUpi] = useState(null);       // the hotel's own UPI QR for this order
+    const [upiError, setUpiError] = useState('');
     const [isProcessing, setIsProcessing] = useState(false);
     // Synchronous guard: setIsProcessing is async, so two taps in one tick
     // could both start a payment. Released on every failure / dismiss path.
@@ -29,87 +30,32 @@ const PaymentOption = () => {
     // waiter's personal wallet. Customers pay from their wallet in their
     // own app (Loggedin/Payment.jsx).
 
-    // Load Razorpay script dynamically
-    const loadRazorpayScript = () => {
-        return new Promise((resolve) => {
-            if (window.Razorpay) { resolve(true); return; }
-            const script = document.createElement('script');
-            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-            script.onload = () => resolve(true);
-            script.onerror = () => resolve(false);
-            document.body.appendChild(script);
-        });
-    };
+    // The hotel's own UPI QR (never the platform's Razorpay): the customer pays the hotel directly, so
+    // there is nothing to "pay" here. The captain only confirms the money arrived.
+    useEffect(() => {
+        if (selectedMethod !== 'upi' || !orderId || upi) return undefined;
+        let alive = true;
+        api.get(`/orders/${orderId}/upi-qr`, { _silent: true })
+            .then((r) => { if (alive) setUpi(r.data); })
+            .catch((e) => { if (alive) setUpiError(e?.response?.data?.message || 'No UPI ID is set up. Ask an admin to add it in Settings.'); });
+        return () => { alive = false; };
+    }, [selectedMethod, orderId, upi]);
 
-    const handleQRPayment = async () => {
+    const handleUpiReceived = async () => {
         setIsProcessing(true);
         try {
-            const scriptLoaded = await loadRazorpayScript();
-            if (!scriptLoaded) {
-                toast.error('Failed to load payment gateway.');
-                releasePay();
-                return;
-            }
-
-            const { data } = await razorpayAPI.createOrder(amount, orderId, paymentKeys.get('rzp-create', `${amount}|${orderId}`));
-            if (!data.success) {
-                toast.error('Failed to initiate payment.');
-                releasePay();
-                return;
-            }
-
-            const options = {
-                key: data.key,
-                amount: data.razorpayOrder.amount,
-                currency: data.razorpayOrder.currency,
-                name: 'BestoDine',
-                description: `Order Payment - ${orderDisplayId || orderId}`,
-                order_id: data.razorpayOrder.id,
-                handler: async (response) => {
-                    try {
-                        const verifyRes = await razorpayAPI.verifyPayment({
-                            razorpay_order_id: response.razorpay_order_id,
-                            razorpay_payment_id: response.razorpay_payment_id,
-                            razorpay_signature: response.razorpay_signature,
-                            cafeOrderId: orderId,
-                        }, paymentKeys.get('rzp-verify', response.razorpay_payment_id));
-                        if (verifyRes.data.success) {
-                            paymentKeys.reset();
-                            // replace: true — block back-navigation from
-                            // the confirmation screen back into this
-                            // PaymentOption page; the order is already
-                            // paid, returning here would let the captain
-                            // re-trigger Razorpay against a paid order.
-                            navigate('/waiter/qr-payment', {
-                                state: { tableId, tableName, orderId, orderDisplayId, amount, paymentSuccess: true },
-                                replace: true,
-                            });
-                        } else {
-                            toast.error('Payment verification failed.');
-                        }
-                    } catch {
-                        toast.error('Payment verification failed.');
-                    }
-                    releasePay();
-                },
-                prefill: {
-                    name: user?.name || '',
-                    email: user?.email || '',
-                    contact: user?.mobile || '',
-                },
-                theme: { color: '#FE8301' },
-                modal: { ondismiss: () => releasePay() },
-            };
-
-            const rzp = new window.Razorpay(options);
-            rzp.on('payment.failed', (resp) => {
-                toast.error(`Payment failed: ${resp.error.description}`);
-                releasePay();
+            const payBody = { paymentStatus: 'Paid', paymentMethod: 'upi', manualConfirm: true, amountPaid: amount };
+            await api.patch(`/orders/${orderId}/status`, payBody, orderPayConfig(orderId, payBody));
+            resetOrderPayKey(orderId);
+            toast.success('UPI payment recorded.');
+            navigate('/waiter/qr-payment', {
+                state: { tableId, tableName, orderId, orderDisplayId, amount, paymentSuccess: true, method: 'upi' },
+                replace: true,
             });
-            rzp.open();
         } catch (err) {
-            console.error('Payment error:', err);
-            toast.error('Payment failed. Please try again.');
+            console.error('UPI confirm error:', err);
+            toast.error(err?.response?.data?.message || 'Failed to record payment.');
+        } finally {
             releasePay();
         }
     };
@@ -141,8 +87,8 @@ const PaymentOption = () => {
 
     const handleConfirm = () => {
         if (isProcessing || !payGuardRef.current.enter()) return;
-        if (selectedMethod === 'qr') {
-            handleQRPayment();
+        if (selectedMethod === 'upi') {
+            handleUpiReceived();
         } else {
             handleCashPayment();
         }
@@ -182,7 +128,7 @@ const PaymentOption = () => {
 
                 {/* Amount Banner */}
                 <div className="bg-[#FFF8F1] px-4 sm:px-6 py-5 flex justify-between items-center">
-                    <span className="text-base font-medium text-[#1A181B]">To Pay</span>
+                    <span className="text-base font-medium text-[#1A181B]">{upiClaim ? 'Customer says paid by UPI' : 'To collect'}</span>
                     <span className="text-2xl font-extrabold text-[#101828] tabular-nums">₹{amount.toFixed ? amount.toFixed(2) : amount}</span>
                 </div>
 
@@ -192,22 +138,40 @@ const PaymentOption = () => {
                     <h2 className="text-[18px] font-[600] text-[#101828] mb-[16px]">Select one</h2>
 
                     <div>
-                        {/* QR Code / Online Option */}
+                        {/* The hotel's own UPI ID */}
                         <button
-                            onClick={() => setSelectedMethod('qr')}
-                            className={`w-full mb-[16px] flex items-center gap-4 p-4 rounded-2xl ${selectedMethod === 'qr'
+                            onClick={() => setSelectedMethod('upi')}
+                            className={`w-full mb-[16px] flex items-center gap-4 p-4 rounded-2xl ${selectedMethod === 'upi'
                                 ? 'bg-[#FFF1E3] border-b-[1px] border-[#FF9B0B] border-t-0 border-l-0 border-r-0'
                                 : 'bg-white border-[1px] border-[#E6E8F0CC]'
                                 }`}
                         >
-                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${selectedMethod === 'qr' ? 'bg-white shadow-sm' : 'bg-gray-50'}`}>
+                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${selectedMethod === 'upi' ? 'bg-white shadow-sm' : 'bg-gray-50'}`}>
                                 <Smartphone size={24} className="text-[#FF7A00]" />
                             </div>
                             <div className="flex-1 text-left">
-                                <p className="font-[600] text-[#101828] text-[16px]">Pay Online</p>
-                                <p className="text-[14px] text-[#6A7282] font-400">UPI, Card, Net Banking via Razorpay</p>
+                                <p className="font-[600] text-[#101828] text-[16px]">UPI to the hotel</p>
+                                <p className="text-[14px] text-[#6A7282] font-400">Customer pays the hotel's UPI ID; you confirm it arrived</p>
                             </div>
                         </button>
+
+                        {selectedMethod === 'upi' && (
+                            <div className="mb-[16px] rounded-2xl border border-[#E6E8F0CC] bg-[#FAFAFA] p-4 text-center" data-testid="upi-panel">
+                                {upiClaim && (
+                                    <p className="mb-3 rounded-xl bg-[#FFF5F5] border border-[#FCC4C4] px-3 py-2 text-[13px] font-[600] text-[#B42318]" data-testid="upi-claim-note">
+                                        The customer says they paid. Open your own UPI app or bank SMS and check that ₹{amount.toFixed(2)} arrived. Do not go by their screenshot.
+                                    </p>
+                                )}
+                                {upiError && <p className="text-[13px] text-red-600" role="alert">{upiError}</p>}
+                                {!upi && !upiError && <p className="text-[13px] text-[#6A7282]">Loading the hotel's UPI QR…</p>}
+                                {upi && (
+                                    <>
+                                        <p className="text-[13px] text-[#6A7282]">{upiClaim ? 'Paid to' : 'Show this QR to the customer'}: <span className="font-[700] text-[#101828]">{upi.payee?.name}</span> ({upi.payee?.upiIdMasked})</p>
+                                        <img src={upi.qrDataUrl} alt={`UPI QR for ₹${upi.amount}`} className="mx-auto mt-2 w-[170px] h-[170px]" />
+                                    </>
+                                )}
+                            </div>
+                        )}
 
                         {/* Cash Option */}
                         <button
@@ -221,8 +185,8 @@ const PaymentOption = () => {
                                 <Zap size={24} className="text-[#FF7A00]" />
                             </div>
                             <div className="flex-1 text-left">
-                                <p className="font-[600] text-[#101828] text-[16px]">Pay at Counter (Cash)</p>
-                                <p className="text-[14px] text-[#6A7282] font-400">Pay directly at the counter</p>
+                                <p className="font-[600] text-[#101828] text-[16px]">Cash</p>
+                                <p className="text-[14px] text-[#6A7282] font-400">Customer pays cash at the counter</p>
                             </div>
                         </button>
 
@@ -255,7 +219,7 @@ const PaymentOption = () => {
                         }`}
                     >
                         <IndianRupee size={20} />
-                        <span>{isProcessing ? 'Processing…' : 'Pay Now'}</span>
+                        <span>{isProcessing ? 'Processing…' : selectedMethod === 'upi' ? `Money received · mark paid ₹${amount.toFixed(2)}` : `Cash received · mark paid ₹${amount.toFixed(2)}`}</span>
                     </button>
                 </div>
             </div>

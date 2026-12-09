@@ -3,7 +3,8 @@ import { Info } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { followupAPI } from '../../../utils/api'
 import TemplateEditor from './TemplateEditor'
-import { MODE_EVENT, isMock } from './followupStatus'
+import { MODE_EVENT, isMock, isWhatsapp, templateMeta } from './followupStatus'
+import WhatsAppSection from './WhatsAppSection'
 import { QUIET_MIN, QUIET_MAX, timeInRange } from './offerUtils'
 
 const TEMPLATE_META = {
@@ -39,6 +40,8 @@ export default function SettingsTab() {
     const [month, setMonth] = useState(null)
     const [modeBusy, setModeBusy] = useState(false)
     const [modeError, setModeError] = useState('')
+    const [modeMissing, setModeMissing] = useState([])
+    const [waConn, setWaConn] = useState({ loaded: false, connected: false })
     const [tool, setTool] = useState({ busy: false, msg: '', err: '' })
     const [reply, setReply] = useState({ phone: '', text: 'STOP', msg: '', err: '' })
 
@@ -108,23 +111,34 @@ export default function SettingsTab() {
 
     const limitZero = !!month && Number(month.limit) === 0
     const testOn = isMock(orig?.mode)
+    const waOn = isWhatsapp(orig?.mode)
+    const linkOn = !testOn && !waOn
+    const approved = (key) => { const t = templates?.find(x => x.key === key); return !!t && templateMeta(t).metaStatus === 'approved' }
+    const waNotReady = !waConn.connected ? 'Connect your WhatsApp number first (see WhatsApp connection below).'
+        : (!approved('offer') || !approved('reminder')) ? 'Wait until WhatsApp has approved your offer and reminder messages (see Message templates for WhatsApp below).' : ''
 
     const switchMode = async (next) => {
-        if (next === (isMock(orig?.mode) ? 'mock' : 'whatsapp_link')) return
+        if (next === (testOn ? 'mock' : waOn ? 'whatsapp' : 'whatsapp_link')) return
         const msg = next === 'mock'
             ? 'Switch to Test mode? Messages will be queued and handled by a test sender. Nothing is sent to anyone, and you will not open WhatsApp links.'
-            : 'Switch back to WhatsApp link mode? You will open WhatsApp and press send yourself.'
+            : next === 'whatsapp'
+                ? 'Switch to automatic WhatsApp sending? Messages will go out from your own WhatsApp number without you pressing send.'
+                : 'Switch back to WhatsApp link mode? You will open WhatsApp and press send yourself.'
         if (!window.confirm(msg)) return
-        setModeBusy(true); setModeError('')
+        setModeBusy(true); setModeError(''); setModeMissing([])
         try {
             const res = await followupAPI.saveConfig({ mode: next })
             const saved = res.data?.config?.mode || next
             setCfg(p => ({ ...p, mode: saved })); setOrig(p => ({ ...p, mode: saved }))
-            toast.success(next === 'mock' ? 'Test mode is on' : 'WhatsApp link mode is on')
+            toast.success(next === 'mock' ? 'Test mode is on' : next === 'whatsapp' ? 'Automatic WhatsApp sending is on' : 'WhatsApp link mode is on')
             window.dispatchEvent(new Event(MODE_EVENT))
             setTick(t => t + 1)
         } catch (err) {
-            setModeError(err.response?.data?.message || 'Could not change the sending mode.')
+            const d = err.response?.data
+            if (d?.code === 'WHATSAPP_NOT_READY') {
+                setModeError('WhatsApp is not ready for automatic sending yet:')
+                setModeMissing(Array.isArray(d.missing) ? d.missing : [])
+            } else setModeError(d?.message || 'Could not change the sending mode.')
         } finally { setModeBusy(false) }
     }
 
@@ -165,14 +179,14 @@ export default function SettingsTab() {
         <div className="space-y-6 max-w-3xl">
             <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 flex gap-3 text-[13px] text-blue-900" data-testid="whatsapp-mode-info">
                 <Info size={18} className="shrink-0 mt-0.5" />
-                <p>{testOn ? 'Test mode: messages are handled by a test sender and nothing is sent to anyone.' : 'WhatsApp mode: the app prepares the message and opens WhatsApp on your phone or computer. You press send. Nothing is sent automatically, and automatic sending (WhatsApp Business API, SMS) is not set up yet.'}</p>
+                <p>{testOn ? 'Test mode: messages are handled by a test sender and nothing is sent to anyone.' : waOn ? 'Automatic WhatsApp: messages go out from your own WhatsApp number through the WhatsApp Business API. Each message status comes from WhatsApp and shows in the Send log.' : 'WhatsApp mode: the app prepares the message and opens WhatsApp on your phone or computer. You press send. Nothing is sent automatically. To send from your own WhatsApp number without tapping, connect it below and choose WhatsApp (automatic).'}</p>
             </div>
 
             <section className="border border-gray-200 rounded-xl p-4 bg-white space-y-3" aria-label="Sending mode" data-testid="mode-panel">
                 <h2 className="text-[15px] font-bold text-[#1A181B]">Sending mode</h2>
                 <div role="radiogroup" aria-label="Sending mode" className="space-y-2">
                     <label className="flex items-start gap-2 text-[13px]">
-                        <input type="radio" name="sending-mode" checked={!testOn} disabled={modeBusy} onChange={() => switchMode('whatsapp_link')} />
+                        <input type="radio" name="sending-mode" checked={linkOn} disabled={modeBusy} onChange={() => switchMode('whatsapp_link')} />
                         <span><span className="font-semibold block">WhatsApp link (you tap send)</span>
                             <span className="text-gray-500">The app opens WhatsApp with the message ready. You press send, then mark it sent.</span></span>
                     </label>
@@ -181,10 +195,24 @@ export default function SettingsTab() {
                         <span><span className="font-semibold block">Test mode (nothing is sent to anyone)</span>
                             <span className="text-gray-500">Messages are queued and handled by a test sender every 30 seconds so you can try the whole flow. No real message leaves the system and you never open WhatsApp links.</span></span>
                     </label>
+                    <label className="flex items-start gap-2 text-[13px]">
+                        <input type="radio" name="sending-mode" checked={waOn} disabled={modeBusy || (!waOn && (!!waNotReady || limitZero))} onChange={() => switchMode('whatsapp')} />
+                        <span><span className="font-semibold block">WhatsApp (automatic, from your own number)</span>
+                            <span className="text-gray-500">Messages are sent for you through your own WhatsApp Business account. Needs a connected number and WhatsApp-approved messages.</span>
+                            {!waOn && waNotReady && <span className="block text-amber-800 mt-0.5" data-testid="mode-whatsapp-reason">{waNotReady}</span>}</span>
+                    </label>
                 </div>
                 {limitZero && !testOn && <p className="text-[12px] text-amber-800" data-testid="mode-disabled-note">Your plan does not include provider messages (test mode and WhatsApp/SMS sending are unavailable).</p>}
-                {modeError && <p className="text-red-600 text-[13px]" role="alert">{modeError}</p>}
+                {modeError && (
+                    <div className="text-red-600 text-[13px]" role="alert">
+                        <p>{modeError}</p>
+                        {modeMissing.length > 0 && <ul className="list-disc pl-5" data-testid="mode-missing">{modeMissing.map(m => <li key={m}>{m}</li>)}</ul>}
+                    </div>
+                )}
             </section>
+
+            <WhatsAppSection templates={templates} onTemplatesChange={setTemplates}
+                onConnection={setWaConn} onChanged={() => { window.dispatchEvent(new Event(MODE_EVENT)); setTick(t => t + 1) }} />
 
             {testOn && (
                 <section className="border border-amber-200 rounded-xl p-4 bg-amber-50 space-y-3" aria-label="Test mode tools" data-testid="test-tools">
@@ -241,7 +269,8 @@ export default function SettingsTab() {
                 <h2 className="text-[15px] font-bold text-[#1A181B]">Message templates</h2>
                 <p className="text-[12px] text-gray-500">Use the buttons to put details like the customer name into the message. Customers must be able to reply STOP, so every message needs the STOP line. The code is added automatically for each customer.</p>
                 {templates.map(t => (
-                    <TemplateEditor key={t.key} template={t} title={TEMPLATE_META[t.key]?.title || t.key} help={TEMPLATE_META[t.key]?.help || ''} />
+                    <TemplateEditor key={t.key} template={t} title={TEMPLATE_META[t.key]?.title || t.key} help={TEMPLATE_META[t.key]?.help || ''}
+                        onSaved={nt => setTemplates(p => p.map(x => (x.key === nt.key ? { ...x, ...nt } : x)))} />
                 ))}
             </section>
 

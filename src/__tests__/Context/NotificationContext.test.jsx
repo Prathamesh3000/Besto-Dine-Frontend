@@ -358,7 +358,31 @@ describe('interactive bits', () => {
     expect(toast.dismiss).toHaveBeenCalledWith('t1')
     fireEvent.click(screen.getByText('Settle Cash for Table 5'))
     expect(loc.pathname).toBe('/waiter/payment')
-    expect(loc.state).toEqual({ orderId: 'O1', orderDisplayId: 'O1', amount: 420.4, tableName: '5', fromCounterRequest: true })
+    expect(loc.state).toEqual({ orderId: 'O1', orderDisplayId: 'O1', amount: 420.4, tableName: '5', fromCounterRequest: true, upiClaim: false })
+  })
+
+  test('a UPI claim says so and opens the settle screen in UPI mode', async () => {
+    const { render, screen, fireEvent } = await import('@testing-library/react')
+    const { Routes, Route, useLocation } = await import('react-router-dom')
+    as('captain')
+    setActiveTenant({ slug: 'spice' })
+    let loc
+    function Spy() { loc = useLocation(); return null }
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={client}>
+          <NotificationProvider><Routes><Route path="*" element={<Spy />} /></Routes></NotificationProvider>
+        </QueryClientProvider>
+      </MemoryRouter>,
+    )
+    act(() => h.socket.serverEmit('counter-payment:requested', { table: 'Table 5', amount: 66.5, orderId: 'O2', method: 'upi' }))
+    const renderToast = toast.custom.mock.calls[0][0]
+    render(<>{renderToast({ id: 't2', visible: true })}</>)
+    expect(screen.getByText('UPI payment to check')).toBeInTheDocument()
+    expect(screen.getByText(/customer says they paid ₹67/)).toBeInTheDocument()
+    expect(screen.queryByText(/Cash payment requested|Settle Cash/)).toBeNull()
+    fireEvent.click(screen.getByText('Check UPI for Table 5'))
+    expect(loc.state).toMatchObject({ orderId: 'O2', upiClaim: true })
   })
 
   // Regression (QA 2026-10): an admin who settled a customer's cash

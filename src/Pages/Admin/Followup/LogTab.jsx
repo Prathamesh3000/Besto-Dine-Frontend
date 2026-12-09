@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { followupAPI } from '../../../utils/api'
-import { useFollowupMode, STATUS_TONE, statusLabel, statusDetail, rowIsMock } from './followupStatus'
+import { useFollowupMode, STATUS_TONE, statusLabel, statusDetail, rowIsMock, rowIsWhatsapp, rowIsAutomatic } from './followupStatus'
 
 const PAGE = 25
 const STATUSES = [
     ['pending', 'Queued for test sending'], ['ready', 'Queued'], ['claimed', 'Sending'], ['opened', 'Opened'],
-    ['sent', 'Marked sent or sent (test)'], ['cancelled', 'Cancelled'], ['skipped', 'Skipped'], ['failed', 'Failed'],
+    ['sent', 'Sent or marked sent'], ['delivered', 'Delivered'], ['read', 'Read'], ['cancelled', 'Cancelled'], ['skipped', 'Skipped'], ['failed', 'Failed'],
 ]
 
 const FRIENDLY = {
@@ -35,7 +35,9 @@ const fmt = (v) => {
     const d = new Date(v)
     return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
-const kindLabel = (r) => (r.kind === 'reminder' ? `Reminder ${r.reminderNumber || 1}` : 'Offer')
+const AUTO_LABELS = { birthday: 'Birthday', anniversary: 'Anniversary', inactive: 'Inactive customers', code_expiry: 'Code expiry', first_visit: 'First visit' }
+const autoName = (r) => AUTO_LABELS[r.automationType] || 'Automation'
+const kindLabel = (r) => (r.kind === 'automation' ? `Automation: ${autoName(r)}` : r.kind === 'reminder' ? `Reminder ${r.reminderNumber || 1}` : 'Offer')
 
 // The server's label may already carry the time zone ('09:00 (Asia/Kolkata)'); add it only when missing.
 const withZone = (label, tz) => (tz && !String(label).includes(tz) ? `${label} (${tz})` : String(label))
@@ -132,7 +134,9 @@ export default function LogTab() {
             <div className="rounded-lg bg-blue-50 border border-blue-100 px-3 py-2 text-[13px] text-blue-900">
                 {mode === 'mock'
                     ? 'Test mode: messages are queued and processed by a test sender. Nothing is sent to anyone.'
-                    : 'Opening a link does not send anything. Press send in WhatsApp, then mark it sent here.'}
+                    : mode === 'whatsapp'
+                        ? 'WhatsApp is on: messages go out automatically from your own WhatsApp number. Each status below comes from WhatsApp.'
+                        : 'Opening a link does not send anything. Press send in WhatsApp, then mark it sent here.'}
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -161,20 +165,20 @@ export default function LogTab() {
                         <tr>
                             <th className="p-3">Customer</th><th className="p-3">Phone</th><th className="p-3">Offer</th>
                             <th className="p-3">Type</th><th className="p-3">Channel</th><th className="p-3">Status</th><th className="p-3">Created</th>
-                            <th className="p-3">Opened</th><th className="p-3">Marked sent</th><th className="p-3">Actions</th>
+                            <th className="p-3">Opened</th><th className="p-3">Marked sent</th><th className="p-3">Last status</th><th className="p-3">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {!loading && data.items.length === 0 && (
-                            <tr><td colSpan={10} className="p-6 text-center text-gray-500">No messages yet.</td></tr>
+                            <tr><td colSpan={11} className="p-6 text-center text-gray-500">No messages yet.</td></tr>
                         )}
                         {data.items.map(r => (
                             <tr key={r.id} className="border-t border-gray-100" data-testid={`row-${r.id}`}>
                                 <td className="p-3 font-semibold">{r.name || 'Guest'}</td>
                                 <td className="p-3 whitespace-nowrap">{r.phone}</td>
-                                <td className="p-3">{r.offerTitle}</td>
+                                <td className="p-3">{r.offerTitle || (r.kind === 'automation' ? autoName(r) : '')}</td>
                                 <td className="p-3 whitespace-nowrap">{kindLabel(r)}</td>
-                                <td className="p-3 whitespace-nowrap" data-testid={`channel-${r.id}`}>{rowIsMock(r) ? 'Test' : 'WhatsApp link'}</td>
+                                <td className="p-3 whitespace-nowrap" data-testid={`channel-${r.id}`}>{rowIsMock(r) ? 'Test' : rowIsWhatsapp(r) ? 'WhatsApp' : 'WhatsApp link'}</td>
                                 <td className="p-3">
                                     <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_TONE[r.status] || STATUS_TONE.cancelled}`} data-testid={`status-${r.id}`}>
                                         {statusLabel(r)}
@@ -184,12 +188,13 @@ export default function LogTab() {
                                 <td className="p-3 whitespace-nowrap">{fmt(r.createdAt)}</td>
                                 <td className="p-3 whitespace-nowrap">{fmt(r.openedAt)}</td>
                                 <td className="p-3 whitespace-nowrap">{fmt(r.sentAt)}</td>
+                                <td className="p-3 whitespace-nowrap" data-testid={`laststatus-${r.id}`}>{rowIsWhatsapp(r) ? fmt(r.providerStatusAt) : '-'}</td>
                                 <td className="p-3">
                                     <span className="inline-flex gap-2">
-                                        {!rowIsMock(r) && (r.status === 'ready' || r.status === 'opened') && (
+                                        {!rowIsAutomatic(r) && (r.status === 'ready' || r.status === 'opened') && (
                                             <button type="button" disabled={busyId === r.id} onClick={() => openWa(r)} className="underline font-semibold">Open WhatsApp</button>
                                         )}
-                                        {!rowIsMock(r) && r.status === 'opened' && (
+                                        {!rowIsAutomatic(r) && r.status === 'opened' && (
                                             <button type="button" disabled={busyId === r.id} onClick={() => markSent(r)} className="underline font-semibold">Mark sent</button>
                                         )}
                                         {(r.status === 'pending' || r.status === 'ready' || r.status === 'opened') && (

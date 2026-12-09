@@ -23,11 +23,11 @@ vi.mock('@/utils/api', () => {
   const api = { get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn(), delete: vi.fn() }
   return { default: api }
 })
-const h = vi.hoisted(() => ({ status: 'occupied', refetch: null }))
+const h = vi.hoisted(() => ({ status: 'occupied', refetch: null, extra: {} }))
 vi.mock('@/hooks/queries/useAdminBootstrap', () => ({
   useAdminBootstrap: () => ({
     data: {
-      tables: [{ _id: 't1', name: 'T7', capacity: 4, status: h.status, area: { _id: 'a1', name: 'Main', isActive: true } }],
+      tables: [{ _id: 't1', name: 'T7', capacity: 4, status: h.status, area: { _id: 'a1', name: 'Main', isActive: true }, ...h.extra }],
       areas: [{ _id: 'a1', name: 'Main', isActive: true }], reservations: [], staff: [], settings: { taxes: {} },
     },
     isLoading: false, isError: false, refetch: h.refetch,
@@ -48,6 +48,7 @@ const ui = (role) => (
 beforeEach(() => {
   vi.clearAllMocks()
   h.status = 'occupied'
+  h.extra = {}
   h.refetch = vi.fn()
   api.get.mockResolvedValue({ data: { success: true, orders: [] } })
 })
@@ -62,6 +63,31 @@ describe('TablesDashboard — Free all tables', () => {
     h.status = 'free'
     render(ui('admin'))
     expect(screen.getByRole('button', { name: /free all tables/i })).toBeDisabled()
+    expect(screen.getByText('No occupied tables')).toBeInTheDocument()
+  })
+
+  test('no reason is shown when there is something to free', () => {
+    render(ui('admin'))
+    expect(screen.queryByText('No occupied tables')).not.toBeInTheDocument()
+  })
+
+  test('a free table somebody scanned says how many and how long ago', () => {
+    h.status = 'free'
+    h.extra = { seatsTaken: 1, lastScanAt: new Date(Date.now() - 2 * 60000 - 5000).toISOString() }
+    render(ui('admin'))
+    expect(screen.getByTestId('scanned-t1')).toHaveTextContent('1 scanned, 2 min ago')
+  })
+
+  test('no scan note on a table nobody scanned, or on an occupied one', () => {
+    h.status = 'free'
+    render(ui('admin'))
+    expect(screen.queryByTestId('scanned-t1')).not.toBeInTheDocument()
+  })
+
+  test('occupied tables do not carry the scan note', () => {
+    h.extra = { seatsTaken: 2, lastScanAt: new Date().toISOString() }
+    render(ui('admin'))
+    expect(screen.queryByTestId('scanned-t1')).not.toBeInTheDocument()
   })
 
   test('confirm -> POST /tables/free-all -> success toast', async () => {

@@ -106,7 +106,7 @@ describe('StartTrial', () => {
     expect(login).toMatchObject({ token: 'tok', refreshToken: 'ref', role: 'admin' })
     expect(login).not.toHaveProperty('data')
     expect(setActiveTenant).toHaveBeenCalledWith(expect.objectContaining({ slug: 'spice-garden' }))
-    expect(toast.success).toHaveBeenCalledWith('Your 14-day free trial has started', expect.anything())
+    expect(toast.success).toHaveBeenCalledWith('Your 7-day free trial has started', expect.anything())
   })
 
   test('409 EMAIL_IN_USE shows the server message on the email field with a Sign in link', async () => {

@@ -153,7 +153,7 @@ describe('LogTab honest labels and re-queue', () => {
     render(<LogTab />)
     await screen.findByText('Cust 1')
     const opts = within(screen.getByLabelText('Status')).getAllByRole('option').map(o => o.textContent)
-    expect(opts).toEqual(['All statuses', 'Queued for test sending', 'Queued', 'Sending', 'Opened', 'Marked sent or sent (test)', 'Cancelled', 'Skipped', 'Failed'])
+    expect(opts).toEqual(['All statuses', 'Queued for test sending', 'Queued', 'Sending', 'Opened', 'Sent or marked sent', 'Delivered', 'Read', 'Cancelled', 'Skipped', 'Failed'])
     expect(screen.getByTestId('status-3').textContent).toBe('Marked sent')
     expect(screen.getByRole('columnheader', { name: 'Marked sent' })).toBeInTheDocument()
     expect(screen.queryByRole('columnheader', { name: 'Sent' })).toBeNull()
@@ -163,8 +163,11 @@ describe('LogTab honest labels and re-queue', () => {
     followupAPI.listOutbox.mockResolvedValue(list(['ready', 'opened', 'sent', 'cancelled', 'skipped', 'failed'].map((s, i) => row(i + 1, { status: s }))))
     const { container } = render(<LogTab />)
     await screen.findByText('Cust 1')
-    expect(container.textContent).not.toMatch(/deliver/i)
-    expect(container.textContent).not.toMatch(/delivery/i)
+    // Only the status filter may offer 'Delivered' (real WhatsApp receipts); no wa.me row text may.
+    const tableText = container.querySelector('table').textContent
+    expect(tableText).not.toMatch(/deliver/i)
+    expect(tableText).not.toMatch(/delivery/i)
+    expect(container.textContent.replace(tableText, '')).not.toMatch(/delivery/i)
   })
 
   test('Re-queue shows only on cancelled rows with a named label', async () => {
@@ -224,5 +227,69 @@ describe('LogTab honest labels and re-queue', () => {
     await screen.findByText('Cust 4')
     fireEvent.click(screen.getByRole('button', { name: 'Re-queue message to Cust 4' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/not available/i)
+  })
+})
+
+describe('LogTab real WhatsApp rows', () => {
+  const waRow = (id, status, over = {}) => row(id, { channel: 'whatsapp', status, providerStatusAt: '2026-12-01T12:00:00Z', ...over })
+
+  test('labels per channel: whatsapp sent/delivered/read/failed, wa.me and mock never say Delivered', async () => {
+    followupAPI.listOutbox.mockResolvedValue(list([
+      waRow(1, 'sent'), waRow(2, 'delivered'), waRow(3, 'read'), waRow(4, 'failed', { lastError: 'Number not on WhatsApp', errorCode: '131026' }),
+      waRow(5, 'pending'), waRow(6, 'claimed'), waRow(7, 'failed', { errorCode: '131047' }),
+      row(8, { status: 'sent' }), row(9, { status: 'sent', channel: 'mock' }),
+      row(10, { status: 'delivered' }), row(11, { status: 'delivered', channel: 'mock' }),
+    ]))
+    render(<LogTab />)
+    await screen.findByText('Cust 1')
+    const t = (id) => screen.getByTestId(`status-${id}`).textContent
+    expect([1, 2, 3, 4, 5, 6].map(t)).toEqual(['Sent', 'Delivered', 'Read', 'Failed', 'Queued', 'Sending'])
+    expect(screen.getByTestId('detail-4')).toHaveTextContent('Number not on WhatsApp')
+    expect(screen.getByTestId('detail-7')).toHaveTextContent('WhatsApp error 131047')
+    expect(screen.getByTestId('channel-1')).toHaveTextContent('WhatsApp')
+    expect(screen.getByTestId('channel-1').textContent).toBe('WhatsApp')
+    expect(t(8)).toBe('Marked sent')
+    expect(t(9)).toBe('Sent (test)')
+    for (const id of [8, 9, 10, 11]) expect(screen.getByTestId(`row-${id}`).textContent).not.toMatch(/deliver|read/i)
+  })
+
+  test('whatsapp rows hide Open and Mark sent, keep Cancel while queued, show the last status time', async () => {
+    followupAPI.listOutbox.mockResolvedValue(list([waRow(1, 'ready'), waRow(2, 'opened'), waRow(3, 'delivered'), row(4, { status: 'opened' })]))
+    render(<LogTab />)
+    await screen.findByText('Cust 1')
+    for (const id of [1, 2]) {
+      const r = within(screen.getByTestId(`row-${id}`))
+      expect(r.queryByRole('button', { name: 'Open WhatsApp' })).toBeNull()
+      expect(r.queryByRole('button', { name: 'Mark sent' })).toBeNull()
+    }
+    expect(within(screen.getByTestId('row-1')).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+    expect(screen.getByTestId('laststatus-3')).not.toHaveTextContent(/^-$/)
+    expect(screen.getByTestId('laststatus-3').textContent).toMatch(/Dec/)
+    expect(screen.getByTestId('laststatus-4')).toHaveTextContent('-')
+    expect(within(screen.getByTestId('row-4')).getByRole('button', { name: 'Open WhatsApp' })).toBeInTheDocument()
+  })
+
+  test('filter has Delivered and Read and passes them through', async () => {
+    render(<LogTab />)
+    await screen.findByText('Cust 1')
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'delivered' } })
+    await waitFor(() => expect(followupAPI.listOutbox).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'delivered' })))
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'read' } })
+    await waitFor(() => expect(followupAPI.listOutbox).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'read' })))
+  })
+
+  test('whatsapp mode banner', async () => {
+    followupAPI.getConfig.mockResolvedValue({ data: { success: true, config: { mode: 'whatsapp' }, window: { open: true } } })
+    render(<LogTab />)
+    expect(await screen.findByText(/messages go out automatically from your own WhatsApp number/)).toBeInTheDocument()
+  })
+})
+
+describe('Log tab - automation rows', () => {
+  test('an automation row without an offer shows the automation name instead of a blank', async () => {
+    followupAPI.listOutbox.mockResolvedValue({ data: { success: true, items: [{ id: 'a1', key: 'k1', kind: 'automation', automationType: 'first_visit', offerTitle: '', name: 'Fiona', phone: '+91 ******0015', channel: 'whatsapp', status: 'sent', createdAt: '2026-12-02T07:00:00Z', sentAt: '2026-12-02T07:00:00Z' }], total: 1, page: 1, limit: 25 } })
+    render(<LogTab />)
+    expect(await screen.findByText('Automation: First visit')).toBeInTheDocument()
+    expect(screen.getAllByText('First visit').length).toBeGreaterThan(0)
   })
 })

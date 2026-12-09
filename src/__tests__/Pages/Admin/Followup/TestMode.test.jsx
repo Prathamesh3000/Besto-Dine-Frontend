@@ -184,7 +184,8 @@ describe('LogTab statuses', () => {
     expect(screen.getByTestId('detail-13')).toHaveTextContent('sending hours')
     expect(screen.getByTestId('channel-1')).toHaveTextContent('Test')
     expect(screen.getByTestId('channel-3')).toHaveTextContent('WhatsApp link')
-    expect(container.textContent).not.toMatch(/deliver/i)
+    // 'Delivered' exists only as a status filter option (real WhatsApp rows); never in mock or wa.me rows.
+    expect(container.querySelector('table').textContent).not.toMatch(/deliver/i)
   })
 
   test('mock rows hide Open and Mark sent; Cancel stays for pending; link rows keep all actions', async () => {
@@ -226,5 +227,20 @@ describe('no "deliver" wording in the Settings tab or the send drawer', () => {
     await screen.findByText('Offer message')
     await screen.findByTestId('quota-used-up')
     expect(container.textContent).not.toMatch(/deliver/i)
+  })
+})
+
+describe('SendDrawer in automatic WhatsApp mode', () => {
+  test('says messages are queued for automatic sending, not that you must open each one', async () => {
+    setup({ mode: 'whatsapp' })
+    followupAPI.previewSend.mockResolvedValue({ data: { counts: { eligible: 1 } } })
+    followupAPI.sendOffer.mockResolvedValue({ data: { queued: 1 } })
+    render(<SendDrawer open onClose={() => {}} selection={{ contactKeys: ['a'] }} count={1} onDone={() => {}} />)
+    expect(await screen.findByTestId('send-auto-note')).toHaveTextContent('from your own WhatsApp number')
+    fireEvent.click(await screen.findByRole('radio'))
+    fireEvent.click(await screen.findByRole('button', { name: /Confirm and queue 1/ }))
+    expect(await screen.findByText('1 message is queued in the Send log')).toBeInTheDocument()
+    expect(screen.getByText(/Queued for automatic sending from your WhatsApp number/)).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/Open each one|press send in WhatsApp/)
   })
 })

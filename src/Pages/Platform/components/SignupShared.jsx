@@ -84,7 +84,7 @@ export function SignupShell({ children, asideNote }) {
                         ))}
                     </ul>
                     <p className="mt-8 text-[13px] text-white/85 leading-relaxed">
-                        {asideNote || t('register_hotel.aside_note', '14 days free, no card needed, instant access — pick a plan only when you are ready.')}
+                        {asideNote || t('register_hotel.aside_note', '7 days free, no card needed, instant access — pick a plan only when you are ready.')}
                     </p>
                 </aside>
                 <div className="w-full max-w-xl mx-auto lg:mx-0">{children}</div>

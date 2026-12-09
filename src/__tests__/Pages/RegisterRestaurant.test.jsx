@@ -1,5 +1,5 @@
 /**
- * Pages/Platform/RegisterRestaurant - instant 14-day trial signup:
+ * Pages/Platform/RegisterRestaurant - instant 7-day trial signup:
  *  201 -> owner is signed in + sent to the dashboard, 202 -> old pending
  *  screen, 409 EMAIL_IN_USE / PHONE_IN_USE -> inline error on that field.
  */
@@ -76,7 +76,7 @@ beforeEach(() => {
 describe('RegisterRestaurant - instant trial', () => {
   test('advertises the free trial, no card, instant access', () => {
     renderPage()
-    expect(screen.getByRole('heading', { name: /14-day free trial/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /7-day free trial/i })).toBeInTheDocument()
     expect(screen.getAllByText(/no card needed/i).length).toBeGreaterThan(0)
   })
 
@@ -100,7 +100,7 @@ describe('RegisterRestaurant - instant trial', () => {
     expect(body).toMatchObject({ token: 'tok', refreshToken: 'ref', role: 'admin' })
     expect(body).not.toHaveProperty('data')
     expect(body).not.toHaveProperty('success')
-    expect(toast.success).toHaveBeenCalledWith('Your 14-day free trial has started', expect.anything())
+    expect(toast.success).toHaveBeenCalledWith('Your 7-day free trial has started', expect.anything())
     expect(setActiveTenant).toHaveBeenCalledWith(expect.objectContaining({ slug: 'spice-garden' }))
   })
 

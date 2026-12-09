@@ -22,15 +22,144 @@
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   <link href="/src/style.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@flaticon/flaticon-uicons/css/all/all.css" />
-  <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-straight/css/uicons-regular-straight.css'>
-  <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
-  <title>BestoDine</title>
-  <meta name="description" content="Order, book a table and pay from your phone." />
+  <!-- Icon fonts: loaded as media="print" and switched to "all" by /defer-css.js so they do not block first paint. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@flaticon/flaticon-uicons/css/all/all.css" media="print" data-defer-css />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-straight/css/uicons-regular-straight.css" media="print" data-defer-css />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" media="print" data-defer-css />
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@flaticon/flaticon-uicons/css/all/all.css" />
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-straight/css/uicons-regular-straight.css" />
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+  </noscript>
+  <script src="/defer-css.js" defer></script>
+  <!-- Fonts used by the landing page: connect early instead of waiting for the CSS @import chain. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <title>BestoDine: Restaurant POS &amp; QR Ordering System for Hotels</title>
+  <meta name="description" content="Restaurant POS for hotels and restaurants: QR table ordering, kitchen display, waiter app, hall bookings, GST billing and tips. Free for 7 days." />
+  <meta name="keywords" content="restaurant POS, hotel restaurant software, QR code menu ordering, restaurant ordering system, kitchen display system, banquet hall booking software, restaurant billing software India, BestoDine" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <!-- Brand-level share card. Crawlers that do not run JavaScript only ever see this block;
+       the landing page refines the same tags (and adds canonical + structured data) once it loads. -->
+  <meta property="og:site_name" content="BestoDine" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BestoDine: Restaurant POS &amp; QR Ordering System for Hotels" />
+  <meta property="og:description" content="Restaurant POS for hotels and restaurants: QR table ordering, kitchen display, waiter app, hall bookings, GST billing and tips. Free for 7 days." />
+  <meta property="og:image" content="https://bestodine.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BestoDine: Restaurant POS &amp; QR Ordering System for Hotels" />
+  <meta name="twitter:description" content="Restaurant POS for hotels and restaurants: QR table ordering, kitchen display, waiter app, hall bookings, GST billing and tips. Free for 7 days." />
+  <meta name="twitter:image" content="https://bestodine.com/og-image.png" />
 </head>
 
 <body>
-  <div id="root"></div>
+    <div id="root">
+    <!-- Static SEO shell for "/" only (see /seo-shell.js): the real, crawlable HTML for search engines,
+         AI crawlers and audits that do not run JavaScript. The React app replaces it on mount.
+         Keep the wording in step with Pages/Platform/PlatformHome.jsx. -->
+    <div id="seo-shell">
+      <style>
+        #seo-shell{min-height:100vh;background:#080B16;color:#EDEFF7;font:17px/1.6 system-ui,sans-serif}
+        #seo-shell a{color:#FFB259}
+        #seo-shell header,#seo-shell main,#seo-shell footer{max-width:1100px;margin:0 auto;padding:20px 24px}
+        #seo-shell nav a{margin-right:18px}
+        #seo-shell h1{font-size:2.6rem;line-height:1.1;margin:40px 0 12px}
+        #seo-shell h2{font-size:1.7rem;margin:48px 0 12px}
+        #seo-shell h3{font-size:1.1rem;margin:18px 0 4px}
+        #seo-shell p,#seo-shell li{color:#B7BED3}
+      </style>
+      <header>
+        <a href="/"><strong>BestoDine</strong></a>
+        <nav aria-label="Main">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a href="/contact">Contact</a>
+          <a href="/start-trial">Start free trial</a>
+        </nav>
+      </header>
+      <main>
+        <h1>Restaurant POS and QR ordering for hotels</h1>
+        <p>BestoDine runs your hotel or restaurant from one screen: QR ordering at the table, a live kitchen display, waiter and captain apps, hall bookings and online payments, all connected in real time. No commission on your own orders.</p>
+        <p><a href="/start-trial">Start your 7-day free trial</a> (no card needed) or <a href="/request-demo">request a demo</a>.</p>
+
+        <section id="features">
+          <h2>Every part of the service, one system</h2>
+          <ul>
+            <li><h3>QR table ordering</h3>Guests scan the QR on their table, browse your menu and order from their phone. No app to install.</li>
+            <li><h3>Kitchen display for chefs</h3>Every ticket appears the moment it is placed, with status updates back to the floor.</li>
+            <li><h3>Waiter and captain apps</h3>Waiters take orders, answer table requests and collect bills; captains see every table by status.</li>
+            <li><h3>Table and hall bookings</h3>Advance table reservations and banquet hall bookings with packages, add-ons and advance payments.</li>
+            <li><h3>Wallet, loyalty and offers</h3>Customer wallets, loyalty points, coupons and promotions.</li>
+            <li><h3>Razorpay payments</h3>UPI, card and net-banking online, alongside cash at the counter.</li>
+            <li><h3>Multi-branch</h3>Run several outlets from one account, each with its own menu, tables, staff and QR codes.</li>
+            <li><h3>Inventory and CRM</h3>Stock and recipes, low-stock warnings and a customer list for repeat business.</li>
+            <li><h3>Analytics and reports</h3>Sales, orders, payments and staff performance, with Excel and CSV exports for your accountant.</li>
+            <li><h3>Self-order kiosk</h3>A counter tablet where walk-in guests order and pay by themselves.</li>
+            <li><h3>Your own restaurant page</h3>A shareable page with your menu, hours, takeaway and booking.</li>
+            <li><h3>English, Hindi and Marathi</h3>The guest app speaks your guests' language.</li>
+          </ul>
+        </section>
+
+        <section id="how-it-works">
+          <h2>Start in an afternoon</h2>
+          <ol>
+            <li><h3>Start your free trial</h3>Tell us your restaurant name, city and web address. About two minutes, no card needed.</li>
+            <li><h3>Get instant access</h3>Your 7-day trial starts right away.</li>
+            <li><h3>Set up menu and tables</h3>Add your menu, tables and staff accounts in the admin panel.</li>
+            <li><h3>Print QR codes</h3>Download a QR code per table, stick them up and take orders.</li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>Three things only BestoDine does</h2>
+          <ul>
+            <li><h3>Tips to staff</h3>Guests add a voluntary tip when they pay; tips are pooled by shift and paid out with a record you can show.</li>
+            <li><h3>Banquet and advance booking inside the POS</h3>Halls, packages and add-ons live next to your tables, with the deposit taken at booking and the balance on the day.</li>
+            <li><h3>The Operations Control Panel</h3>Tick how your restaurant works (no waiters, pay-first, self-service, token numbers) and the whole app follows.</li>
+          </ul>
+        </section>
+
+        <section id="pricing">
+          <h2>Simple plans that grow with you</h2>
+          <p>Flat published prices, 0% commission on your own orders, no per-device fees and no renewal increase. Every new restaurant gets a 7-day free trial. <a href="/start-trial">Start the trial</a> or <a href="/contact">contact us</a> about the right plan.</p>
+        </section>
+
+        <section id="faq">
+          <h2>Straight answers</h2>
+          <h3>Do my guests need to install an app?</h3>
+          <p>No. Guests scan the QR code on their table and order in their phone's browser.</p>
+          <h3>Do you take a commission?</h3>
+          <p>No. 0% on your own orders. The only charge on online payments is the payment gateway's own fee.</p>
+          <h3>Can I get Zomato or Swiggy orders in it?</h3>
+          <p>Coming soon; it is on the roadmap. Today those orders stay in the aggregator apps.</p>
+          <h3>Can I leave and take my data?</h3>
+          <p>Yes. One-click export of your menu, orders, customers and bookings. Monthly plans cancel any time.</p>
+          <h3>I have more than one outlet. Is that supported?</h3>
+          <p>Yes. Plans with multi-branch support manage several locations from one account.</p>
+        </section>
+      </main>
+      <footer>
+        <nav aria-label="Footer">
+          <a href="/start-trial">Start free trial</a>
+          <a href="/request-demo">Request a demo</a>
+          <a href="/contact">Contact us</a>
+          <a href="/terms">Terms</a>
+          <a href="/privacy">Privacy</a>
+        </nav>
+        <nav aria-label="Social">
+          <a href="https://www.instagram.com/bestodine/" rel="noopener me">Instagram</a>
+          <a href="https://www.facebook.com/profile.php?id=61587808109152" rel="noopener me">Facebook</a>
+          <a href="https://www.linkedin.com/showcase/112057175/" rel="noopener me">LinkedIn</a>
+        </nav>
+        <p>&copy; BestoDine. Made for restaurants in India.</p>
+      </footer>
+    </div>
+    <script src="/seo-shell.js"></script>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

@@ -60,7 +60,7 @@ const StartTrial = () => {
     const { startSession } = useAuth();
     usePageMeta(
         t('platform.start_trial.meta_title', 'Start your free trial — BestoDine'),
-        t('platform.start_trial.meta_description', 'Start a 14-day free trial of BestoDine: QR ordering, kitchen display, waiter app, bookings and payments. No card needed.'),
+        t('platform.start_trial.meta_description', 'Start a 7-day free trial of BestoDine: QR ordering, kitchen display, waiter app, bookings and payments. No card needed.'),
     );
 
     const [values, setValues] = useState({ orgName: '', adminName: '', email: '', phone: '', adminPassword: '' });
@@ -145,11 +145,11 @@ const StartTrial = () => {
                     if (session?.success) {
                         const tn = session.user?.tenant;
                         if (tn?.slug) setActiveTenant({ slug: tn.slug, name: tn.name, _id: tn._id });
-                        toast.success(t('platform.start_trial.toast_started', 'Your 14-day free trial has started'), { id: 'start-trial-success' });
+                        toast.success(t('platform.start_trial.toast_started', 'Your 7-day free trial has started'), { id: 'start-trial-success' });
                         navigate('/admin/dashboard', { replace: true });
                     } else {
                         // Tokens were unusable: fall back to the sign-in page.
-                        toast.success(t('platform.start_trial.toast_started', 'Your 14-day free trial has started'), { id: 'start-trial-success' });
+                        toast.success(t('platform.start_trial.toast_started', 'Your 7-day free trial has started'), { id: 'start-trial-success' });
                         navigate('/staff-login', { replace: true });
                     }
                 });
@@ -199,7 +199,7 @@ const StartTrial = () => {
     const livePhoneError = values.phone && (values.phone.length === 10 || phoneBlurred)
         ? mobileError(values.phone, { required: false })
         : '';
-    const asideNote = t('platform.start_trial.aside_note', '14 days free, no card needed, instant access. We set you up on our recommended plan; change it any time.');
+    const asideNote = t('platform.start_trial.aside_note', '7 days free, no card needed, instant access. We set you up on our recommended plan; change it any time.');
 
     if (provisioning) {
         return (
@@ -228,7 +228,7 @@ const StartTrial = () => {
             <div className="bg-white rounded-3xl border border-[#EAECF0] shadow-[0_12px_40px_rgba(16,24,40,0.08)] overflow-hidden">
                 <div className="px-5 sm:px-8 pt-6 sm:pt-8 pb-5 border-b border-[#F2F4F7]">
                     <h1 className="text-[24px] sm:text-[26px] font-extrabold tracking-tight text-[#101828]">
-                        {t('platform.start_trial.title', 'Start your 14-day free trial')}
+                        {t('platform.start_trial.title', 'Start your 7-day free trial')}
                     </h1>
                     <p className="mt-1 text-[14px] text-[#667085]">
                         {t('platform.start_trial.subtitle', 'One short form. No card, no plan to pick — you get instant access to every feature.')}

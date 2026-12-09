@@ -1030,6 +1030,20 @@ export const followupAPI = {
     // Same query params as listCustomers (+ unmask when the user may). Resolves with a blob; see Content-Disposition for the filename.
     exportCustomers:(params)    => api.get('/followup/customers/export', { params, responseType: 'blob', ...FU_OPTS }),
     eraseContact:  (key, reason)=> api.delete(`/followup/contacts/${encodeURIComponent(key)}`, { data: { reason }, ...FU_OPTS }),
+
+    // ── Slice 4: the restaurant's own WhatsApp Business connection (owner changes it) and template approval
+    getWhatsapp:        ()      => api.get('/followup/whatsapp', FU_OPTS),
+    saveWhatsapp:       (body)  => api.put('/followup/whatsapp', body, FU_OPTS),
+    verifyWhatsapp:     ()      => api.post('/followup/whatsapp/verify', {}, FU_OPTS),
+    disconnectWhatsapp: ()      => api.delete('/followup/whatsapp', FU_OPTS),
+    submitTemplate:     (key)   => api.post(`/followup/templates/${encodeURIComponent(key)}/submit`, {}, FU_OPTS),
+    syncTemplates:      ()      => api.post('/followup/templates/sync', {}, FU_OPTS),
+    // Slice 4: automations (rules that queue messages by themselves)
+    listAutomations: ()           => api.get('/followup/automations', FU_OPTS),
+    saveAutomation:  (type, body) => api.put(`/followup/automations/${type}`, body, FU_OPTS),
+    previewAutomation:(type)      => api.post(`/followup/automations/${type}/preview`, {}, FU_OPTS),
+    runAutomations:  (type)       => api.post('/followup/automations/run-now', type ? { type } : {}, FU_OPTS),
+    automationLog:   (params)     => api.get('/followup/automations/log', { params, ...FU_OPTS }),
 };
 
 // Developers page: API keys + webhooks (owner only, module `publicApi`).

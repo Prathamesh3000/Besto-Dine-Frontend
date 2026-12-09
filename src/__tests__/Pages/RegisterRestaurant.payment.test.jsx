@@ -264,7 +264,7 @@ describe('RegisterRestaurant — free plan', () => {
       data: { success: true, data: { trialStarted: true, restaurant: { slug: 'spice-garden' } }, token: 'tok', refreshToken: 'ref', role: 'admin' },
     })
     const user = renderPage([GOLD, STARTER])
-    expect(screen.getByRole('heading', { name: /14-day free trial/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /7-day free trial/i })).toBeInTheDocument()
     expect(within(screen.getByTestId('plan-option-later')).getByRole('radio')).toBeChecked()
     await fillStep1(user)
     await user.click(screen.getByRole('button', { name: /continue/i }))

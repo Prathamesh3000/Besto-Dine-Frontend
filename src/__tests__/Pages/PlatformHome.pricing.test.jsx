@@ -32,7 +32,7 @@ import { formatPlanCyclePrice, publicCycleOptions } from '@/Pages/Platform/platf
 
 const plan = (name, slug, monthly, annual, biennial) => {
   const prices = { monthly, annual, biennial }
-  return { _id: `id-${slug}`, name, slug, price: monthly, prices, gstRate: 18, trialDays: 14, billingCycle: 'monthly', features: {}, limits: {} }
+  return { _id: `id-${slug}`, name, slug, price: monthly, prices, gstRate: 18, trialDays: 7, billingCycle: 'monthly', features: {}, limits: {} }
 }
 
 function renderHome(plans) {
@@ -73,11 +73,11 @@ describe('public pricing', () => {
     expect(links.length).toBeGreaterThanOrEqual(2)
     for (const l of links) expect(l.getAttribute('href')).toBe('/start-trial')
     expect(screen.getByTestId('pricing-cta-gold')).toHaveAttribute('data-cta-kind', 'trial')
-    // Hero + final "Start 14-day free trial" buttons also go to /start-trial; demo stays.
-    for (const l of screen.getAllByRole('link', { name: /start 14-day free trial/i })) expect(l.getAttribute('href')).toBe('/start-trial')
+    // Hero + final "Start 7-day free trial" buttons also go to /start-trial; demo stays.
+    for (const l of screen.getAllByRole('link', { name: /start 7-day free trial/i })) expect(l.getAttribute('href')).toBe('/start-trial')
     for (const l of screen.getAllByRole('link', { name: /request a demo/i })) expect(l.getAttribute('href')).toBe('/request-demo')
     expect(screen.queryAllByRole('link').some(l => l.getAttribute('href')?.startsWith('/register-restaurant'))).toBe(false)
-    expect(screen.getByText(/14-day free trial on every plan/i)).toBeInTheDocument()
+    expect(screen.getByText(/7-day free trial on every plan/i)).toBeInTheDocument()
     expect(screen.getByText(/Prices exclude 18% GST/)).toBeInTheDocument()
     expect(screen.getByText(/Cancel monthly plans any time/)).toBeInTheDocument()
     const pricing = document.getElementById('pricing')

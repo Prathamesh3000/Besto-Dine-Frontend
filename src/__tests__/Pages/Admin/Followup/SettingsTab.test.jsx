@@ -140,7 +140,7 @@ describe('Settings tab - today panel and info', () => {
 
   test('WhatsApp mode info box and no phone numbers', async () => {
     await load()
-    expect(screen.getByTestId('whatsapp-mode-info')).toHaveTextContent(/Nothing is sent automatically, and automatic sending \(WhatsApp Business API, SMS\) is not set up yet/)
+    expect(screen.getByTestId('whatsapp-mode-info')).toHaveTextContent(/Nothing is sent automatically\. To send from your own WhatsApp number without tapping, connect it below/)
     expect(document.body.textContent).not.toMatch(/\+91|\d{10}/)
   })
 

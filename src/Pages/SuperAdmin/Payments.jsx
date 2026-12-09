@@ -1,3 +1,4 @@
+import RazorpaySettingsCard from './components/RazorpaySettingsCard'
 import React, { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -136,6 +137,8 @@ const Payments = () => {
                     </Button>
                 }
             />
+
+            <RazorpaySettingsCard />
 
             {/* ── Summary cards ───────────────────────────────────────── */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">

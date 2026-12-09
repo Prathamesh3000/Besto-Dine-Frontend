@@ -11,9 +11,10 @@ import {
     CYCLE_KEYS, DEFAULT_GST_RATE, availableCyclesAcross, cycleSuffix, formatINR, maxSavingsFor, rowForCycle,
 } from '../../utils/billingCycles';
 
-export const PLATFORM_TITLE = 'BestoDine — Restaurant management & QR ordering';
+export const PLATFORM_TITLE = 'BestoDine: Restaurant POS & QR Ordering System for Hotels';
+// Kept under ~155 characters so search results do not truncate it.
 export const PLATFORM_DESCRIPTION =
-    'BestoDine runs your restaurant end to end: QR table ordering, kitchen display, waiter & captain apps, table and hall bookings, wallet & loyalty, Razorpay payments and multi-branch management.';
+    'Restaurant POS for hotels and restaurants: QR table ordering, kitchen display, waiter app, hall bookings, GST billing and tips. Free for 7 days.';
 
 /**
  * Set document.title + <meta name="description"> while a page is mounted,
@@ -39,6 +40,67 @@ export function usePageMeta(title, description) {
             else if (prevDesc !== null) meta.setAttribute('content', prevDesc);
         };
     }, [title, description]);
+}
+
+/** Canonical public origin for absolute URLs in share tags and structured data. */
+export const SITE_ORIGIN = 'https://bestodine.com'
+
+/** Official BestoDine social profiles (footer links and Organization `sameAs`). */
+export const SOCIAL_LINKS = [
+    { name: 'Instagram', url: 'https://www.instagram.com/bestodine/' },
+    { name: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61587808109152' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/showcase/112057175/' },
+];
+
+/**
+ * Search + share tags for a public page, set while it is mounted and restored on unmount:
+ * <link rel="canonical">, Open Graph / Twitter title, description, url and image, and one
+ * JSON-LD block (`jsonLd`: an object or array of schema.org objects). `path` is the page's
+ * path ("/"); URLs are absolute because crawlers and share cards require it.
+ */
+export function useSeoHead({ path = '/', title, description, image = '/og-image.png', jsonLd = null }) {
+    const jsonKey = jsonLd ? JSON.stringify(jsonLd) : '';
+    useEffect(() => {
+        const url = `${SITE_ORIGIN}${path}`;
+        const abs = /^https?:/.test(image) ? image : `${SITE_ORIGIN}${image}`;
+        const undo = [];
+        const upsert = (selector, create, attrs) => {
+            let el = document.head.querySelector(selector);
+            const made = !el;
+            if (!el) { el = create(); document.head.appendChild(el); }
+            const prev = {};
+            for (const [k, v] of Object.entries(attrs)) { prev[k] = el.getAttribute(k); el.setAttribute(k, v); }
+            undo.push(() => {
+                if (made) el.remove();
+                else for (const [k, v] of Object.entries(prev)) (v === null ? el.removeAttribute(k) : el.setAttribute(k, v));
+            });
+        };
+        const meta = (attr, key, content) => upsert(
+            `meta[${attr}="${key}"]`,
+            () => { const m = document.createElement('meta'); m.setAttribute(attr, key); return m; },
+            { content },
+        );
+        upsert('link[rel="canonical"]', () => { const l = document.createElement('link'); l.setAttribute('rel', 'canonical'); return l; }, { href: url });
+        if (title) { meta('property', 'og:title', title); meta('name', 'twitter:title', title); }
+        if (description) { meta('property', 'og:description', description); meta('name', 'twitter:description', description); }
+        meta('property', 'og:url', url);
+        meta('property', 'og:image', abs);
+        meta('name', 'twitter:image', abs);
+        meta('name', 'twitter:card', 'summary_large_image');
+        if (jsonKey) {
+            // One <script> per schema.org object keeps each type separately valid.
+            const blocks = JSON.parse(jsonKey);
+            for (const block of (Array.isArray(blocks) ? blocks : [blocks])) {
+                const sc = document.createElement('script');
+                sc.type = 'application/ld+json';
+                sc.setAttribute('data-seo', 'page');
+                sc.textContent = JSON.stringify(block);
+                document.head.appendChild(sc);
+                undo.push(() => sc.remove());
+            }
+        }
+        return () => undo.reverse().forEach((fn) => fn());
+    }, [path, title, description, image, jsonKey]);
 }
 
 /** GET /public/plans → array (tolerates `{ data: [...] }` or a bare array). */

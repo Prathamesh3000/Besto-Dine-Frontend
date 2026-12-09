@@ -412,7 +412,7 @@ const RegisterRestaurant = () => {
                 // eslint-disable-next-line no-unused-vars
                 const { success, data: _d, message: _m, ...loginBody } = res.data;
                 const successToast = data.trialStarted
-                    ? t('register_hotel.toast_trial_started', 'Your 14-day free trial has started')
+                    ? t('register_hotel.toast_trial_started', 'Your 7-day free trial has started')
                     : payment
                         ? t('register_hotel.toast_paid_active', 'Payment received — your account is active')
                         : t('register_hotel.toast_free_active', 'Your account is active — welcome to BestoDine');
@@ -618,7 +618,7 @@ const RegisterRestaurant = () => {
         ? t('register_hotel.title_free', 'Create your free account')
         : isPaid
             ? t('register_hotel.title_paid', 'Get started with {{plan}}', { plan: planName })
-            : t('register_hotel.title', 'Start your 14-day free trial');
+            : t('register_hotel.title', 'Start your 7-day free trial');
     const subtitle = outcome === 'free'
         ? t('register_hotel.subtitle_free', 'Two quick steps. The {{plan}} plan is free — no card, no trial clock.', { plan: planName })
         : isPaid

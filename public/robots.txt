@@ -1,0 +1,25 @@
+# BestoDine: public marketing pages and restaurant pages are indexable;
+# logged-in workspaces, guest session pages and the API are not.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /superadmin
+Disallow: /waiter
+Disallow: /chef
+Disallow: /kiosk
+Disallow: /scan/
+Disallow: /bill
+Disallow: /bill-preview
+Disallow: /customer
+Disallow: /login
+Disallow: /staff-login
+Disallow: /force-change-password
+Disallow: /reset-password
+Disallow: /otp
+Disallow: /switch-restaurant
+Disallow: /branch-selection
+Disallow: /trial-expired
+Disallow: /unauthorized
+Disallow: /api/
+
+Sitemap: https://bestodine.com/sitemap.xml
