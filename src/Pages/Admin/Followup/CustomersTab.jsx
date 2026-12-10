@@ -10,9 +10,9 @@ import {
 } from './followupUtils'
 
 const TONES = {
-    green: 'bg-green-50 text-green-700',
-    red: 'bg-red-50 text-red-700',
-    gray: 'bg-gray-100 text-gray-600',
+    green: 'bg-white text-[#12B76A] border border-[#12B76A]',
+    red: 'bg-white text-[#F04438] border border-[#F04438]',
+    gray: 'bg-white text-[#8F6F50] border border-[#D0D5DD]',
 }
 
 // onNavigate(tabId) is optional: the page passes setTab so 'Go to Send log' can switch tabs.
@@ -127,51 +127,51 @@ export default function CustomersTab({ onNavigate }) {
     }
     const totalPages = Math.max(1, Math.ceil(data.total / PAGE_LIMIT))
 
-    const chip = (active) => `px-3 py-1.5 rounded-full text-[12px] font-semibold border ${active ? 'bg-[#1A181B] text-white border-[#1A181B]' : 'bg-white text-gray-700 border-gray-200'}`
+    const chip = (active) => `px-3 py-1.5 rounded-full text-[12px] font-semibold border ${active ? 'bg-white text-[#D96C00] border-[#D96C00]' : 'bg-white text-[#8F6F50] border-[#E5E0D8]'}`
 
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3 justify-between">
                 <div className="relative w-full sm:w-72">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8F6F50]" />
                     <input
                         aria-label="Search customers" placeholder="Search name or phone"
                         value={searchInput} onChange={e => setSearchInput(e.target.value)}
-                        className="w-full border border-gray-200 rounded-lg pl-8 pr-3 py-2 text-[13px]"
+                        className="w-full border border-[#E5E0D8] rounded-lg pl-8 pr-3 py-2 text-[13px]"
                     />
                 </div>
                 <div className="flex items-center gap-2">
                     {data.canViewFullPhone && (
-                        <label className="flex items-center gap-1.5 text-[12px] text-gray-700">
+                        <label className="flex items-center gap-1.5 text-[12px] text-[#3B2A1A]">
                             <input type="checkbox" checked={unmask} onChange={e => { setUnmask(e.target.checked); resetSelection() }} />
                             Show full numbers
                         </label>
                     )}
                     {data.canViewFullPhone && (
-                        <label className="flex items-center gap-1.5 text-[12px] text-gray-700">
+                        <label className="flex items-center gap-1.5 text-[12px] text-[#3B2A1A]">
                             <input type="checkbox" checked={exportFull} onChange={e => setExportFull(e.target.checked)} />
                             Include full phone numbers
                         </label>
                     )}
                     <button type="button" disabled={exporting} onClick={exportCsv}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 text-[13px] disabled:opacity-50">
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E0D8] text-[13px] disabled:opacity-50">
                         <Download size={14} /> {exporting ? 'Exporting...' : 'Export CSV'}
                     </button>
                     <select aria-label="Sort by" value={sort} onChange={e => { setSort(e.target.value); setPage(1) }}
-                        className="border border-gray-200 rounded-lg px-2 py-2 text-[12px]">
+                        className="border border-[#E5E0D8] rounded-lg px-2 py-2 text-[12px]">
                         {SORTS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
                     </select>
                     <select aria-label="Sort order" value={order} onChange={e => { setOrder(e.target.value); setPage(1) }}
-                        className="border border-gray-200 rounded-lg px-2 py-2 text-[12px]">
+                        className="border border-[#E5E0D8] rounded-lg px-2 py-2 text-[12px]">
                         <option value="desc">High to low</option>
                         <option value="asc">Low to high</option>
                     </select>
                     <button type="button" disabled={selectedCount === 0} onClick={() => setShowSend(true)}
-                        className="px-3 py-2 rounded-lg border border-[#1A181B] text-[#1A181B] text-[13px] disabled:opacity-40">
+                        className="px-3 py-2 rounded-lg border border-[#D96C00] text-[#3B2A1A] text-[13px] disabled:opacity-40">
                         Send offer
                     </button>
                     <button type="button" onClick={() => setShowAdd(true)}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1A181B] text-white text-[13px]">
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#FE8301] text-white text-[13px]">
                         <UserPlus size={14} /> Add customer
                     </button>
                 </div>
@@ -184,18 +184,18 @@ export default function CustomersTab({ onNavigate }) {
                     </button>
                 ))}
                 {filter === 'lapsed' && (
-                    <label className="flex items-center gap-1.5 text-[12px] text-gray-700">
+                    <label className="flex items-center gap-1.5 text-[12px] text-[#3B2A1A]">
                         Not seen for
                         <input type="number" min="1" aria-label="Lapsed days" value={lapsedDays}
                             onChange={e => changeLapsed(e.target.value)}
-                            className="w-16 border border-gray-200 rounded-lg px-2 py-1 text-[12px]" />
+                            className="w-16 border border-[#E5E0D8] rounded-lg px-2 py-1 text-[12px]" />
                         days
                     </label>
                 )}
             </div>
 
             {selectedCount > 0 && (
-                <div className="rounded-lg bg-blue-50 border border-blue-100 px-3 py-2 text-[13px] text-blue-900" data-testid="selection-bar">
+                <div className="rounded-lg bg-white border border-[#2E90FA] px-3 py-2 text-[13px] text-[#3B2A1A]" data-testid="selection-bar">
                     <span data-testid="selected-count">{selectedCount} selected</span>
                     <span className="text-blue-700" data-testid="can-receive">
                         {allMatching
@@ -205,7 +205,7 @@ export default function CustomersTab({ onNavigate }) {
                 </div>
             )}
             {pageAllSelected && !allMatching && data.total > rows.length && (
-                <div className="text-[13px] text-gray-700" data-testid="select-all-banner">
+                <div className="text-[13px] text-[#3B2A1A]" data-testid="select-all-banner">
                     All {rows.length} customers on this page are selected.{' '}
                     <button type="button" className="underline font-semibold" onClick={() => setAllMatching(true)}>
                         Select all {data.total} matching
@@ -213,7 +213,7 @@ export default function CustomersTab({ onNavigate }) {
                 </div>
             )}
             {allMatching && (
-                <div className="text-[13px] text-gray-700" data-testid="all-matching-banner">
+                <div className="text-[13px] text-[#3B2A1A]" data-testid="all-matching-banner">
                     All {data.total} matching customers are selected.{' '}
                     <button type="button" className="underline font-semibold" onClick={resetSelection}>Clear selection</button>
                 </div>
@@ -221,9 +221,9 @@ export default function CustomersTab({ onNavigate }) {
 
             {error && <p className="text-red-600 text-[13px]" role="alert">{error}</p>}
 
-            <div className="overflow-x-auto border border-gray-100 rounded-xl bg-white">
+            <div className="overflow-x-auto border border-[#EFE9E0] rounded-[20px] bg-white">
                 <table className="w-full text-[13px]">
-                    <thead className="bg-gray-50 text-left text-[12px] text-gray-500">
+                    <thead className="bg-white text-left text-[12px] text-[#8F6F50]">
                         <tr>
                             <th className="p-3 w-8">
                                 <input type="checkbox" aria-label="Select all on this page" checked={pageAllSelected} onChange={togglePage} />
@@ -240,12 +240,12 @@ export default function CustomersTab({ onNavigate }) {
                     </thead>
                     <tbody>
                         {!loading && rows.length === 0 && (
-                            <tr><td colSpan={9} className="p-6 text-center text-gray-500">No customers match.</td></tr>
+                            <tr><td colSpan={9} className="p-6 text-center text-[#8F6F50]">No customers match.</td></tr>
                         )}
                         {rows.map(c => {
                             const badge = consentBadge(c.consent)
                             return (
-                                <tr key={c.key} className="border-t border-gray-100 hover:bg-gray-50">
+                                <tr key={c.key} className="border-t border-[#EFE9E0] hover:bg-[#FAF5F0]">
                                     <td className="p-3">
                                         <input type="checkbox" aria-label={`Select ${c.name}`} checked={allMatching || selected.has(c.key)} onChange={() => toggleRow(c.key)} />
                                     </td>
@@ -265,7 +265,7 @@ export default function CustomersTab({ onNavigate }) {
                                             <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${TONES[badge.tone]}`}>{badge.label}</span>
                                             {!c.canSend && (
                                                 <span title="Cannot be sent offers: no consent" data-testid={`lock-${c.key}`} aria-label="Cannot be sent offers: no consent">
-                                                    <Lock size={13} className="text-gray-400" />
+                                                    <Lock size={13} className="text-[#8F6F50]" />
                                                 </span>
                                             )}
                                         </span>
@@ -277,14 +277,14 @@ export default function CustomersTab({ onNavigate }) {
                 </table>
             </div>
 
-            <div className="flex items-center justify-between text-[12px] text-gray-600">
+            <div className="flex items-center justify-between text-[12px] text-[#8F6F50]">
                 <span>{data.total} customers</span>
                 <div className="flex items-center gap-2">
                     <button type="button" disabled={page <= 1} onClick={() => { setPage(p => p - 1); resetSelection() }}
-                        className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-40">Previous</button>
+                        className="px-3 py-1.5 border border-[#E5E0D8] rounded-lg disabled:opacity-40">Previous</button>
                     <span>Page {page} of {totalPages}</span>
                     <button type="button" disabled={page >= totalPages} onClick={() => { setPage(p => p + 1); resetSelection() }}
-                        className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-40">Next</button>
+                        className="px-3 py-1.5 border border-[#E5E0D8] rounded-lg disabled:opacity-40">Next</button>
                 </div>
             </div>
 

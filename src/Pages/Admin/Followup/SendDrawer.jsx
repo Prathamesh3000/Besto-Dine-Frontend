@@ -91,29 +91,29 @@ export default function SendDrawer({ open, onClose, selection, count, onDone }) 
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onMouseDown={e => { if (e.target === e.currentTarget) onClose?.() }}>
             <div role="dialog" aria-label="Send offer" className="w-full max-w-md bg-white h-full overflow-y-auto p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-[16px] font-bold text-[#1A181B]">{mode === 'remind' ? 'Send reminder' : 'Send offer'}</h2>
+                    <h2 className="text-[16px] font-bold text-[#3B2A1A]">{mode === 'remind' ? 'Send reminder' : 'Send offer'}</h2>
                     <button type="button" aria-label="Close" onClick={onClose}><X size={18} /></button>
                 </div>
-                <p className="text-[12px] text-gray-600">
+                <p className="text-[12px] text-[#8F6F50]">
                     {count} selected. Only customers who opted in can be sent offers. Customers who replied STOP are always skipped.
                 </p>
 
                 {auto && <p className="rounded-lg bg-green-50 text-green-800 text-[12px] px-3 py-2" data-testid="send-auto-note">Automatic WhatsApp: messages are sent from your own WhatsApp number and need an approved message. Each status (sent, delivered, read) comes from WhatsApp.</p>}
                 {test && <p className="rounded-lg bg-amber-50 text-amber-800 text-[12px] px-3 py-2" data-testid="send-test-note">Test mode: nothing real is sent to anyone. Messages go to a test sender so you can try the flow.</p>}
 
-                {error && <p role="alert" className="rounded-lg bg-red-50 text-red-700 text-[13px] px-3 py-2">{error}</p>}
+                {error && <p role="alert" className="rounded-lg bg-white text-[#F04438] border border-[#F04438] text-[13px] px-3 py-2">{error}</p>}
 
                 {result ? (
                     <div className="space-y-3" data-testid="send-result">
                         <p className="text-[14px] font-semibold text-green-700">{result.queued} {result.queued === 1 ? 'message is' : 'messages are'} {auto || test ? 'queued' : 'ready'} in the Send log</p>
                         {test
-                            ? <p className="text-[12px] text-gray-600">Queued for test sending. Nothing real is sent. Check the Send log for the result.</p>
+                            ? <p className="text-[12px] text-[#8F6F50]">Queued for test sending. Nothing real is sent. Check the Send log for the result.</p>
                             : auto
-                            ? <p className="text-[12px] text-gray-600">Queued for automatic sending from your WhatsApp number. Check the Send log for each message status.</p>
-                            : <p className="text-[12px] text-gray-600">Nothing has been sent yet. Open each one in the Send log, press send in WhatsApp, then mark it sent.</p>}
+                            ? <p className="text-[12px] text-[#8F6F50]">Queued for automatic sending from your WhatsApp number. Check the Send log for each message status.</p>
+                            : <p className="text-[12px] text-[#8F6F50]">Nothing has been sent yet. Open each one in the Send log, press send in WhatsApp, then mark it sent.</p>}
                         <div className="flex gap-2">
-                            <button type="button" onClick={() => finish(true)} className="px-3 py-2 rounded-lg bg-[#1A181B] text-white text-[13px]">Go to Send log</button>
-                            <button type="button" onClick={() => finish(false)} className="px-3 py-2 rounded-lg border border-gray-200 text-[13px]">Close</button>
+                            <button type="button" onClick={() => finish(true)} className="px-3 py-2 rounded-lg bg-[#FE8301] text-white text-[13px]">Go to Send log</button>
+                            <button type="button" onClick={() => finish(false)} className="px-3 py-2 rounded-lg border border-[#E5E0D8] text-[13px]">Close</button>
                         </div>
                     </div>
                 ) : (
@@ -121,27 +121,27 @@ export default function SendDrawer({ open, onClose, selection, count, onDone }) 
                         <div role="group" aria-label="Message type" className="flex gap-2">
                             {[['send', 'Send offer'], ['remind', 'Send reminder']].map(([id, label]) => (
                                 <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)}
-                                    className={`px-3 py-1.5 rounded-full text-[12px] font-semibold border ${mode === id ? 'bg-[#1A181B] text-white border-[#1A181B]' : 'bg-white text-gray-700 border-gray-200'}`}>
+                                    className={`px-3 py-1.5 rounded-full text-[12px] font-semibold border ${mode === id ? 'bg-white text-[#D96C00] border-[#D96C00]' : 'bg-white text-[#8F6F50] border-[#E5E0D8]'}`}>
                                     {label}
                                 </button>
                             ))}
                         </div>
 
                         <fieldset className="space-y-2">
-                            <legend className="text-[12px] font-semibold text-gray-700 mb-1">1. Choose an offer</legend>
+                            <legend className="text-[12px] font-semibold text-[#3B2A1A] mb-1">1. Choose an offer</legend>
                             {offersLoaded && offers.length === 0 && (
-                                <p className="text-[13px] text-gray-600" data-testid="no-offers">
+                                <p className="text-[13px] text-[#8F6F50]" data-testid="no-offers">
                                     <button type="button" onClick={() => onDone?.({ goToOffers: true })} className="underline">
                                         Create and activate an offer in the Offers tab
                                     </button>
                                 </p>
                             )}
                             {offers.map(o => (
-                                <label key={o._id || o.id} className="flex items-start gap-2 border border-gray-200 rounded-lg p-2 text-[13px]">
+                                <label key={o._id || o.id} className="flex items-start gap-2 border border-[#E5E0D8] rounded-lg p-2 text-[13px]">
                                     <input type="radio" name="offer" value={o._id || o.id} checked={offerId === (o._id || o.id)} onChange={() => setOfferId(o._id || o.id)} />
                                     <span>
                                         <span className="font-semibold block">{o.title}</span>
-                                        {validity(o) && <span className="text-[12px] text-gray-500">{validity(o)}</span>}
+                                        {validity(o) && <span className="text-[12px] text-[#8F6F50]">{validity(o)}</span>}
                                     </span>
                                 </label>
                             ))}
@@ -149,14 +149,14 @@ export default function SendDrawer({ open, onClose, selection, count, onDone }) 
 
                         {offerId && (
                             <div className="space-y-2" data-testid="preview">
-                                <h3 className="text-[12px] font-semibold text-gray-700">2. Check who will get it</h3>
-                                {loading && <p className="text-[13px] text-gray-500">Checking...</p>}
+                                <h3 className="text-[12px] font-semibold text-[#3B2A1A]">2. Check who will get it</h3>
+                                {loading && <p className="text-[13px] text-[#8F6F50]">Checking...</p>}
                                 {preview && (
                                     <>
                                         {preview.offer_inactive > 0 && (
                                             <p className="rounded-lg bg-amber-50 text-amber-800 text-[13px] px-3 py-2">Offer not active</p>
                                         )}
-                                        <ul className="text-[13px] divide-y divide-gray-100 border border-gray-100 rounded-lg">
+                                        <ul className="text-[13px] divide-y divide-gray-100 border border-[#EFE9E0] rounded-lg">
                                             {rows.map(([k, label]) => (
                                                 <li key={k} className="px-3 py-1.5" data-testid={`count-${k}`}>{label}: {preview[k] || 0}</li>
                                             ))}
@@ -164,7 +164,7 @@ export default function SendDrawer({ open, onClose, selection, count, onDone }) 
                                     </>
                                 )}
                                 <button type="button" disabled={!preview || eligible === 0 || busy} onClick={confirm}
-                                    className="w-full px-3 py-2 rounded-lg bg-[#1A181B] text-white text-[13px] disabled:opacity-40">
+                                    className="w-full px-3 py-2 rounded-lg bg-[#FE8301] text-white text-[13px] disabled:opacity-40">
                                     {busy ? 'Queuing...' : test ? `Queue for test sending (${eligible})` : `Confirm and queue ${eligible}`}
                                 </button>
                             </div>

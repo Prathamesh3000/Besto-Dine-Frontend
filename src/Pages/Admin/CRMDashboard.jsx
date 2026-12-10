@@ -9,14 +9,14 @@ import { adminKeys } from '../../hooks/queries/queryKeys'
 import { postExportAudit } from '../../utils/followupConsentApi'
 
 const tagStyles = {
-    'VIP': 'bg-[#FFF3E6] text-[#FE8301] border-[#FE8301]',
-    'Regular': 'bg-[#E8F4FF] text-[#007AFF] border-[#007AFF]',
-    'New': 'bg-[#E8FFF0] text-[#34C759] border-[#34C759]',
+    'VIP': 'bg-white text-[#D96C00] border-[#D96C00]',
+    'Regular': 'bg-white text-[#2E90FA] border-[#2E90FA]',
+    'New': 'bg-white text-[#12B76A] border-[#12B76A]',
 }
 
 const statusStyles = {
-    'Active': 'bg-[#E8FFF0] text-[#34C759] border-[#34C759]',
-    'Inactive': 'bg-[#FFF3E6] text-[#FE8301] border-[#FE8301]',
+    'Active': 'bg-white text-[#12B76A] border-[#12B76A]',
+    'Inactive': 'bg-white text-[#8F6F50] border-[#D0D5DD]',
 }
 
 const CRMDashboard = () => {
@@ -291,10 +291,10 @@ const CRMDashboard = () => {
     return (
         <div className="h-full flex flex-col">
             {/* Header Row */}
-            <div className="flex items-start justify-between mb-6 mt-[10px]">
+            <div className="flex items-start justify-between mb-4">
                 <div>
-                    <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">Customer Management</h1>
-                    <p className="font-manrope font-[600] text-[16px] leading-[22px] text-[#645E66] mt-1">Manage customers, engagement, and loyalty</p>
+                    <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#3B2A1A]">Customer Management</h1>
+                    <p className="font-manrope font-[600] text-[13px] leading-[20px] text-[#8F6F50] mt-1">Manage customers, engagement, and loyalty</p>
                 </div>
                 <div className="flex items-center gap-3">
                 {canViewFullPhone && (
@@ -302,63 +302,58 @@ const CRMDashboard = () => {
                         type="button"
                         onClick={() => setUnmask(u => !u)}
                         aria-pressed={unmask}
-                        className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 bg-white text-[#1A181B] rounded-[12px] text-[14px] font-manrope font-[600] hover:bg-gray-50 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 border border-[#E5E0D8] bg-white text-[#8F6F50] rounded-full text-[13px] font-manrope font-[700] hover:text-[#3B2A1A] transition-colors"
                     >
-                        <Eye size={18} />
+                        <Eye size={16} />
                         {unmask ? 'Hide full numbers' : 'Show full numbers'}
                     </button>
                 )}
                 <button
                     onClick={handleExport}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-[12px] text-[16px] font-manrope font-[600] hover:bg-orange-600 transition-colors shadow-sm"
+                    className="flex items-center gap-2 px-5 py-2 bg-white text-[#D96C00] border border-[#D96C00] rounded-full text-[13px] font-manrope font-[700] hover:bg-[#FAF5F0] transition-colors"
                 >
-                    <Download size={20} />
+                    <Download size={16} />
                     Export
                 </button>
                 </div>
             </div>
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-4 gap-4 mb-6">
-                <div className="bg-white rounded-[16px] border border-[#DDDDDD] p-5">
-                    <p className="text-[12px] font-manrope font-[600] text-[#6B7280] uppercase tracking-wide">Total Customers</p>
-                    <p className="text-[28px] font-manrope font-[600] text-[#1A181B] mt-1">{(stats.totalCustomers || 0).toLocaleString()}</p>
-                </div>
-                <div className="bg-white rounded-[16px] border border-[#DDDDDD] p-5">
-                    <p className="text-[12px] font-manrope font-[600] text-[#6B7280] uppercase tracking-wide">Active Customers</p>
-                    <p className="text-[28px] font-manrope font-[600] text-[#1A181B] mt-1">
-                        {stats.activeCustomers.toLocaleString()}
-                        <span className="text-[14px] font-[400] text-[#6B7280] ml-1">({stats.loggedIn} logged-in)</span>
-                    </p>
-                </div>
-                <div className="bg-white rounded-[16px] border border-[#DDDDDD] p-5">
-                    <p className="text-[12px] font-manrope font-[600] text-[#6B7280] uppercase tracking-wide">Guest Users</p>
-                    <p className="text-[28px] font-manrope font-[600] text-[#1A181B] mt-1">{stats.guestUsers.toLocaleString()}</p>
-                </div>
-                <div className="bg-white rounded-[16px] border border-[#DDDDDD] p-5">
-                    <p className="text-[12px] font-manrope font-[600] text-[#6B7280] uppercase tracking-wide">New This Week</p>
-                    <p className="text-[28px] font-manrope font-[600] text-[#1A181B] mt-1">{String(stats.newCustomers).padStart(2, '0')}</p>
-                </div>
+            {/* Stats ledger */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-[24px] border border-[#E5E0D8] mb-5 overflow-hidden">
+                {[
+                    ['Total customers', (stats.totalCustomers || 0).toLocaleString(), null],
+                    ['Active customers', stats.activeCustomers.toLocaleString(), `${stats.loggedIn} logged in`],
+                    ['Guest users', stats.guestUsers.toLocaleString(), null],
+                    ['New this week', String(stats.newCustomers).padStart(2, '0'), null],
+                ].map(([label, value, note], i) => (
+                    <div key={label} className={`px-5 py-4 ${i > 0 ? 'lg:border-l border-[#EFE9E0]' : ''}`}>
+                        <p className="text-[11px] font-manrope font-[700] text-[#8F6F50] uppercase tracking-wide">{label}</p>
+                        <p className="text-[22px] font-manrope font-[800] text-[#3B2A1A] mt-0.5">
+                            {value}
+                            {note && <span className="text-[12px] font-[600] text-[#8F6F50] ml-2">{note}</span>}
+                        </p>
+                    </div>
+                ))}
             </div>
 
             {/* Search & Filters Row */}
-            <div className="flex flex-wrap items-center gap-3 mb-6 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+            <div className="flex flex-wrap items-center gap-3 mb-5 bg-white p-3 rounded-[24px] border border-[#E5E0D8]">
                 <div className="flex-1 relative">
-                    <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8F6F50]" />
                     <input
                         type="text"
                         placeholder="Search by name or mobile.."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         onKeyPress={handleKeyPress}
-                        className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-orange-500 font-inter font-medium text-[14px] leading-[20px] focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-gray-400"
+                        className="w-full pl-11 pr-4 py-2.5 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#D96C00] font-manrope font-medium text-[14px] leading-[20px] text-[#3B2A1A] transition-all placeholder:text-[#8F6F50]"
                     />
                 </div>
                 <button
                     onClick={handleSearch}
-                    className="w-10 h-10 flex items-center justify-center bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
+                    className="w-10 h-10 flex items-center justify-center bg-white border border-[#D96C00] text-[#D96C00] rounded-full hover:bg-[#FAF5F0] transition-colors"
                 >
-                    <Search size={24} />
+                    <Search size={16} />
                 </button>
 
                 {/* Sort By */}
@@ -369,15 +364,15 @@ const CRMDashboard = () => {
                             setShowCategoryDropdown(false);
                             setShowRowsDropdown(false);
                         }}
-                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-600 font-manrope font-semibold hover:border-gray-300 hover:bg-gray-50 transition-all min-w-[130px] ${showSortDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-[13px] font-[600] text-[#8F6F50] font-manrope transition-all min-w-[130px] ${showSortDropdown ? 'border-[#D96C00]' : 'border-[#E5E0D8]'}`}
                     >
                         {sortBy}
-                        <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ml-auto ${showSortDropdown ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={16} className={`text-[#8F6F50] transition-transform duration-200 ml-auto ${showSortDropdown ? 'rotate-180' : ''}`} />
                     </button>
 
                     {/* Dropdown Menu */}
                     {showSortDropdown && (
-                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-[20px] border border-[#E5E0D8] z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
                             {['Sort by', 'Name', 'Spending', 'Visits', 'Recent'].map((option, index) => (
                                 <div key={option}>
                                     <button
@@ -385,11 +380,11 @@ const CRMDashboard = () => {
                                             setSortBy(option)
                                             setShowSortDropdown(false)
                                         }}
-                                        className={`w-full text-left px-5 py-2.5 text-sm font-medium text-gray-600 font-manrope transition-colors ${sortBy === option ? 'bg-[#FE8301] !text-white' : 'text-gray-600 hover:bg-[#FE8301] hover:!text-white'}`}
+                                        className={`w-full text-left px-5 py-2.5 text-[13px] font-[600] font-manrope transition-colors ${sortBy === option ? 'text-[#D96C00]' : 'text-[#8F6F50] hover:text-[#3B2A1A] hover:shadow-[inset_3px_0_0_#FE8301]'}`}
                                     >
                                         {option}
                                     </button>
-                                    {index === 0 && <div className="h-[1px] bg-gray-100 mx-4 my-1"></div>}
+                                    {index === 0 && <div className="border-t border-dashed border-[#E5E0D8] mx-4 my-1"></div>}
                                 </div>
                             ))}
                         </div>
@@ -404,15 +399,15 @@ const CRMDashboard = () => {
                             setShowSortDropdown(false);
                             setShowRowsDropdown(false);
                         }}
-                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-600 font-manrope font-semibold hover:border-gray-300 hover:bg-gray-50 transition-all min-w-[150px] ${showCategoryDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-[13px] font-[600] text-[#8F6F50] font-manrope transition-all min-w-[150px] ${showCategoryDropdown ? 'border-[#D96C00]' : 'border-[#E5E0D8]'}`}
                     >
                         {selectedCategory}
-                        <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ml-auto ${showCategoryDropdown ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={16} className={`text-[#8F6F50] transition-transform duration-200 ml-auto ${showCategoryDropdown ? 'rotate-180' : ''}`} />
                     </button>
 
                     {/* Dropdown Menu */}
                     {showCategoryDropdown && (
-                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-[20px] border border-[#E5E0D8] z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
                             {['Select Category', 'VIP', 'Regular', 'New'].map((category, index) => (
                                 <div key={category}>
                                     <button
@@ -420,11 +415,11 @@ const CRMDashboard = () => {
                                             setSelectedCategory(category)
                                             setShowCategoryDropdown(false)
                                         }}
-                                        className={`w-full text-left px-5 py-2.5 text-sm font-medium text-gray-600 font-manrope transition-colors ${selectedCategory === category ? 'bg-[#FE8301] !text-white' : 'text-gray-600 hover:bg-[#FE8301] hover:!text-white'}`}
+                                        className={`w-full text-left px-5 py-2.5 text-[13px] font-[600] font-manrope transition-colors ${selectedCategory === category ? 'text-[#D96C00]' : 'text-[#8F6F50] hover:text-[#3B2A1A] hover:shadow-[inset_3px_0_0_#FE8301]'}`}
                                     >
                                         {category}
                                     </button>
-                                    {index < 3 && <div className="h-[1px] bg-gray-100 mx-4 my-1"></div>}
+                                    {index < 3 && <div className="border-t border-dashed border-[#E5E0D8] mx-4 my-1"></div>}
                                 </div>
                             ))}
                         </div>
@@ -437,29 +432,29 @@ const CRMDashboard = () => {
                 {loading ? (
                     <SkeletonRows count={8} className="px-4" />
                 ) : customers.length === 0 ? (
-                    <div className="text-center py-20 text-gray-400">
+                    <div className="text-center py-20 text-[#8F6F50]">
                         <User size={48} className="mx-auto mb-3 opacity-50" />
                         <p className="text-[16px] font-[600]">No customers found</p>
                     </div>
                 ) : (
-                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden">
                     <table className="w-full text-left border-collapse">
-                        <thead className="bg-[#F8F9FA] text-[12px] uppercase text-gray-500 font-[600] border-b border-gray-200">
+                        <thead className="bg-white text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-dashed border-[#E5E0D8]">
                             <tr>
                                 <th className="px-4 py-4">Sr. No.</th>
                                 <th className="px-4 py-4">Customer name</th>
                                 <th className="px-4 py-4">Contact</th>
                                 <th className="px-4 py-4">Activity</th>
-                                <th className="px-4 py-4">Spending<span className="text-[10px] normal-case text-gray-400 ml-1">(Lifetime Total)</span></th>
+                                <th className="px-4 py-4">Spending<span className="text-[10px] normal-case text-[#8F6F50] ml-1">(Lifetime Total)</span></th>
                                 <th className="px-4 py-4">Tags/ Category</th>
                                 <th className="px-4 py-4">Status</th>
                                 <th className="px-4 py-4 text-center">Action</th>
                             </tr>
                         </thead>
-                        <tbody className="text-[14px] text-gray-700">
+                        <tbody className="text-[14px] text-[#3B2A1A]">
                             {customers.map((customer, index) => (
-                                <tr key={customer.id + index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                                    <td className="px-4 py-4 font-[600] text-gray-400">
+                                <tr key={customer.id + index} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] transition-shadow">
+                                    <td className="px-4 py-4 font-[600] text-[#8F6F50]">
                                         {String((pagination.page - 1) * pagination.rowsPerPage + index + 1).padStart(2, '0')}
                                     </td>
                                     <td className="px-4 py-4">
@@ -468,29 +463,29 @@ const CRMDashboard = () => {
                                                 <img
                                                     src={customer.avatar}
                                                     alt={customer.name}
-                                                    className="w-10 h-10 rounded-full object-cover"
+                                                    className="w-10 h-10 rounded-full object-cover border border-[#E5E0D8]"
                                                 />
                                             ) : (
-                                                <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                                                    <User size={20} className="text-gray-400" />
+                                                <div className="w-10 h-10 rounded-full bg-white border border-dashed border-[#D96C00] flex items-center justify-center">
+                                                    <User size={18} className="text-[#D96C00]" />
                                                 </div>
                                             )}
-                                            <span className="font-[600] text-[#1A181B]">{customer.name}</span>
+                                            <span className="font-[600] text-[#3B2A1A]">{customer.name}</span>
                                         </div>
                                     </td>
                                     <td className="px-4 py-4">
                                         <div>
-                                            <p className="font-[500] text-[#1A181B]">{customer.phone}</p>
-                                            <p className="text-[12px] text-gray-400">{customer.email}</p>
+                                            <p className="font-[500] text-[#3B2A1A]">{customer.phone}</p>
+                                            <p className="text-[12px] text-[#8F6F50]">{customer.email}</p>
                                         </div>
                                     </td>
                                     <td className="px-4 py-4">
                                         <div>
-                                            <p className="font-[500] text-[#1A181B]">{customer.visitCount} visits</p>
-                                            <p className="text-[12px] text-gray-400">Last: {customer.lastVisit}</p>
+                                            <p className="font-[500] text-[#3B2A1A]">{customer.visitCount} visits</p>
+                                            <p className="text-[12px] text-[#8F6F50]">Last: {customer.lastVisit}</p>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-4 font-[600] text-[#1A181B]">
+                                    <td className="px-4 py-4 font-[600] text-[#3B2A1A]">
                                         {formatCurrency(customer.spending)}
                                     </td>
                                     <td className="px-4 py-4">
@@ -507,10 +502,10 @@ const CRMDashboard = () => {
                                         <div className="flex items-center justify-center">
                                             <button
                                                 onClick={() => handleViewCustomer(customer)}
-                                                className="p-2 text-gray-400 hover:text-orange-500 transition-colors rounded-lg hover:bg-orange-50"
+                                                className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors"
                                                 title="View Details"
                                             >
-                                                <Eye size={24} />
+                                                <Eye size={16} />
                                             </button>
                                         </div>
                                     </td>
@@ -529,7 +524,7 @@ const CRMDashboard = () => {
                     <button
                         onClick={() => handlePageChange(pagination.page - 1)}
                         disabled={pagination.page === 1}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-8 h-8 flex items-center justify-center rounded-full text-[#8F6F50] hover:text-[#3B2A1A] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <ChevronLeft size={18} />
                     </button>
@@ -539,11 +534,11 @@ const CRMDashboard = () => {
                             key={idx}
                             onClick={() => page !== '...' && handlePageChange(page)}
                             disabled={page === '...'}
-                            className={`w-8 h-8 flex items-center justify-center rounded-lg text-[14px] font-[500] transition-colors ${page === pagination.page
-                                ? 'bg-[#FE8301] text-white'
+                            className={`w-8 h-8 flex items-center justify-center rounded-full text-[13px] font-[700] transition-colors ${page === pagination.page
+                                ? 'border border-[#D96C00] text-[#D96C00]'
                                 : page === '...'
-                                    ? 'text-gray-400 cursor-default'
-                                    : 'text-gray-600 hover:bg-gray-100'
+                                    ? 'text-[#8F6F50] cursor-default'
+                                    : 'text-[#8F6F50] hover:text-[#3B2A1A]'
                                 }`}
                         >
                             {page}
@@ -553,14 +548,14 @@ const CRMDashboard = () => {
                     <button
                         onClick={() => handlePageChange(pagination.page + 1)}
                         disabled={pagination.page === totalPages}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-8 h-8 flex items-center justify-center rounded-full text-[#8F6F50] hover:text-[#3B2A1A] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         <ChevronRight size={18} />
                     </button>
                 </div>
 
                 {/* Rows per page */}
-                <div className="flex items-center gap-2 text-[14px] text-gray-500 relative">
+                <div className="flex items-center gap-2 text-[13px] text-[#8F6F50] relative">
                     <span>Rows per page</span>
                     <button
                         onClick={() => {
@@ -568,15 +563,15 @@ const CRMDashboard = () => {
                             setShowSortDropdown(false);
                             setShowCategoryDropdown(false);
                         }}
-                        className={`flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-[14px] text-gray-700 focus:outline-none hover:border-gray-300 hover:bg-gray-50 transition-all font-[500] ${showRowsDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                        className={`flex items-center gap-2 px-3 py-1.5 bg-white border rounded-full text-[13px] text-[#3B2A1A] focus:outline-none transition-all font-[600] ${showRowsDropdown ? 'border-[#D96C00]' : 'border-[#E5E0D8]'}`}
                     >
                         {pagination.rowsPerPage}
-                        <ChevronDown size={14} className={`text-gray-400 transition-transform duration-200 ${showRowsDropdown ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={14} className={`text-[#8F6F50] transition-transform duration-200 ${showRowsDropdown ? 'rotate-180' : ''}`} />
                     </button>
 
                     {/* Dropdown Menu */}
                     {showRowsDropdown && (
-                        <div className="absolute bottom-full left-0 mb-2 w-[100px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+                        <div className="absolute bottom-full left-0 mb-2 w-[100px] bg-white rounded-[20px] border border-[#E5E0D8] z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
                             {[10, 25, 50].map((rows, index) => (
                                 <div key={rows}>
                                     <button
@@ -584,11 +579,11 @@ const CRMDashboard = () => {
                                             updatePagination({ rowsPerPage: rows, page: 1 })
                                             setShowRowsDropdown(false)
                                         }}
-                                        className={`w-full text-left px-5 py-2.5 text-sm font-medium text-gray-600 font-manrope transition-colors ${pagination.rowsPerPage === rows ? 'bg-[#FE8301] !text-white' : 'text-gray-600 hover:bg-[#FE8301] hover:!text-white'}`}
+                                        className={`w-full text-left px-5 py-2.5 text-[13px] font-[600] font-manrope transition-colors ${pagination.rowsPerPage === rows ? 'text-[#D96C00]' : 'text-[#8F6F50] hover:text-[#3B2A1A] hover:shadow-[inset_3px_0_0_#FE8301]'}`}
                                     >
                                         {rows}
                                     </button>
-                                    {index < 2 && <div className="h-[1px] bg-gray-100 mx-4 my-1"></div>}
+                                    {index < 2 && <div className="border-t border-dashed border-[#E5E0D8] mx-4 my-1"></div>}
                                 </div>
                             ))}
                         </div>
@@ -596,7 +591,7 @@ const CRMDashboard = () => {
                 </div>
 
                 {/* Record count */}
-                <span className="text-[14px] text-gray-500">
+                <span className="text-[13px] text-[#8F6F50]">
                     {startRecord}-{endRecord} of {pagination.total}
                 </span>
             </div>

@@ -6,9 +6,9 @@ import { getItemImage, hideBrokenImage } from '../../../utils/image'
 
 // Visual style + label for an inventory issue on a menu item.
 const ISSUE_META = {
-  out: { label: 'Out of stock', pill: 'bg-rose-600 text-white', soft: 'bg-rose-50 text-rose-700 border-rose-200', ring: 'border-rose-300' },
-  config: { label: 'Recipe issue', pill: 'bg-orange-600 text-white', soft: 'bg-orange-50 text-orange-700 border-orange-200', ring: 'border-orange-300' },
-  low: { label: 'Low stock', pill: 'bg-amber-500 text-white', soft: 'bg-amber-50 text-amber-700 border-amber-200', ring: 'border-amber-300' },
+  out: { label: 'Out of stock', pill: 'bg-rose-600 text-white', soft: 'text-rose-700 border-rose-300', ring: 'border-rose-300' },
+  config: { label: 'Recipe issue', pill: 'bg-orange-600 text-white', soft: 'text-orange-700 border-orange-300', ring: 'border-orange-300' },
+  low: { label: 'Low stock', pill: 'bg-amber-500 text-white', soft: 'text-amber-700 border-amber-300', ring: 'border-amber-300' },
 }
 
 const MenuItemCard = ({ item, viewMode = 'grid', index, isHealthMode = false, issue = null, onIssueClick, onView, onToggle, onEdit }) => {
@@ -33,14 +33,14 @@ const MenuItemCard = ({ item, viewMode = 'grid', index, isHealthMode = false, is
   const protein = item?.nutritionalInfo?.protein;
   const healthLevel = item?.healthLevel;
   const healthLevelPillClass = healthLevel === 'High'
-    ? 'bg-[#D1FADF] text-[#027A48] border-[#A6F4C5]'
+    ? 'text-[#027A48] border-[#12B76A]'
     : healthLevel === 'Medium'
-      ? 'bg-[#FEF0C7] text-[#B54708] border-[#FEDF89]'
-      : 'bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]';
+      ? 'text-[#B54708] border-[#E5A100]'
+      : 'text-[#0369A1] border-[#2E90FA]';
 
   if (viewMode === 'list') {
     return (
-      <div className={`grid grid-cols-[60px_4fr_1.5fr_3fr_1fr_120px] gap-4 px-6 py-3 border-b border-[#EEEEEE] transition-colors items-center font-manrope last:border-none ${issueMeta ? 'bg-rose-50/40 hover:bg-rose-50/70' : isDraft ? 'bg-[#FFFDF5]' : 'bg-white hover:bg-[#F9FAFB]'}`}>
+      <div className={`grid grid-cols-[60px_4fr_1.5fr_3fr_1fr_120px] gap-4 px-6 py-3 border-b border-[#EFE9E0] transition-shadow items-center font-manrope last:border-none bg-white ${issueMeta ? 'shadow-[inset_3px_0_0_#F43F5E]' : 'hover:shadow-[inset_3px_0_0_#FE8301]'}`}>
 
         {/* Sr. No. */}
         <span className="text-sm font-medium text-[#101828] font-manrope">{(index + 1).toString().padStart(2, '0')}</span>
@@ -67,10 +67,10 @@ const MenuItemCard = ({ item, viewMode = 'grid', index, isHealthMode = false, is
               alt={item.name}
               loading="lazy"
               onError={hideBrokenImage}
-              className="w-10 h-10 rounded-lg object-cover object-center flex-shrink-0"
+              className="w-10 h-10 rounded-xl object-cover object-center flex-shrink-0 border border-[#E5E0D8]"
             />
           ) : (
-            <div className="w-10 h-10 rounded-lg bg-gray-50 flex-shrink-0" data-testid="menu-item-no-image" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl border border-[#E5E0D8] flex-shrink-0" data-testid="menu-item-no-image" aria-hidden="true" />
           )}
 
           {/* Name */}
@@ -142,11 +142,11 @@ const MenuItemCard = ({ item, viewMode = 'grid', index, isHealthMode = false, is
         {/* Status */}
         <div className="flex justify-center">
           {isDraft ? (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FFFBEB] text-[#B54708] border border-[#FEDF89]">Draft</span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-[#B54708] border border-[#E5A100]">Draft</span>
           ) : item.status === 'archived' ? (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200">Archived</span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-gray-600 border border-gray-300">Archived</span>
           ) : (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]">Active</span>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium text-[#027A48] border border-[#12B76A]">Active</span>
           )}
         </div>
 
@@ -180,184 +180,142 @@ const MenuItemCard = ({ item, viewMode = 'grid', index, isHealthMode = false, is
   }
 
   const priceSizes = item.sizes && item.sizes.length > 0 ? item.sizes.slice(0, 3) : null;
+  const regularPrice = item.basePrice || item.price?.regular || '0';
 
+  // A dish on a plate: round photo inside a dashed rim, menu-board price lines
+  // with dotted leaders, status and toggle along the bottom.
   return (
-    <div className={`rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col font-manrope ${issueMeta ? `${issueMeta.ring} border-2` : 'border-gray-100'} ${!isVisible ? 'bg-white' : isDraft ? 'bg-[#FFFDF5]' : 'bg-white'} ${isVisible ? 'shadow-[0px_2px_8px_0px_#00000014] hover:-translate-y-1 hover:shadow-[0px_8px_16px_0px_#00000029]' : ''}`}>
-      {/* Image Section */}
-      <div className="relative h-45">
-        {/* Inventory issue alert — top-center so it clears the veg badge
-            (top-left) and rating chip (top-right). */}
-        {issueMeta && (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); onIssueClick?.(issue) }}
-            className={`absolute top-2 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-md hover:brightness-110 transition ${issueMeta.pill}`}
-            title={`${issueTitle} — click for details & fix`}
-          >
-            <AlertTriangle size={11} />
-            {issueMeta.label}
-          </button>
-        )}
-        <div className="relative w-full h-full overflow-hidden bg-gray-50">
-          {itemImage ? (
-            <img
-              src={itemImage}
-              alt={item.name}
-              loading="lazy"
-              onError={hideBrokenImage}
-              className="w-full h-full object-cover object-center"
-            />
-          ) : (
-            <div className="w-full h-full" data-testid="menu-item-no-image" aria-hidden="true" />
-          )}
-          {/* Disabled Image Overlay */}
-          {!isVisible && (
-            <div className="absolute inset-0 bg-[#DDDDDDCC] z-10"></div>
-          )}
-        </div>
-
-        {/* Veg/Non-Veg Indicator */}
-        <div className="absolute top-3 left-3">
-          <VegBadge vegType={item.vegType} isVeg={isVeg} />
-        </div>
-
-        {/* Rating Chip */}
-        {item.rating && (
-          <div
-            className="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 bg-white/95 rounded-md"
-            style={{ boxShadow: '0px 2px 6px 0px #00000020', backdropFilter: 'blur(6px)' }}
-          >
-            <Star size={12} className="text-[#FACC15] fill-[#FACC15]" />
-            <span className="text-[11px] font-bold text-[#1A181B] leading-none">{item.rating}</span>
-          </div>
-        )}
-
-        {/* Edit Button */}
+    <div className={`group relative rounded-[28px] border bg-white overflow-hidden transition-transform duration-300 flex flex-col font-manrope ${issueMeta ? `${issueMeta.ring} border-2` : 'border-[#E5E0D8]'} ${isVisible ? 'hover:-translate-y-0.5' : ''}`}>
+      {/* Inventory issue alert, top-right corner */}
+      {issueMeta && (
         <button
-          onClick={() => onEdit?.(item)}
-          className="absolute bottom-3 right-3 w-9 h-9 bg-gray-900/45 rounded-lg flex items-center justify-center hover:bg-orange-500 transition-colors"
-          style={{ boxShadow: '0px 2px 8px 0px #00000014', backdropFilter: 'blur(20px)' }}
-          aria-label={`Edit ${item.name}`}
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onIssueClick?.(issue) }}
+          className={`absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold hover:brightness-110 transition ${issueMeta.pill}`}
+          title={`${issueTitle} — click for details & fix`}
         >
-          <Edit2 size={16} className="text-white" />
+          <AlertTriangle size={11} />
+          {issueMeta.label}
         </button>
+      )}
 
-        {/* Draft Badge */}
-        {isDraft && (
-          <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-[#FEF3C7] text-[#B45309] text-[11px] font-semibold rounded-md border border-[#FDE68A]">Draft</span>
-        )}
+      {/* The plate */}
+      <div className="pt-6 px-5">
+        <div className="relative mx-auto w-[150px] h-[150px]">
+          <span className="absolute inset-0 rounded-full border-2 border-dashed border-[#D9CDBD] transition-transform duration-700 group-hover:rotate-[25deg]" aria-hidden="true" />
+          <div className="absolute inset-[9px] rounded-full overflow-hidden border border-[#E5E0D8]">
+            {itemImage ? (
+              <img
+                src={itemImage}
+                alt={item.name}
+                loading="lazy"
+                onError={hideBrokenImage}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : (
+              <div className="w-full h-full" data-testid="menu-item-no-image" aria-hidden="true" />
+            )}
+            {!isVisible && <div className="absolute inset-0 bg-white/70" />}
+          </div>
 
-        {/* Healthy Badge (Health Mode only) — sits at the image top-right
-            beneath the Rating chip so it doesn't fight the bottom-left
-            Draft badge or bottom-right Edit button. Shows the
-            healthLevel ("High"/"Medium"/"Low") inline. */}
-        {showHealthInfo && !isDraft && (
-          <span
-            className={`absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${healthLevelPillClass}`}
-            style={{ boxShadow: '0px 2px 6px 0px #00000020', backdropFilter: 'blur(6px)' }}
+          {/* Veg / non-veg mark sits on the rim, top-left */}
+          <div className="absolute top-1 left-1 bg-white rounded-md">
+            <VegBadge vegType={item.vegType} isVeg={isVeg} />
+          </div>
+
+          {/* Rating on the rim, top-right */}
+          {item.rating && (
+            <div className="absolute top-1 -right-1 flex items-center gap-1 px-2 py-1 bg-white border border-[#E5E0D8] rounded-full">
+              <Star size={11} className="text-[#FACC15] fill-[#FACC15]" />
+              <span className="text-[11px] font-bold text-[#1A181B] leading-none">{item.rating}</span>
+            </div>
+          )}
+
+          {/* Edit on the rim, bottom-right */}
+          <button
+            onClick={() => onEdit?.(item)}
+            className="absolute bottom-0 right-0 w-9 h-9 bg-white border border-[#E5E0D8] rounded-full flex items-center justify-center hover:border-[#3B2A1A] transition-colors"
+            aria-label={`Edit ${item.name}`}
           >
-            <Leaf size={11} />
-            Healthy{healthLevel ? ` · ${healthLevel}` : ''}
-          </span>
+            <Edit2 size={15} className="text-[#3B2A1A]" />
+          </button>
+        </div>
+      </div>
+
+      {/* Name + category */}
+      <div className="px-5 pt-3 text-center min-w-0">
+        <h3 className="text-[15px] font-bold text-[#1A181B] line-clamp-1" title={item.name}>{item.name}</h3>
+        <p className="mt-0.5 text-[12px] font-semibold text-[#8F6F50] truncate">{item.category?.name || item.category}</p>
+        {(isDraft || (showHealthInfo && !isDraft)) && (
+          <div className="mt-2 flex items-center justify-center gap-2">
+            {isDraft && <span className="px-2.5 py-0.5 text-[#B45309] text-[11px] font-semibold rounded-full border border-[#E5A100]">Draft</span>}
+            {showHealthInfo && !isDraft && (
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${healthLevelPillClass}`}>
+                <Leaf size={11} />
+                Healthy{healthLevel ? ` · ${healthLevel}` : ''}
+              </span>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Content Section */}
-      <div className="px-4 pt-3 pb-3 flex-1 flex flex-col gap-3">
-        {/* Title + Category */}
-        <div className="flex flex-col gap-2 min-w-0">
-          <h3 className="text-[15px] font-bold text-[#1A181B] font-manrope line-clamp-1" title={item.name}>
-            {item.name}
-          </h3>
-          <span className="inline-block w-fit max-w-full text-[11px] font-semibold text-[#9A3E9C] font-manrope bg-[#FDF5FF] px-2.5 py-0.5 rounded-full truncate">
-            {item.category?.name || item.category}
-          </span>
-        </div>
-
-        {/* Pricing */}
-        <div className="pt-2 border-t border-gray-100">
-          <div className="flex items-stretch">
-            {priceSizes ? (
-              priceSizes.map((size, idx) => (
-                <div
-                  key={idx}
-                  className={`flex flex-col flex-1 min-w-0 ${idx < priceSizes.length - 1 ? 'border-r border-gray-200 pr-2' : ''} ${idx > 0 ? 'pl-2' : ''}`}
-                >
-                  <span className="text-[10px] font-semibold text-[#667085] uppercase tracking-wider mb-0.5 truncate">{size.name}</span>
-                  <span className="text-[13px] font-bold text-[#101828] truncate">₹{size.price}</span>
-                </div>
-              ))
-            ) : (
-              <div className="flex flex-col">
-                <span className="text-[10px] font-semibold text-[#667085] uppercase tracking-wider mb-0.5">Regular</span>
-                <span className="text-[13px] font-bold text-[#101828]">₹{item.basePrice || item.price?.regular || '0'}</span>
-              </div>
-            )}
+      {/* Price lines, like a printed menu */}
+      <div className="px-5 pt-3 pb-4 space-y-1.5">
+        {priceSizes ? priceSizes.map((size, idx) => (
+          <div key={idx} className="flex items-baseline gap-2 text-[13px]">
+            <span className="font-semibold text-[#8F6F50] capitalize truncate max-w-[45%]">{size.name}</span>
+            <span className="flex-1 border-b border-dotted border-[#CDBFAE] -translate-y-[3px]" aria-hidden="true" />
+            <span className="font-extrabold text-[#101828] tabular-nums">₹{size.price}</span>
           </div>
-        </div>
-
-        {/* Nutrition Snippet — only when Health Mode is on. Compact
-            single-row of the two most-relevant numbers (calories + protein)
-            plus up to two healthTags so the card communicates *why* this
-            item earned its healthy badge without bloating the layout. */}
-        {showHealthInfo && (calories || protein || (item.healthTags && item.healthTags.length > 0)) && (
-          <div className="pt-2 border-t border-gray-100 flex flex-col gap-1.5">
-            {(calories || protein) && (
-              <div className="flex items-center gap-3 text-[11px] font-semibold text-[#475467]">
-                {calories ? (
-                  <span>
-                    <span className="text-[#101828]">{calories}</span>
-                    <span className="text-[#667085] font-medium"> kcal</span>
-                  </span>
-                ) : null}
-                {protein ? (
-                  <span>
-                    <span className="text-[#101828]">{protein}g</span>
-                    <span className="text-[#667085] font-medium"> protein</span>
-                  </span>
-                ) : null}
-              </div>
-            )}
-            {item.healthTags && item.healthTags.length > 0 && (
-              <div className="flex items-center gap-1 flex-wrap">
-                {item.healthTags.slice(0, 2).map((tag, idx) => (
-                  <span
-                    key={idx}
-                    className="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6] truncate max-w-[110px]"
-                    title={tag}
-                  >
-                    {tag}
-                  </span>
-                ))}
-                {item.healthTags.length > 2 && (
-                  <span className="text-[10px] font-medium text-[#667085]">+{item.healthTags.length - 2}</span>
-                )}
-              </div>
-            )}
+        )) : (
+          <div className="flex items-baseline gap-2 text-[13px]">
+            <span className="font-semibold text-[#8F6F50]">Regular</span>
+            <span className="flex-1 border-b border-dotted border-[#CDBFAE] -translate-y-[3px]" aria-hidden="true" />
+            <span className="font-extrabold text-[#101828] tabular-nums">₹{regularPrice}</span>
           </div>
         )}
+      </div>
 
-        {/* Actions Footer */}
-        <div className="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
-          <button
-            onClick={() => onView?.(item)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-[#475467] hover:bg-gray-50 rounded-lg transition-colors text-[12px] font-semibold"
-            aria-label={`View details for ${item.name}`}
-          >
-            <Eye size={16} />
-            View
-          </button>
-          <div className="flex items-center gap-2">
-            <span className={`text-[11px] font-semibold ${isVisible ? 'text-[#027A48]' : 'text-[#667085]'}`}>
-              {isVisible ? 'Active' : 'Hidden'}
-            </span>
-            <ToggleSwitch
-              size="sm"
-              checked={isVisible}
-              onChange={(e) => onToggle?.(item, e.target.checked)}
-              ariaLabel={`Toggle visibility for ${item.name}`}
-            />
-          </div>
+      {/* Nutrition (Health Mode only) */}
+      {showHealthInfo && (calories || protein || (item.healthTags && item.healthTags.length > 0)) && (
+        <div className="px-5 pt-3 flex flex-col gap-1.5">
+          {(calories || protein) && (
+            <div className="flex items-center gap-3 text-[11px] font-semibold text-[#475467]">
+              {calories ? (<span><span className="text-[#101828]">{calories}</span><span className="text-[#667085] font-medium"> kcal</span></span>) : null}
+              {protein ? (<span><span className="text-[#101828]">{protein}g</span><span className="text-[#667085] font-medium"> protein</span></span>) : null}
+            </div>
+          )}
+          {item.healthTags && item.healthTags.length > 0 && (
+            <div className="flex items-center gap-1 flex-wrap">
+              {item.healthTags.slice(0, 2).map((tag, idx) => (
+                <span key={idx} className="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium text-[#027A48] border border-[#12B76A] truncate max-w-[110px]" title={tag}>{tag}</span>
+              ))}
+              {item.healthTags.length > 2 && <span className="text-[10px] font-medium text-[#667085]">+{item.healthTags.length - 2}</span>}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Footer */}
+      <div className="mt-auto mx-5 mb-4 pt-3 border-t border-dashed border-[#E5E0D8] flex items-center justify-between">
+        <button
+          onClick={() => onView?.(item)}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-[#475467] border border-[#E5E0D8] hover:border-[#3B2A1A] rounded-full transition-colors text-[12px] font-semibold"
+          aria-label={`View details for ${item.name}`}
+        >
+          <Eye size={15} />
+          View
+        </button>
+        <div className="flex items-center gap-2">
+          <span className={`text-[11px] font-semibold ${isVisible ? 'text-[#027A48]' : 'text-[#667085]'}`}>
+            {isVisible ? 'Active' : 'Hidden'}
+          </span>
+          <ToggleSwitch
+            size="sm"
+            checked={isVisible}
+            onChange={(e) => onToggle?.(item, e.target.checked)}
+            ariaLabel={`Toggle visibility for ${item.name}`}
+          />
         </div>
       </div>
     </div>

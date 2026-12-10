@@ -11,10 +11,10 @@ export default function MonthDayPicker({ label, value, onChange, disabled, idPre
         const max = mm ? daysInMonth(mm) : 31
         onChange({ month: mm, day: d && Number(d) > max ? max : (Number(d) || '') })
     }
-    const cls = 'border border-gray-200 rounded-lg px-2 py-1.5 text-[13px] bg-white disabled:bg-gray-50 disabled:text-gray-400'
+    const cls = 'border border-[#E5E0D8] rounded-lg px-2 py-1.5 text-[13px] bg-white disabled:bg-white disabled:text-[#8F6F50]'
     return (
         <fieldset className="flex flex-col gap-1">
-            <legend className="text-[12px] font-semibold text-gray-600 mb-1">{label}</legend>
+            <legend className="text-[12px] font-semibold text-[#8F6F50] mb-1">{label}</legend>
             <div className="flex gap-2">
                 <select aria-label={`${label} month`} id={`${idPrefix}-month`} className={cls} disabled={disabled} value={month}
                     onChange={e => set(e.target.value, day)}>

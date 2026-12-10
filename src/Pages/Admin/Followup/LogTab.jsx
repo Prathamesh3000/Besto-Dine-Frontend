@@ -120,18 +120,18 @@ export default function LogTab() {
     }
 
     const totalPages = Math.max(1, Math.ceil(data.total / PAGE))
-    const sel = 'border border-gray-200 rounded-lg px-2 py-2 text-[12px]'
+    const sel = 'border border-[#E5E0D8] rounded-lg px-2 py-2 text-[12px]'
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap gap-4 rounded-xl border border-gray-100 bg-white px-4 py-3 text-[13px]" data-testid="usage-strip">
+            <div className="flex flex-wrap gap-4 rounded-[20px] border border-[#EFE9E0] bg-white px-4 py-3 text-[13px]" data-testid="usage-strip">
                 {win && (win.open
                     ? <span className="text-green-700 font-semibold">Messages can go out now</span>
                     : <span className="text-amber-700 font-semibold">Opens at {withZone(win.opensAtLabel || fmt(win.nextOpenAt), win.timezone)}</span>)}
                 {usage && <span>Opened today: {usage.waLinkOpened ?? 0} of {usage.dailyCap ?? 0}</span>}
             </div>
 
-            <div className="rounded-lg bg-blue-50 border border-blue-100 px-3 py-2 text-[13px] text-blue-900">
+            <div className="rounded-lg bg-white border border-[#2E90FA] px-3 py-2 text-[13px] text-[#3B2A1A]">
                 {mode === 'mock'
                     ? 'Test mode: messages are queued and processed by a test sender. Nothing is sent to anyone.'
                     : mode === 'whatsapp'
@@ -159,9 +159,9 @@ export default function LogTab() {
             {toast && <p role="status" className="rounded-lg bg-green-50 text-green-800 text-[13px] px-3 py-2">{toast}</p>}
             {error && <p role="alert" className="text-red-600 text-[13px]">{error}</p>}
 
-            <div className="overflow-x-auto border border-gray-100 rounded-xl bg-white">
+            <div className="overflow-x-auto border border-[#EFE9E0] rounded-[20px] bg-white">
                 <table className="w-full text-[13px]">
-                    <thead className="bg-gray-50 text-left text-[12px] text-gray-500">
+                    <thead className="bg-white text-left text-[12px] text-[#8F6F50]">
                         <tr>
                             <th className="p-3">Customer</th><th className="p-3">Phone</th><th className="p-3">Offer</th>
                             <th className="p-3">Type</th><th className="p-3">Channel</th><th className="p-3">Status</th><th className="p-3">Created</th>
@@ -170,10 +170,10 @@ export default function LogTab() {
                     </thead>
                     <tbody>
                         {!loading && data.items.length === 0 && (
-                            <tr><td colSpan={11} className="p-6 text-center text-gray-500">No messages yet.</td></tr>
+                            <tr><td colSpan={11} className="p-6 text-center text-[#8F6F50]">No messages yet.</td></tr>
                         )}
                         {data.items.map(r => (
-                            <tr key={r.id} className="border-t border-gray-100" data-testid={`row-${r.id}`}>
+                            <tr key={r.id} className="border-t border-[#EFE9E0]" data-testid={`row-${r.id}`}>
                                 <td className="p-3 font-semibold">{r.name || 'Guest'}</td>
                                 <td className="p-3 whitespace-nowrap">{r.phone}</td>
                                 <td className="p-3">{r.offerTitle || (r.kind === 'automation' ? autoName(r) : '')}</td>
@@ -183,7 +183,7 @@ export default function LogTab() {
                                     <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_TONE[r.status] || STATUS_TONE.cancelled}`} data-testid={`status-${r.id}`}>
                                         {statusLabel(r)}
                                     </span>
-                                    {statusDetail(r) && <span className="block text-[11px] text-gray-500 mt-1" data-testid={`detail-${r.id}`}>{statusDetail(r)}</span>}
+                                    {statusDetail(r) && <span className="block text-[11px] text-[#8F6F50] mt-1" data-testid={`detail-${r.id}`}>{statusDetail(r)}</span>}
                                 </td>
                                 <td className="p-3 whitespace-nowrap">{fmt(r.createdAt)}</td>
                                 <td className="p-3 whitespace-nowrap">{fmt(r.openedAt)}</td>
@@ -211,12 +211,12 @@ export default function LogTab() {
                 </table>
             </div>
 
-            <div className="flex items-center justify-between text-[12px] text-gray-600">
+            <div className="flex items-center justify-between text-[12px] text-[#8F6F50]">
                 <span>{data.total} messages</span>
                 <div className="flex items-center gap-2">
-                    <button type="button" disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-40">Previous</button>
+                    <button type="button" disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="px-3 py-1.5 border border-[#E5E0D8] rounded-lg disabled:opacity-40">Previous</button>
                     <span>Page {page} of {totalPages}</span>
-                    <button type="button" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)} className="px-3 py-1.5 border border-gray-200 rounded-lg disabled:opacity-40">Next</button>
+                    <button type="button" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)} className="px-3 py-1.5 border border-[#E5E0D8] rounded-lg disabled:opacity-40">Next</button>
                 </div>
             </div>
         </div>

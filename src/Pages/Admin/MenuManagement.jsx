@@ -20,6 +20,7 @@ import { useAuth } from '../../Context/AuthContext'
 import { useMenu } from '../../Context/MenuContext'
 import api, { inventoryAPI } from '../../utils/api'
 import toast from 'react-hot-toast'
+import PageHeader from './components/PageHeader'
 import { SkeletonTablesGrid, SkeletonRows } from '../../Components/Common/Skeleton'
 
 
@@ -370,19 +371,19 @@ const MenuManagement = () => {
 
 
   return (
-    <div className={`h-full flex flex-col transition-colors duration-500 overflow-visible ${isHealthMode ? 'bg-[#F0FAF1]' : ''}`}>
+    <div className={`h-full flex flex-col transition-colors duration-500 overflow-visible `}>
       {/* Tabs - Positioned at top */}
       <div className="mb-4">
-        <div className="flex items-center gap-1 bg-white p-1 rounded-[12px] border border-gray-200 w-fit shadow-sm">
+        <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-[#E5E0D8] w-fit">
           <button
             onClick={() => setActiveTab('single')}
-            className={`px-6 py-2 rounded-[12px] transition-all text-sm font-medium text-gray-600 font-manrope font-semibold ${activeTab === 'single' ? 'bg-[#FE8301] !text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+            className={`px-6 py-2 rounded-full transition-all text-sm font-manrope font-[600] ${activeTab === 'single' ? 'border border-[#D96C00] !text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
           >
             Single Dish
           </button>
           <button
             onClick={() => setActiveTab('combos')}
-            className={`px-6 py-2 rounded-[12px] transition-all text-sm font-medium text-gray-600 font-manrope font-semibold ${activeTab === 'combos' ? 'bg-[#FE8301] !text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+            className={`px-6 py-2 rounded-full transition-all text-sm font-manrope font-[600] ${activeTab === 'combos' ? 'border border-[#D96C00] !text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
           >
             Combos
           </button>
@@ -390,26 +391,14 @@ const MenuManagement = () => {
       </div>
 
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
-        <div>
-          <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">{activeTab === 'combos' ? 'Combo Menu Management' : 'Menu Management'}</h1>
-          {activeTab === 'single' && (
-            <p className="font-manrope font-[600] text-[16px] leading-[22px] text-[#645E66] mt-1">
-              {totalItems} Items
-            </p>
-          )}
-          {activeTab === 'combos' && (
-            <p className="font-manrope font-[600] text-[16px] leading-[22px] text-[#645E66] mt-1">
-              {totalItems} Combos
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3">
+      <PageHeader
+        title={activeTab === 'combos' ? 'Combo Menu Management' : 'Menu Management'}
+        subtitle={activeTab === 'single' ? `${totalItems} Items` : activeTab === 'combos' ? `${totalItems} Combos` : undefined}
+        actions={(<>
           {activeTab === 'single' && (
             <button
               onClick={() => setShowCategoryModal(true)}
-              className="px-4 py-2.5 text-orange-500 font-bold border border-orange-500 rounded-xl hover:bg-orange-50 transition-colors font-manrope text-sm flex items-center gap-2"
+              className="px-4 py-2.5 text-[#D96C00] font-bold border border-[#D96C00] rounded-full hover:text-[#3B2A1A] hover:border-[#3B2A1A] transition-colors font-manrope text-sm flex items-center gap-2"
             >
               <Plus size={18} />
               Add Category
@@ -419,7 +408,7 @@ const MenuManagement = () => {
           {activeTab === 'single' && (
             <button
               onClick={() => setShowBulkImportModal(true)}
-              className="px-4 py-2.5 text-orange-500 font-bold border border-orange-500 rounded-xl hover:bg-orange-50 transition-colors font-manrope text-sm flex items-center gap-2"
+              className="px-4 py-2.5 text-[#D96C00] font-bold border border-[#D96C00] rounded-full hover:text-[#3B2A1A] hover:border-[#3B2A1A] transition-colors font-manrope text-sm flex items-center gap-2"
             >
               <Upload size={18} />
               Import CSV
@@ -430,7 +419,7 @@ const MenuManagement = () => {
           {activeTab === 'single' && (
             <button
               onClick={() => setShowScanMenuModal(true)}
-              className="px-4 py-2.5 text-orange-500 font-bold border border-orange-500 rounded-xl hover:bg-orange-50 transition-colors font-manrope text-sm flex items-center gap-2"
+              className="px-4 py-2.5 text-[#D96C00] font-bold border border-[#D96C00] rounded-full hover:text-[#3B2A1A] hover:border-[#3B2A1A] transition-colors font-manrope text-sm flex items-center gap-2"
             >
               <Upload size={18} />
               Import from photo or PDF
@@ -441,7 +430,7 @@ const MenuManagement = () => {
           {activeTab === 'single' && isMenuOwner && (
             <button
               onClick={() => setShowClearMenuModal(true)}
-              className="px-4 py-2.5 text-red-600 font-bold border border-red-300 rounded-xl hover:bg-red-50 transition-colors font-manrope text-sm flex items-center gap-2"
+              className="px-4 py-2.5 text-red-600 font-bold border border-red-300 rounded-full hover:border-red-600 transition-colors font-manrope text-sm flex items-center gap-2"
             >
               <Trash2 size={18} />
               Clear full menu
@@ -451,7 +440,7 @@ const MenuManagement = () => {
           {activeTab === 'combos' && (
             <button
               onClick={() => setShowBulkImportCombosModal(true)}
-              className="px-4 py-2.5 text-orange-500 font-bold border border-orange-500 rounded-xl hover:bg-orange-50 transition-colors font-manrope text-sm flex items-center gap-2"
+              className="px-4 py-2.5 text-[#D96C00] font-bold border border-[#D96C00] rounded-full hover:text-[#3B2A1A] hover:border-[#3B2A1A] transition-colors font-manrope text-sm flex items-center gap-2"
             >
               <Upload size={18} />
               Import CSV
@@ -467,19 +456,19 @@ const MenuManagement = () => {
                 setShowAddModal(true)
               }
             }}
-            className="px-5 py-2.5 bg-orange-500 text-white font-bold rounded-[12px] hover:bg-orange-600 shadow-sm transition-all font-manrope text-sm flex items-center gap-2 text-[16px] font-[700]"
+            className="px-5 py-2.5 bg-[#FE8301] text-white font-bold rounded-full hover:bg-[#e07400] transition-colors font-manrope text-sm flex items-center gap-2 text-[16px] font-[700]"
           >
             <Plus size={20} />
             {activeTab === 'single' ? 'Add Item' : 'Add Combo'}
           </button>
-        </div>
-      </div>
+        </>)}
+      />
 
       {/* Combo Stats Row */}
       {activeTab === 'combos' && (
-        <div className="grid grid-cols-4 gap-4 mb-4">
-          {comboStats.map((stat) => (
-            <div key={stat.label} className="bg-white rounded-xl border border-[#DDDDDD] shadow-sm p-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 mb-4 bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden">
+          {comboStats.map((stat, i) => (
+            <div key={stat.label} className={`p-5 border-[#E5E0D8] ${i > 0 ? 'lg:border-l' : ''} ${i % 2 === 1 ? 'border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''}`}>
               <p className="text-[14px] font-semibold text-[#645E66] font-manrope mb-1">{stat.label}</p>
               <p className="text-[20px] font-bold text-[#1A181B] font-manrope leading-tight">{stat.value}</p>
               <p className="text-[12px] text-[#645E66] font-manrope mt-2">{stat.sub}</p>
@@ -489,7 +478,7 @@ const MenuManagement = () => {
       )}
 
       {/* Filters Toolbar */}
-      <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-4 flex flex-wrap items-center gap-4 relative z-[30]" ref={dropdownRef}>
+      <div className={`bg-white p-3 rounded-[24px] border ${isHealthMode ? 'border-[#12B76A]' : 'border-[#E5E0D8]'} mb-4 flex flex-wrap items-center gap-3 relative z-[30]`} ref={dropdownRef}>
         {/* Search */}
         <div className="flex-1 min-w-[240px] relative">
           <Search size={20} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -498,21 +487,21 @@ const MenuManagement = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={activeTab === 'combos' ? 'Search by combo name' : 'Search by item name'}
-            className="w-full pl-11 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 transition-all font-manrope text-sm text-gray-700 placeholder:text-gray-400"
+            className="w-full pl-11 pr-4 py-2.5 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#3B2A1A] transition-all font-manrope text-sm text-gray-700 placeholder:text-gray-400"
           />
         </div>
 
         {searchQuery && (
           <button
             onClick={() => setSearchQuery('')}
-            className="p-2.5 bg-gray-200 text-gray-600 rounded-lg hover:bg-gray-300 transition-colors"
+            className="px-4 py-2 border border-[#E5E0D8] text-[#8F6F50] rounded-full hover:border-[#3B2A1A] transition-colors"
             aria-label="Clear search"
           >
             <span className="text-sm font-semibold font-manrope">Clear</span>
           </button>
         )}
 
-        <div className="h-8 w-[1px] bg-gray-200 mx-1 hidden md:block"></div>
+        <div className="h-8 w-[1px] bg-[#E5E0D8] mx-1 hidden md:block"></div>
 
         {/* Console: Consolidated Dropdowns */}
         {[
@@ -524,14 +513,14 @@ const MenuManagement = () => {
           <div key={dd.id} className={`relative ${openDropdown === dd.id ? 'z-[100]' : 'z-10'}`}>
             <button
               onClick={() => setOpenDropdown(openDropdown === dd.id ? null : dd.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-[600] text-gray-600 font-manrope hover:border-gray-300 hover:bg-gray-50 transition-all ${openDropdown === dd.id ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+              className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-sm font-[600] text-[#8F6F50] font-manrope hover:border-[#8F6F50] transition-all ${openDropdown === dd.id ? 'border-[#3B2A1A]' : 'border-[#E5E0D8]'}`}
             >
               {dd.val === 'All Type' ? 'Select Type' : dd.val === 'All Status' ? 'Select Status' : dd.val}
               <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ${openDropdown === dd.id ? 'rotate-180' : ''}`} />
             </button>
 
             {openDropdown === dd.id && (
-              <div className={`absolute top-full mt-2 w-[180px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-30 animate-in fade-in zoom-in-95 duration-200 overflow-y-auto max-h-[280px] custom-scrollbar scroll-fade ${dd.id === 'status' ? 'right-0' : 'left-0'}`}>
+              <div className={`absolute top-full mt-2 w-[180px] bg-white rounded-2xl border border-[#E5E0D8] z-30 animate-in fade-in zoom-in-95 duration-200 overflow-y-auto max-h-[280px] custom-scrollbar scroll-fade ${dd.id === 'status' ? 'right-0' : 'left-0'}`}>
                 {dd.opts.map((opt, idx) => (
                   <div key={opt}>
                     <button
@@ -566,7 +555,7 @@ const MenuManagement = () => {
           </div>
         ))}
 
-        <div className="h-8 w-[1px] bg-gray-200 mx-1 hidden md:block"></div>
+        <div className="h-8 w-[1px] bg-[#E5E0D8] mx-1 hidden md:block"></div>
 
         {/* Health Mode Toggle */}
         <div className="flex items-center gap-3">
@@ -582,16 +571,16 @@ const MenuManagement = () => {
           </label>
         </div>
 
-        <div className="ml-auto flex bg-gray-100 p-1 rounded-lg">
+        <div className="ml-auto flex border border-[#E5E0D8] p-1 rounded-full">
           <button
             onClick={() => setViewMode('grid')}
-            className={`w-9 h-9 flex items-center justify-center rounded-lg transition-all ${viewMode === 'grid' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+            className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${viewMode === 'grid' ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
           >
             <LayoutGrid size={20} />
           </button>
           <button
             onClick={() => setViewMode('list')}
-            className={`w-9 h-9 flex items-center justify-center rounded-lg transition-all ${viewMode === 'list' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+            className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${viewMode === 'list' ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
           >
             <List size={20} />
           </button>
@@ -628,7 +617,7 @@ const MenuManagement = () => {
         {/* Needs-attention banner — tenant-wide so issues aren't hidden by
             pagination. Click an item to jump to it (search by name). */}
         {activeTab === 'single' && menuIssues.counts.total > 0 && (
-          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50/60 p-4">
+          <div className="mb-4 rounded-[24px] border border-rose-300 bg-white p-4">
             <div className="flex items-center gap-2 mb-2">
               <AlertTriangle size={16} className="text-rose-600" />
               <h3 className="text-sm font-bold text-rose-800">
@@ -644,16 +633,16 @@ const MenuManagement = () => {
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
               {menuIssues.list.map(it => {
-                const tone = it.level === 'out' ? 'bg-rose-100 text-rose-700 border-rose-200'
-                  : it.level === 'config' ? 'bg-orange-100 text-orange-700 border-orange-200'
-                  : 'bg-amber-100 text-amber-700 border-amber-200'
+                const tone = it.level === 'out' ? 'text-rose-700 border-rose-300'
+                  : it.level === 'config' ? 'text-orange-700 border-orange-300'
+                  : 'text-amber-700 border-amber-300'
                 const lbl = it.level === 'out' ? 'Out of stock' : it.level === 'config' ? 'Recipe issue' : 'Low stock'
                 return (
                   <button
                     key={it.menuItemId}
                     onClick={() => openIssueDetail(it)}
                     title="View issue & how to fix"
-                    className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[12px] font-semibold hover:brightness-95 transition ${tone}`}
+                    className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[12px] font-semibold hover:brightness-95 transition ${tone}`}
                   >
                     {it.name}
                     <span className="text-[10px] font-bold opacity-80">· {lbl}</span>
@@ -667,7 +656,7 @@ const MenuManagement = () => {
 
         {((!comboLoading && activeTab === 'combos') || (!contextMenuLoading && activeTab === 'single')) && currentItems.length > 0 && (
           viewMode === 'grid' ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(330px,1fr))] gap-x-6 gap-y-3 pb-6">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(330px,1fr))] gap-4 pb-6">
               {currentItems.map(item => (
                 activeTab === 'combos' ? (
                   <ComboCard key={item._id || item.id} item={item} viewMode="grid" onView={handleViewItem} onToggle={handleToggleStatus} onEdit={handleEditItem} onDelete={handleDeleteCombo} />
@@ -677,10 +666,10 @@ const MenuManagement = () => {
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden mb-6">
+            <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden mb-6">
               {/* Table Header */}
               {activeTab === 'combos' ? (
-                <div className="grid grid-cols-[60px_1fr_2fr_1.2fr_120px_150px] gap-4 px-4 py-4 bg-[#F2F4F7] border-b border-gray-200 text-xs font-semibold text-[#667085] uppercase tracking-wider font-manrope items-center">
+                <div className="grid grid-cols-[60px_1fr_2fr_1.2fr_120px_150px] gap-4 px-4 py-4 border-b border-[#E5E0D8] text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide font-manrope items-center">
                   <span>Sr. No.</span>
                   <span>Combo Name</span>
                   <span>Food Category</span>
@@ -689,7 +678,7 @@ const MenuManagement = () => {
                   <span className="text-right">Action</span>
                 </div>
               ) : (
-                <div className="grid grid-cols-[60px_4fr_1.5fr_3fr_1fr_120px] gap-4 px-6 py-4 bg-[#F2F4F7] border-b border-gray-200 text-xs font-semibold text-[#667085] uppercase tracking-wider font-manrope items-center">
+                <div className="grid grid-cols-[60px_4fr_1.5fr_3fr_1fr_120px] gap-4 px-6 py-4 border-b border-[#E5E0D8] text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide font-manrope items-center">
                   <span>Sr. No.</span>
                   <span>Item Name</span>
                   <span className="pl-[53px]">Category</span>
@@ -716,12 +705,12 @@ const MenuManagement = () => {
 
       {/* Pagination */}
       {totalItems > 0 && (
-        <div className="mt-auto flex flex-col md:flex-row justify-center items-center py-6 border-t border-gray-100 gap-6 font-manrope">
+        <div className="mt-auto flex flex-col md:flex-row justify-center items-center py-6 border-t border-[#E5E0D8] gap-6 font-manrope">
           <div className="flex items-center gap-2">
             <button 
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-              className={`w-8 h-8 flex items-center justify-center rounded-lg bg-[#EBEBEB] text-gray-500 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               <span className="mb-0.5">‹</span>
             </button>
@@ -743,7 +732,7 @@ const MenuManagement = () => {
                 <button
                   key={pageNum}
                   onClick={() => setCurrentPage(pageNum)}
-                  className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-[600] transition-all ${currentPage === pageNum ? 'bg-[#FFDBB1] text-[#1A181B]' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                  className={`w-9 h-9 flex items-center justify-center rounded-full text-sm font-[600] transition-all ${currentPage === pageNum ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
                 >
                   {pageNum}
                 </button>
@@ -755,7 +744,7 @@ const MenuManagement = () => {
                 <span className="text-gray-400 text-sm">...</span>
                 <button 
                   onClick={() => setCurrentPage(totalPages)}
-                  className={`w-8 h-8 flex items-center justify-center rounded-lg bg-white text-gray-500 hover:bg-gray-50 text-sm font-[600]`}
+                  className={`w-9 h-9 flex items-center justify-center rounded-full border border-transparent text-[#8F6F50] hover:text-[#3B2A1A] text-sm font-[600]`}
                 >
                   {totalPages}
                 </button>
@@ -765,7 +754,7 @@ const MenuManagement = () => {
             <button 
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-              className={`w-8 h-8 flex items-center justify-center rounded-lg bg-[#EBEBEB] text-gray-500 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               <span className="mb-0.5">›</span>
             </button>

@@ -4,11 +4,12 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../../Context/AuthContext'
 import { FeatureLockedScreen } from '../../Components/RequireFeature'
 import { payrollAPI, apiMessage } from '../../utils/payrollApi'
+import PageHeader from './components/PageHeader'
 
-const input = 'border border-gray-300 rounded-lg px-3 py-2 text-[13px] bg-white'
-const btn = 'px-3 py-2 rounded-lg text-[13px] font-semibold disabled:opacity-50'
-const primary = `${btn} bg-[#FE8301] text-white`
-const ghost = `${btn} border border-gray-300`
+const input = 'border border-[#E5E0D8] rounded-full px-3 py-2 text-[13px] bg-white text-[#3B2A1A] outline-none focus:border-[#D96C00]'
+const btn = 'px-4 py-2 rounded-full text-[13px] font-[700] disabled:opacity-50'
+const primary = `${btn} bg-[#FE8301] text-white hover:bg-[#D96C00]`
+const ghost = `${btn} border border-[#D96C00] text-[#D96C00] bg-white`
 const money = (n) => (Number(n) || 0).toFixed(2)
 
 function today() { return new Date().toISOString().slice(0, 10) }
@@ -45,18 +46,18 @@ export function ProfilesTab() {
     }
     const set = (k) => (e) => setEdit((s) => ({ ...s, form: { ...s.form, [k]: k === 'active' ? e.target.checked : e.target.value } }))
 
-    if (isLoading) return <p className="text-[13px] text-gray-500">Loading pay profiles...</p>
-    if (isError) return <p role="alert" className="text-[13px] text-red-700">{apiMessage(error, 'Failed to load pay profiles')}</p>
+    if (isLoading) return <p className="text-[13px] text-[#8F6F50]">Loading pay profiles...</p>
+    if (isError) return <p role="alert" className="text-[13px] text-[#F04438]">{apiMessage(error, 'Failed to load pay profiles')}</p>
 
     return (
         <div>
-            <table className="w-full text-[13px] bg-white rounded-lg border border-gray-200">
-                <thead><tr className="text-left text-gray-500"><th className="p-2">Staff</th><th>Role</th><th>Pay type</th><th>Rate</th><th>Overtime</th><th></th></tr></thead>
+            <div className="rounded-[24px] border border-[#E5E0D8] bg-white overflow-x-auto"><table className="w-full text-[13px] text-[#3B2A1A]">
+                <thead><tr className="text-left bg-white border-b border-dashed border-[#E5E0D8] text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] [&_th]:p-3"><th>Staff</th><th>Role</th><th>Pay type</th><th>Rate</th><th>Overtime</th><th></th></tr></thead>
                 <tbody>
-                    {data.length === 0 && <tr><td colSpan={6} className="p-3 text-gray-500">No staff found.</td></tr>}
+                    {data.length === 0 && <tr><td colSpan={6} className="p-3 text-[#8F6F50]">No staff found.</td></tr>}
                     {data.map((row) => (
-                        <tr key={row.staff._id} className="border-t border-gray-100">
-                            <td className="p-2">{row.staff.name}</td>
+                        <tr key={row.staff._id} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] [&_td]:p-3">
+                            <td>{row.staff.name}</td>
                             <td>{row.staff.role}</td>
                             <td>{row.profile ? `${row.profile.payType}${row.profile.active ? '' : ' (inactive)'}` : 'Not set'}</td>
                             <td>{row.profile ? money(row.profile.baseRate) : '-'}</td>
@@ -65,11 +66,11 @@ export function ProfilesTab() {
                         </tr>
                     ))}
                 </tbody>
-            </table>
+            </table></div>
 
             {edit && (
-                <div className="mt-4 p-4 bg-white border border-gray-200 rounded-lg flex flex-wrap items-end gap-3" role="form" aria-label="Pay profile form">
-                    <strong className="w-full text-[14px]">Pay settings: {edit.name}</strong>
+                <div className="mt-4 p-5 bg-white border border-[#E5E0D8] rounded-[24px] flex flex-wrap items-end gap-3" role="form" aria-label="Pay profile form">
+                    <strong className="w-full text-[14px] font-[700] text-[#3B2A1A]">Pay settings: {edit.name}</strong>
                     <label className="text-[12px] flex flex-col gap-1">Pay type
                         <select className={input} value={edit.form.payType} onChange={set('payType')} aria-label="Pay type">
                             <option value="monthly">Monthly salary</option>
@@ -141,8 +142,8 @@ export function RunDetail({ runId, onBack }) {
         try { setSlip((await payrollAPI.getPayslip(runId, staffId)).data.payslip) } catch (e) { fail(e) }
     }
 
-    if (isLoading) return <p className="text-[13px] text-gray-500">Loading run...</p>
-    if (isError) return <p role="alert" className="text-[13px] text-red-700">{apiMessage(error, 'Failed to load run')}</p>
+    if (isLoading) return <p className="text-[13px] text-[#8F6F50]">Loading run...</p>
+    if (isError) return <p role="alert" className="text-[13px] text-[#F04438]">{apiMessage(error, 'Failed to load run')}</p>
 
     const draft = run.status === 'draft'
     const emptyRun = draft && !((run.lines || []).reduce((t, l) => t + (Number(l.netPay) || 0), 0) > 0)
@@ -155,26 +156,26 @@ export function RunDetail({ runId, onBack }) {
         <div data-testid="payroll-run-detail">
             <div className="flex flex-wrap items-center gap-3 mb-3">
                 <button type="button" className={ghost} onClick={onBack}>Back</button>
-                <h2 className="text-[16px] font-bold">{run.periodStart} to {run.periodEnd}</h2>
-                <span className="text-[12px] px-2 py-1 rounded bg-gray-100" data-testid="run-status">{run.status}</span>
+                <h2 className="text-[16px] font-[700] text-[#3B2A1A]">{run.periodStart} to {run.periodEnd}</h2>
+                <span className="text-[11px] uppercase tracking-wide font-[700] px-3 py-1 rounded-full border border-[#D0D5DD] bg-white text-[#8F6F50]" data-testid="run-status">{run.status}</span>
                 <button type="button" className={`${ghost} ml-auto`} onClick={download}>Download CSV</button>
             </div>
 
             {emptyRun && (
-                <div role="alert" data-testid="empty-run-warning" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+                <div role="alert" data-testid="empty-run-warning" className="mb-3 rounded-[20px] border border-[#E5A100] bg-white px-4 py-2 text-[13px] text-[#E5A100]">
                     No attendance in this period: nothing to pay. Check the period dates and staff attendance, then create a new draft. This run cannot be finalized.
                 </div>
             )}
-            <table className="w-full text-[13px] bg-white rounded-lg border border-gray-200">
-                <thead><tr className="text-left text-gray-500">
-                    <th className="p-2">Staff</th><th>Days</th><th>Hours</th><th>OT hrs</th><th>Base</th><th>OT pay</th><th>Incentives</th>
+            <div className="rounded-[24px] border border-[#E5E0D8] bg-white overflow-x-auto"><table className="w-full text-[13px] text-[#3B2A1A]">
+                <thead><tr className="text-left bg-white border-b border-dashed border-[#E5E0D8] text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] [&_th]:p-3">
+                    <th>Staff</th><th>Days</th><th>Hours</th><th>OT hrs</th><th>Base</th><th>OT pay</th><th>Incentives</th>
                     <th>Tips paid (info)</th><th>Advances</th><th>Deductions</th><th>Net</th><th></th>
                 </tr></thead>
                 <tbody>
                     {run.lines.map((l) => (
-                        <tr key={l.staff} className="border-t border-gray-100 align-top">
-                            <td className="p-2">{l.staffName}
-                                {(l.warnings || []).map((w) => <div key={w} className="text-[11px] text-amber-700">{w}</div>)}
+                        <tr key={l.staff} className="border-b border-[#EFE9E0] align-top hover:shadow-[inset_3px_0_0_#FE8301] [&_td]:p-3">
+                            <td>{l.staffName}
+                                {(l.warnings || []).map((w) => <div key={w} className="text-[11px] text-[#E5A100]">{w}</div>)}
                             </td>
                             <td>{l.daysPresent}</td><td>{l.hours}</td><td>{l.overtimeHours}</td>
                             <td>{money(l.basePay)}</td><td>{money(l.overtimePay)}</td><td>{money(l.incentives)}</td><td>{money(l.tipsPaidOut)}</td>
@@ -184,18 +185,18 @@ export function RunDetail({ runId, onBack }) {
                             <td>{draft
                                 ? <input className={`${input} w-24`} type="number" min="0" value={cell(l, 'deductions')} onChange={setCell(l, 'deductions')} aria-label={`Deductions for ${l.staffName}`} />
                                 : money(l.deductions)}</td>
-                            <td className="font-semibold">{money(l.netPay)}</td>
+                            <td className="font-[700]">{money(l.netPay)}</td>
                             <td><button type="button" className={ghost} onClick={() => viewSlip(l.staff)} aria-label={`Payslip for ${l.staffName}`}>Payslip</button></td>
                         </tr>
                     ))}
                 </tbody>
-                <tfoot><tr className="border-t border-gray-300 font-semibold">
-                    <td className="p-2">Total ({run.totals?.staffCount})</td><td></td><td></td><td></td>
+                <tfoot><tr className="border-t border-[#E5E0D8] font-[700] [&_td]:p-3">
+                    <td>Total ({run.totals?.staffCount})</td><td></td><td></td><td></td>
                     <td>{money(run.totals?.basePay)}</td><td>{money(run.totals?.overtimePay)}</td><td>{money(run.totals?.incentives)}</td><td></td>
                     <td>{money(run.totals?.advances)}</td><td>{money(run.totals?.deductions)}</td><td data-testid="total-net">{money(run.totals?.netPay)}</td><td></td>
                 </tr></tfoot>
-            </table>
-            <p className="text-[12px] text-gray-500 mt-2">Attendance and wallet payout only. No PF, ESI or TDS is calculated.</p>
+            </table></div>
+            <p className="text-[12px] text-[#8F6F50] mt-2">Attendance and wallet payout only. No PF, ESI or TDS is calculated.</p>
 
             <div className="flex flex-wrap items-center gap-3 mt-4">
                 {draft && (
@@ -216,14 +217,14 @@ export function RunDetail({ runId, onBack }) {
                         <button type="button" className={primary} disabled={pay.isPending} onClick={() => pay.mutate()}>Mark paid</button>
                     </>
                 )}
-                {run.status === 'paid' && <span className="text-[13px] text-green-700">Paid via {run.payoutMethod}</span>}
+                {run.status === 'paid' && <span className="text-[13px] font-[700] text-[#12B76A]">Paid via {run.payoutMethod}</span>}
             </div>
 
             {slip && (
-                <div className="mt-5 p-4 bg-white border border-gray-200 rounded-lg max-w-md" data-testid="payslip">
+                <div className="mt-5 p-5 bg-white border border-[#E5E0D8] rounded-[24px] max-w-md text-[#3B2A1A]" data-testid="payslip">
                     <div className="flex justify-between"><strong>Payslip: {slip.staff.name}</strong>
-                        <button type="button" className="text-[12px] underline" onClick={() => setSlip(null)}>Close</button></div>
-                    <p className="text-[12px] text-gray-500">{slip.periodStart} to {slip.periodEnd}</p>
+                        <button type="button" className="text-[12px] text-[#8F6F50] hover:text-[#D96C00] underline" onClick={() => setSlip(null)}>Close</button></div>
+                    <p className="text-[12px] text-[#8F6F50]">{slip.periodStart} to {slip.periodEnd}</p>
                     <dl className="text-[13px] grid grid-cols-2 gap-1 mt-2">
                         <dt>Days present</dt><dd className="text-right">{slip.attendance.daysPresent}</dd>
                         <dt>Hours</dt><dd className="text-right">{slip.attendance.hours}</dd>
@@ -273,16 +274,16 @@ export function RunsTab() {
                 </label>
                 <button type="button" className={primary} disabled={create.isPending} onClick={() => create.mutate()}>Create draft run</button>
             </div>
-            {isLoading && <p className="text-[13px] text-gray-500">Loading runs...</p>}
-            {isError && <p role="alert" className="text-[13px] text-red-700">{apiMessage(error, 'Failed to load runs')}</p>}
+            {isLoading && <p className="text-[13px] text-[#8F6F50]">Loading runs...</p>}
+            {isError && <p role="alert" className="text-[13px] text-[#F04438]">{apiMessage(error, 'Failed to load runs')}</p>}
             {!isLoading && !isError && (
-                <table className="w-full text-[13px] bg-white rounded-lg border border-gray-200">
-                    <thead><tr className="text-left text-gray-500"><th className="p-2">Period</th><th>Status</th><th>Staff</th><th>Net pay</th><th></th></tr></thead>
+                <div className="rounded-[24px] border border-[#E5E0D8] bg-white overflow-x-auto"><table className="w-full text-[13px] text-[#3B2A1A]">
+                    <thead><tr className="text-left bg-white border-b border-dashed border-[#E5E0D8] text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] [&_th]:p-3"><th>Period</th><th>Status</th><th>Staff</th><th>Net pay</th><th></th></tr></thead>
                     <tbody>
-                        {runs.length === 0 && <tr><td colSpan={5} className="p-3 text-gray-500">No payroll runs yet.</td></tr>}
+                        {runs.length === 0 && <tr><td colSpan={5} className="p-3 text-[#8F6F50]">No payroll runs yet.</td></tr>}
                         {runs.map((r) => (
-                            <tr key={r._id} className="border-t border-gray-100">
-                                <td className="p-2">{r.periodStart} to {r.periodEnd}</td>
+                            <tr key={r._id} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] [&_td]:p-3">
+                                <td>{r.periodStart} to {r.periodEnd}</td>
                                 <td>{r.status}</td>
                                 <td>{r.totals?.staffCount ?? 0}</td>
                                 <td>{money(r.totals?.netPay)}</td>
@@ -290,7 +291,7 @@ export function RunsTab() {
                             </tr>
                         ))}
                     </tbody>
-                </table>
+                </table></div>
             )}
         </div>
     )
@@ -302,20 +303,19 @@ export default function Payroll() {
 
     if (!hasFeature('tipManagement')) return <FeatureLockedScreen feature="tipManagement" />
     if (user?.role !== 'admin') {
-        return <div className="p-8 text-center text-gray-600" data-testid="payroll-no-access">Payroll is available to the restaurant admin only.</div>
+        return <div className="p-8 text-center text-[#8F6F50]" data-testid="payroll-no-access">Payroll is available to the restaurant admin only.</div>
     }
 
     return (
-        <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-6 font-manrope" data-testid="payroll-page">
-            <h1 className="text-[22px] font-bold text-[#1A181B]">Payroll</h1>
-            <p className="text-[13px] text-gray-500 mb-5">
-                Simple payroll from attendance: pay profiles, draft runs, adjustments, payout to the staff wallet or cash/bank.
-                This is not statutory payroll (no PF, ESI or TDS).
-            </p>
-            <div className="flex gap-2 border-b border-gray-200 mb-5" role="tablist">
+        <div className="w-full py-1 font-manrope" data-testid="payroll-page">
+            <PageHeader
+                title="Payroll"
+                subtitle="Simple payroll from attendance: pay profiles, draft runs, adjustments, payout to the staff wallet or cash/bank. This is not statutory payroll (no PF, ESI or TDS)."
+            />
+            <div className="flex gap-2 mb-5" role="tablist">
                 {[['runs', 'Payroll runs'], ['profiles', 'Pay profiles']].map(([id, label]) => (
                     <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-                        className={`px-4 py-2 text-[14px] font-semibold border-b-2 -mb-px ${tab === id ? 'border-[#FE8301] text-[#FE8301]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+                        className={`px-4 py-1.5 text-[13px] font-[700] rounded-full border ${tab === id ? 'border-[#D96C00] text-[#D96C00] bg-white' : 'border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}>
                         {label}
                     </button>
                 ))}

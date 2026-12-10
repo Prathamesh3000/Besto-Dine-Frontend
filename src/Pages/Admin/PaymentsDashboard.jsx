@@ -10,12 +10,13 @@ import api, { razorpayAPI } from '../../utils/api'
 import { refundKeys } from '../../utils/idempotency'
 import { SkeletonRows } from '../../Components/Common/Skeleton'
 import { adminKeys } from '../../hooks/queries/queryKeys'
+import PageHeader from './components/PageHeader'
 
 const statusStyles = {
-    successful: 'text-[#34C759]',
-    pending: 'text-[#FE8301]',
-    failed: 'text-[#FF3B30]',
-    refunded: 'text-[#FF3B30]',
+    successful: 'text-[#12B76A]',
+    pending: 'text-[#D96C00]',
+    failed: 'text-[#F04438]',
+    refunded: 'text-[#F04438]',
 }
 
 const methodStyles = {
@@ -398,30 +399,31 @@ const PaymentsDashboard = () => {
                 makes sense on the Payments view (refund rows have their
                 own download UX inside the embedded RefundsDashboard if
                 we add it later). */}
-            <div className="flex items-center justify-between mb-4">
-                <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">Payments & Refunds</h1>
-                {activeSection === 'payments' && (
+            <PageHeader
+                title="Payments & Refunds"
+                subtitle="Track every payment and handle refund requests."
+                actions={activeSection === 'payments' ? (
                     <button
                         onClick={handleExport}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-xl text-[14px] font-[600] hover:bg-orange-600 transition-colors shadow-sm"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-full text-[13px] font-[700] hover:bg-[#D96C00] transition-colors"
                     >
-                        <Download size={18} />
+                        <Download size={16} />
                         Export Report
                     </button>
-                )}
-            </div>
+                ) : null}
+            />
 
             {/* Section toggle — Payments | Refunds */}
-            <div className="mb-5 flex items-center gap-1 bg-white p-1 rounded-[12px] border border-gray-200 w-fit shadow-sm">
+            <div className="mb-5 flex items-center gap-1 w-fit">
                 <button
                     onClick={() => setActiveSection('payments')}
-                    className={`px-5 py-2 rounded-[10px] text-[13px] font-manrope font-bold transition-colors ${activeSection === 'payments' ? 'bg-[#FE8301] text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+                    className={`px-5 py-2 text-[13px] font-manrope font-[700] transition-colors ${activeSection === 'payments' ? 'rounded-full border border-[#D96C00] text-[#D96C00] bg-white' : 'rounded-full border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
                 >
                     Payments
                 </button>
                 <button
                     onClick={() => setActiveSection('refunds')}
-                    className={`px-5 py-2 rounded-[10px] text-[13px] font-manrope font-bold transition-colors ${activeSection === 'refunds' ? 'bg-[#FE8301] text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+                    className={`px-5 py-2 text-[13px] font-manrope font-[700] transition-colors ${activeSection === 'refunds' ? 'rounded-full border border-[#D96C00] text-[#D96C00] bg-white' : 'rounded-full border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
                 >
                     Refunds
                 </button>
@@ -432,22 +434,22 @@ const PaymentsDashboard = () => {
             ) : (<>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div className="bg-white rounded-xl border border-gray-100 p-4">
-                    <p className="text-[14px] leading-[20px] font-[600] text-gray-500 mb-1">Today's Revenue</p>
-                    <p className="text-[24px] leading-[30px] font-[700] text-[#1A181B]">₹{stats.todayRevenue.toLocaleString('en-IN')}</p>
+            <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-[24px] border border-[#E5E0D8] mb-5 overflow-hidden">
+                <div className="px-5 py-4 lg:border-l first:lg:border-l-0 border-[#EFE9E0]">
+                    <p className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] mb-1">Today's Revenue</p>
+                    <p className="text-[22px] leading-[28px] font-[800] text-[#3B2A1A]">₹{stats.todayRevenue.toLocaleString('en-IN')}</p>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-100 p-4">
-                    <p className="text-[14px] leading-[20px] font-[600] text-gray-500 mb-1">Successful</p>
-                    <p className="text-[24px] leading-[30px] font-[700] text-[#1A181B]">{String(stats.successful).padStart(2, '0')}</p>
+                <div className="px-5 py-4 lg:border-l first:lg:border-l-0 border-[#EFE9E0]">
+                    <p className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] mb-1">Successful</p>
+                    <p className="text-[22px] leading-[28px] font-[800] text-[#3B2A1A]">{String(stats.successful).padStart(2, '0')}</p>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-100 p-4">
-                    <p className="text-[14px] leading-[20px] font-[600] text-gray-500 mb-1">Pending</p>
-                    <p className="text-[24px] leading-[30px] font-[700] text-[#1A181B]">{String(stats.pending).padStart(2, '0')}</p>
+                <div className="px-5 py-4 lg:border-l first:lg:border-l-0 border-[#EFE9E0]">
+                    <p className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] mb-1">Pending</p>
+                    <p className="text-[22px] leading-[28px] font-[800] text-[#3B2A1A]">{String(stats.pending).padStart(2, '0')}</p>
                 </div>
-                <div className="bg-white rounded-xl border border-gray-100 p-4">
-                    <p className="text-[14px] leading-[20px] font-[600] text-gray-500 mb-1">Failed</p>
-                    <p className="text-[24px] leading-[30px] font-[700] text-[#1A181B]">{String(stats.failed).padStart(2, '0')}</p>
+                <div className="px-5 py-4 lg:border-l first:lg:border-l-0 border-[#EFE9E0]">
+                    <p className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] mb-1">Failed</p>
+                    <p className="text-[22px] leading-[28px] font-[800] text-[#3B2A1A]">{String(stats.failed).padStart(2, '0')}</p>
                 </div>
             </div>
 
@@ -475,9 +477,9 @@ const PaymentsDashboard = () => {
                             <button
                                 key={filter.name}
                                 onClick={() => { setActiveFilter(filter.name); setCurrentPage(1) }}
-                                className={`px-4 py-2 rounded-full border transition-all text-[14px] leading-[20px] font-[600] whitespace-nowrap ${activeFilter === filter.name
-                                    ? 'bg-white text-[#702083] border-[#702083] border-[1.5px] shadow-[0px_2px_8px_0px_#00000029]'
-                                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                                className={`px-4 py-2 transition-all text-[13px] leading-[20px] font-[700] whitespace-nowrap ${activeFilter === filter.name
+                                    ? 'rounded-full border border-[#D96C00] text-[#D96C00] bg-white'
+                                    : 'rounded-full border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                                     }`}
                             >
                                 {filter.name} ({padded(filter.count)})
@@ -488,15 +490,15 @@ const PaymentsDashboard = () => {
             })()}
 
             {/* Search & Filters Row */}
-            <div className="flex flex-wrap items-center gap-3 mb-6 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+            <div className="flex flex-wrap items-center gap-3 mb-5">
                 <div className="flex-1 relative">
-                    <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8F6F50]" />
                     <input
                         type="text"
                         placeholder="Search by customer name, table number"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-orange-500 font-manrope font-[500] text-[14px] leading-[20px] focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-gray-400"
+                        className="w-full pl-11 pr-4 py-2.5 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#D96C00] font-manrope font-[500] text-[13px] leading-[20px] text-[#3B2A1A] transition-all placeholder:text-[#8F6F50]"
                     />
                 </div>
 
@@ -504,22 +506,22 @@ const PaymentsDashboard = () => {
                 <div className="relative" ref={methodRef}>
                     <button
                         onClick={() => { setShowMethodDropdown(!showMethodDropdown); setShowDateDropdown(false) }}
-                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-[14px] font-[600] text-gray-600 font-manrope hover:border-gray-300 transition-all min-w-[120px] ${showMethodDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-[13px] font-[600] text-[#3B2A1A] font-manrope transition-all min-w-[120px] ${showMethodDropdown ? 'border-[#D96C00]' : 'border-[#E5E0D8] hover:border-[#D96C00]'}`}
                     >
                         {selectedMethod}
-                        <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ml-auto ${showMethodDropdown ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={16} className={`text-[#8F6F50] transition-transform duration-200 ml-auto ${showMethodDropdown ? 'rotate-180' : ''}`} />
                     </button>
                     {showMethodDropdown && (
-                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 overflow-hidden">
+                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-[20px] border border-[#E5E0D8] z-20 overflow-hidden">
                             {['Method', 'Online', 'UPI', 'Card', 'Cash', 'Net Banking', 'Wallet', 'Mixed'].map((method, index, arr) => (
                                 <div key={method}>
                                     <button
                                         onClick={() => { setSelectedMethod(method); setShowMethodDropdown(false) }}
-                                        className={`w-full text-left px-5 py-2.5 text-[14px] font-[500] font-manrope transition-colors ${selectedMethod === method ? 'bg-[#FE8301] text-white' : 'text-gray-600 hover:bg-[#FE8301] hover:text-white'}`}
+                                        className={`w-full text-left px-5 py-2.5 text-[13px] font-manrope transition-colors hover:shadow-[inset_3px_0_0_#FE8301] ${selectedMethod === method ? 'text-[#D96C00] font-[700]' : 'text-[#3B2A1A] font-[500]'}`}
                                     >
                                         {method}
                                     </button>
-                                    {index < arr.length - 1 && <div className="h-[1px] bg-gray-100 mx-4" />}
+                                    {index < arr.length - 1 && <div className="border-t border-dashed border-[#E5E0D8] mx-4" />}
                                 </div>
                             ))}
                         </div>
@@ -530,22 +532,22 @@ const PaymentsDashboard = () => {
                 <div className="relative" ref={dateRef}>
                     <button
                         onClick={() => { setShowDateDropdown(!showDateDropdown); setShowMethodDropdown(false) }}
-                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-[14px] font-[600] text-gray-600 font-manrope hover:border-gray-300 transition-all min-w-[140px] ${showDateDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-[13px] font-[600] text-[#3B2A1A] font-manrope transition-all min-w-[140px] ${showDateDropdown ? 'border-[#D96C00]' : 'border-[#E5E0D8] hover:border-[#D96C00]'}`}
                     >
                         {selectedDate}
-                        <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ml-auto ${showDateDropdown ? 'rotate-180' : ''}`} />
+                        <ChevronDown size={16} className={`text-[#8F6F50] transition-transform duration-200 ml-auto ${showDateDropdown ? 'rotate-180' : ''}`} />
                     </button>
                     {showDateDropdown && (
-                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 overflow-hidden">
+                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-[20px] border border-[#E5E0D8] z-20 overflow-hidden">
                             {['Filter by Date', 'Today', 'Yesterday', 'Last 7 Days', 'Last 30 Days'].map((date, index, arr) => (
                                 <div key={date}>
                                     <button
                                         onClick={() => { setSelectedDate(date); setShowDateDropdown(false) }}
-                                        className={`w-full text-left px-5 py-2.5 text-[14px] font-[500] font-manrope transition-colors ${selectedDate === date ? 'bg-[#FE8301] text-white' : 'text-gray-600 hover:bg-[#FE8301] hover:text-white'}`}
+                                        className={`w-full text-left px-5 py-2.5 text-[13px] font-manrope transition-colors hover:shadow-[inset_3px_0_0_#FE8301] ${selectedDate === date ? 'text-[#D96C00] font-[700]' : 'text-[#3B2A1A] font-[500]'}`}
                                     >
                                         {date}
                                     </button>
-                                    {index < arr.length - 1 && <div className="h-[1px] bg-gray-100 mx-4" />}
+                                    {index < arr.length - 1 && <div className="border-t border-dashed border-[#E5E0D8] mx-4" />}
                                 </div>
                             ))}
                         </div>
@@ -555,9 +557,9 @@ const PaymentsDashboard = () => {
 
             {/* Payments Table */}
             <div className="flex-1 overflow-hidden">
-                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-x-auto">
                     <table className="w-full text-left border-collapse">
-                        <thead className="bg-[#F8F9FA] text-[12px] uppercase text-gray-500 font-[600] border-b border-gray-200">
+                        <thead className="bg-white text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-dashed border-[#E5E0D8]">
                             <tr>
                                 <th className="px-6 py-4">Table & Order ID</th>
                                 <th className="px-6 py-4">Customer</th>
@@ -568,7 +570,7 @@ const PaymentsDashboard = () => {
                                 <th className="px-6 py-4 text-center">Action</th>
                             </tr>
                         </thead>
-                        <tbody className="text-[14px] text-gray-700">
+                        <tbody className="text-[13px] text-[#3B2A1A]">
                             {loading && allPayments.length === 0 ? (
                                 <tr>
                                     <td colSpan="7" className="p-0">
@@ -579,64 +581,64 @@ const PaymentsDashboard = () => {
                                 <tr>
                                     <td colSpan="7" className="px-6 py-16 text-center">
                                         <div className="flex flex-col items-center justify-center gap-3">
-                                            <AlertCircle size={32} className="text-[#EF4444]" />
-                                            <span className="text-[14px] font-[600] text-[#1A181B]">{fetchError}</span>
-                                            <button onClick={fetchPayments} className="px-4 py-2 rounded-lg bg-[#FE8301] text-white text-[14px] font-[600]">Retry</button>
+                                            <AlertCircle size={28} className="text-[#F04438]" />
+                                            <span className="text-[13px] font-[600] text-[#3B2A1A]">{fetchError}</span>
+                                            <button onClick={fetchPayments} className="px-4 py-2 rounded-full bg-[#FE8301] text-white text-[13px] font-[700] hover:bg-[#D96C00]">Retry</button>
                                         </div>
                                     </td>
                                 </tr>
                             ) : paginatedPayments.length === 0 ? (
                                 <tr>
-                                    <td colSpan="7" className="px-6 py-16 text-center text-gray-400 text-sm font-[500]">
+                                    <td colSpan="7" className="px-6 py-16 text-center text-[#8F6F50] text-[13px] font-[500]">
                                         No payments found.
                                     </td>
                                 </tr>
                             ) : paginatedPayments.map((payment) => (
-                                <tr key={payment.id || payment._orderId} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                                <tr key={payment.id || payment._orderId} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] transition-colors">
                                     <td className="px-6 py-4">
                                         <div className="flex flex-col">
-                                            <span className="font-[700] text-[#1A181B] text-[16px]">{payment.table}</span>
-                                            <span className="text-gray-400 text-[12px] mt-0.5">{payment.id}</span>
+                                            <span className="font-[700] text-[#3B2A1A] text-[14px]">{payment.table}</span>
+                                            <span className="text-[#8F6F50] text-[12px] mt-0.5">{payment.id}</span>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 text-gray-600 font-[500]">{payment.customer}</td>
+                                    <td className="px-6 py-4 text-[#3B2A1A] font-[500]">{payment.customer}</td>
                                     <td className="px-6 py-4">
-                                        <span className={`font-[600] ${methodStyles[payment.method] || 'text-gray-600'}`}>
+                                        <span className={`font-[600] ${methodStyles[payment.method] || 'text-[#8F6F50]'}`}>
                                             {payment.method}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 font-[700] text-[#1A181B]">₹{payment.billAmount.toFixed(2)}</td>
+                                    <td className="px-6 py-4 font-[700] text-[#3B2A1A]">₹{payment.billAmount.toFixed(2)}</td>
                                     <td className="px-6 py-4">
                                         <span className={`font-[600] ${statusStyles[payment.status]}`}>
                                             {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <div className="flex flex-col text-gray-500">
+                                        <div className="flex flex-col text-[#8F6F50]">
                                             <span className="font-[500]">{payment.date}</span>
                                             <span className="text-[12px] mt-0.5">{payment.time}</span>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <div className="flex items-center justify-center w-[72px] mx-auto">
-                                            <div className="w-[34px] flex items-center justify-center">
+                                        <div className="flex items-center justify-center w-[88px] mx-auto">
+                                            <div className="w-[42px] flex items-center justify-center">
                                                 {payment.status === 'successful' && (
                                                     <button
                                                         onClick={() => setRefundPayment(payment)}
-                                                        className="p-2 text-gray-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
+                                                        className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors"
                                                         title="Refund"
                                                     >
-                                                        <Undo2 size={18} />
+                                                        <Undo2 size={15} />
                                                     </button>
                                                 )}
                                             </div>
-                                            <div className="w-[34px] flex items-center justify-center">
+                                            <div className="w-[42px] flex items-center justify-center">
                                                 <button
                                                     onClick={() => setSelectedPayment(payment)}
-                                                    className="p-2 text-gray-400 hover:text-orange-500 transition-colors rounded-lg hover:bg-orange-50"
+                                                    className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors"
                                                     title="View Details"
                                                 >
-                                                    <Eye size={20} />
+                                                    <Eye size={16} />
                                                 </button>
                                             </div>
                                         </div>
@@ -649,24 +651,24 @@ const PaymentsDashboard = () => {
             </div>
 
             {/* Pagination */}
-            <div className="flex flex-col md:flex-row justify-center items-center py-4 border-t border-gray-100 gap-4 md:gap-6 font-manrope mt-4">
+            <div className="flex flex-col md:flex-row justify-center items-center py-4 border-t border-[#EFE9E0] gap-4 md:gap-6 font-manrope mt-4">
                 <div className="flex items-center gap-2">
                     <button
                         disabled={currentPage === 1}
                         onClick={() => handlePageChange(currentPage - 1)}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#EBEBEB] text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E5E0D8] bg-white text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         <span className="mb-0.5">‹</span>
                     </button>
 
                     {paginationRange.map((page, idx) =>
                         page === '...' ? (
-                            <span key={`dot-${idx}`} className="w-8 h-8 flex items-center justify-center text-gray-400">...</span>
+                            <span key={`dot-${idx}`} className="w-8 h-8 flex items-center justify-center text-[#8F6F50]">...</span>
                         ) : (
                             <button
                                 key={page}
                                 onClick={() => handlePageChange(page)}
-                                className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-[600] transition-colors ${currentPage === page ? 'bg-[#FFDBB1] text-[#1A181B]' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                                className={`w-8 h-8 flex items-center justify-center rounded-full text-[13px] font-[700] transition-colors ${currentPage === page ? 'border border-[#D96C00] text-[#D96C00] bg-white' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
                             >
                                 {page}
                             </button>
@@ -676,19 +678,19 @@ const PaymentsDashboard = () => {
                     <button
                         disabled={currentPage === totalPages || totalPages === 0}
                         onClick={() => handlePageChange(currentPage + 1)}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#EBEBEB] text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E5E0D8] bg-white text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         <span className="mb-0.5">›</span>
                     </button>
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 text-sm text-gray-600 font-[500]">
+                    <div className="flex items-center gap-2 text-[13px] text-[#8F6F50] font-[500]">
                         <span>Rows per page</span>
                         <select
                             value={itemsPerPage}
                             onChange={(e) => { setItemsPerPage(Number(e.target.value)); setCurrentPage(1) }}
-                            className="border-none bg-transparent text-[#1A181B] font-[600] focus:outline-none cursor-pointer"
+                            className="border-none bg-transparent text-[#3B2A1A] font-[700] focus:outline-none cursor-pointer"
                         >
                             <option value={4}>4</option>
                             <option value={8}>8</option>
@@ -697,7 +699,7 @@ const PaymentsDashboard = () => {
                         </select>
                     </div>
 
-                    <span className="text-sm text-gray-500 font-[500]">
+                    <span className="text-[13px] text-[#8F6F50] font-[500]">
                         {payments.length > 0 ? `${startIndex + 1}-${Math.min(startIndex + itemsPerPage, payments.length)} of ${payments.length}` : '0-0 of 0'}
                     </span>
                 </div>

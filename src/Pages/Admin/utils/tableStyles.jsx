@@ -52,12 +52,12 @@ export const hoverShadows = {
 
 export const statusBadgeStyle = (status) => {
   switch (status) {
-    case 'free': return 'bg-[#ECFDF3] text-[#027A48]'
-    case 'occupied': return 'bg-[#FFFAEB] text-[#B54708]'
-    case 'merged': return 'bg-[#F9F5FF] text-[#6941C6]'
-    case 'reserved': return 'bg-[#EFF8FF] text-[#175CD3]'
-    case 'alert': return 'bg-[#FFFAEB] text-[#B54708]'
-    default: return 'bg-[#F2F4F7] text-[#667085]'
+    case 'free': return 'bg-white text-[#12B76A] border-[#12B76A]'
+    case 'occupied': return 'bg-white text-[#D96C00] border-[#D96C00]'
+    case 'merged': return 'bg-white text-[#3B2A1A] border-[#3B2A1A]'
+    case 'reserved': return 'bg-white text-[#2E90FA] border-[#2E90FA]'
+    case 'alert': return 'bg-white text-[#F04438] border-[#F04438]'
+    default: return 'bg-white text-[#8F6F50] border-[#D0D5DD]'
   }
 }
 

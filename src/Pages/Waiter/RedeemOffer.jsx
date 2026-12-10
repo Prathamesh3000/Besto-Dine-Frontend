@@ -15,6 +15,7 @@ export default function RedeemOffer() {
     const {
         input, setInput, voucher, looking, error, blocked, blockedUntil, now,
         guests, changeGuests, note, setNote, guestErr, confirming, setConfirming, redeeming, done,
+        last4, setLast4, last4Err, needLast4,
         inputRef, minGuests, redeemable, lookup, askConfirm, redeem, onKey, lookAnother,
     } = flow
     useEffect(() => { inputRef.current?.focus() }, [inputRef])
@@ -59,6 +60,15 @@ export default function RedeemOffer() {
                         <VoucherCard voucher={voucher}>
                             {redeemable && (
                                 <div className="pt-3 space-y-4 border-t border-gray-100">
+                                    {needLast4 && (
+                                        <div>
+                                            <label htmlFor="waiter-redeem-last4" className="block text-sm font-semibold text-[#1A181B]">Customer's mobile: last 4 digits</label>
+                                            <input id="waiter-redeem-last4" inputMode="numeric" autoComplete="off" maxLength={4} value={last4} onChange={e => setLast4(e.target.value)}
+                                                placeholder="••••" className="w-32 border border-gray-300 rounded-xl px-3 py-3 mt-1 font-mono text-lg tracking-widest" />
+                                            <p className="text-xs text-gray-500 mt-1">This offer is only for the customer it was sent to.</p>
+                                            {last4Err && <p role="alert" data-testid="last4-error" className="text-xs text-red-600 mt-1">{last4Err}</p>}
+                                        </div>
+                                    )}
                                     <div>
                                         <p className="block text-sm font-semibold text-[#1A181B] mb-2" id="waiter-guests-label">Guests</p>
                                         <div className="flex items-center gap-3" role="group" aria-labelledby="waiter-guests-label">

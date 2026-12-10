@@ -11,6 +11,11 @@ import { getSocket } from '../../utils/socket'
 import { useAdminPrefetch } from '../../hooks/queries/useAdminPrefetch'
 import { openUpgradePrompt } from '../../utils/upgradePromptBus'
 import { buildAdminNavItems } from '../../utils/adminNav'
+import { groupAdminNav, activeGroupId } from '../../utils/adminNavGroups'
+import { buildCommands, buildQuickActions, buildBreadcrumbs, pushRecentPath } from '../../utils/adminCommands'
+import CommandPalette from './components/CommandPalette'
+import QuickAddMenu from './components/QuickAddMenu'
+import Breadcrumbs from './components/Breadcrumbs'
 import InstallAppBanner from '../../Components/Common/InstallAppBanner'
 import TrialBanner from '../../Components/Common/TrialBanner'
 import UpgradeModal from '../../Components/Common/UpgradeModal'
@@ -58,14 +63,8 @@ const AdminLayoutInner = () => {
   const [cafeName, setCafeName] = useState('')
   const [logoUrl, setLogoUrl] = useState('')
   const profileRef = useRef(null)
-  // Horizontal scroll controls for the nav tab strip. On narrow screens
-  // the tab list overflows and previously could only be panned with
-  // touch/trackpad — admins on a small laptop couldn't reach the tail
-  // tabs. These arrows appear only when scrolling is actually possible
-  // in that direction.
-  const navScrollRef = useRef(null)
-  const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(false)
+  const [openGroup, setOpenGroup] = useState(null)
+  const navRef = useRef(null)
   // Prefetch the destination page's data on hover/focus — the click that
   // follows ~150ms later finds the cache already warm and renders instantly.
   const prefetchAdminPage = useAdminPrefetch()
@@ -129,9 +128,7 @@ const AdminLayoutInner = () => {
     { name: 'Wallet',     path: '/admin/wallet',    icon: 'fi fi-rr-wallet',             permission: null,           feature: 'walletLoyalty' },
     { name: 'Offers',     path: '/admin/offers',    icon: 'fi fi-rr-badge-percent',      permission: null,           feature: 'couponPromotions' },
     { name: 'Staff',      path: '/admin/staff',     icon: 'fi fi-rs-users',              permission: 'manageStaff',  feature: null },
-    { name: 'CRM',        path: '/admin/crm',       icon: 'fi fi-rr-circle-user',        permission: 'crm',          feature: 'crm' },
-    // Customer Follow-up: consented customers + consent capture. Shown with a PRO badge when the plan lacks the module.
-    { name: 'Customer Follow-up', path: '/admin/followup', icon: 'fi fi-rr-comment-alt', permission: 'followup', feature: 'customerFollowup' },
+    { name: 'Customers', path: '/admin/crm',       icon: 'fi fi-rr-circle-user',        permission: 'crm',          feature: 'crm' },
     { name: 'Inventory',  path: '/admin/inventory', icon: 'fi fi-rr-box',                permission: null,           feature: 'inventory' },
     { name: 'Bookings',   path: '/admin/bookings',  icon: 'fi fi-rr-calendar-check',     permission: 'reservation',  feature: 'advanceBookingTable' },
     // Incentives: hidden (not PRO-badged) when the plan lacks the module,
@@ -143,13 +140,13 @@ const AdminLayoutInner = () => {
     // Branch Admin has nothing to do here; the whole tab is hidden for them.
     { name: 'Branches',   path: '/admin/branches',  icon: 'fi fi-rr-building',           permission: null,           feature: 'multiBranch', ownerOnly: true },
     // Developers: API keys + webhooks, owner only; PRO badge when the plan lacks `publicApi`.
-    { name: 'Developers', path: '/admin/developers', icon: 'fi fi-rr-code',             permission: null,           feature: 'publicApi', ownerOnly: true },
+    { name: 'Integrations', path: '/admin/developers', icon: 'fi fi-rr-code',             permission: null,           feature: 'publicApi', ownerOnly: true },
     // Audit Log (task 2.1): admin and manager only (backend scopes managers to their own actions).
     { name: 'Audit Log',  path: '/admin/audit',     icon: 'fi fi-rr-document',           permission: null,           feature: null, roles: ['admin', 'manager'] },
     // Accounts (3B.3 / 3B.5): daily cash closing, supplier bills, simple ledger / P&L. Admin and manager only.
-    { name: 'Accounts',   path: '/admin/accounts',  icon: 'fi fi-rr-chart-pie',          permission: null,           feature: null, roles: ['admin', 'manager'] },
+    { name: 'Cash & books', path: '/admin/accounts',  icon: 'fi fi-rr-chart-pie',          permission: null,           feature: null, roles: ['admin', 'manager'] },
     // GST report, Tally export, emailed report schedules (export aids). Admin and manager only.
-    { name: 'Tax Reports', path: '/admin/reports/tax', icon: 'fi fi-rr-file-invoice',     permission: null,           feature: 'revenueAnalytics', hideWhenLocked: true, roles: ['admin', 'manager'] },
+    { name: 'GST reports', path: '/admin/reports/tax', icon: 'fi fi-rr-file-invoice',     permission: null,           feature: 'revenueAnalytics', hideWhenLocked: true, roles: ['admin', 'manager'] },
   ]
 
   const navItems = buildAdminNavItems(allNavItems, {
@@ -166,33 +163,48 @@ const AdminLayoutInner = () => {
     navigate('/admin/dashboard', { replace: true })
   }, [isCrossBranchReadOnly, location.pathname, navigate])
 
-  // Recompute whether the nav tab strip can scroll further left/right.
-  // Runs on mount, on every resize, on scroll, and whenever the nav
-  // item list changes (e.g. a permission-gated tab appears for a
-  // different role).
-  useEffect(() => {
-    const el = navScrollRef.current
-    if (!el) return
-    const updateScrollState = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = el
-      setCanScrollLeft(scrollLeft > 4)
-      setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 4)
-    }
-    updateScrollState()
-    el.addEventListener('scroll', updateScrollState, { passive: true })
-    window.addEventListener('resize', updateScrollState)
-    return () => {
-      el.removeEventListener('scroll', updateScrollState)
-      window.removeEventListener('resize', updateScrollState)
-    }
-  }, [navItems.length])
+  const { groups: navGroups, locked: lockedItems } = groupAdminNav(navItems)
+  const currentGroupId = activeGroupId(navGroups, location.pathname)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const commands = buildCommands(navItems, navGroups)
+  const quickActions = buildQuickActions(navItems)
+  const breadcrumbs = buildBreadcrumbs(navGroups, location.pathname)
 
-  const scrollNav = (direction) => {
-    const el = navScrollRef.current
-    if (!el) return
-    const amount = Math.max(160, Math.round(el.clientWidth * 0.6))
-    el.scrollBy({ left: direction === 'left' ? -amount : amount, behavior: 'smooth' })
+  const goTo = (c) => {
+    if (c.locked) {
+      openUpgradePrompt({ feature: c.feature, currentPlan: tenant?.planName, role: user?.role })
+      return
+    }
+    navigate(c.path)
   }
+
+  // Remember visited admin pages for the palette's "Recent" list.
+  useEffect(() => {
+    const hit = navItems.find(i => !i.locked && (location.pathname === i.path || location.pathname.startsWith(i.path + '/')))
+    if (hit) pushRecentPath(hit.path)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen(o => !o)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  useEffect(() => {
+    if (!openGroup) return
+    const onDown = (e) => { if (navRef.current && !navRef.current.contains(e.target)) setOpenGroup(null) }
+    const onKey = (e) => { if (e.key === 'Escape') setOpenGroup(null) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [openGroup])
+  useEffect(() => { setOpenGroup(null) }, [location.pathname])
 
   const userName = user?.name || 'Admin'
   const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=FE8301&color=fff`
@@ -203,8 +215,8 @@ const AdminLayoutInner = () => {
     <div data-admin-layout className="min-h-screen w-full bg-[#FAF5F0] flex flex-col font-manrope text-gray-800">
       {/* Top Header */}
       <header className="bg-white pt-[14px] pb-[10px] relative z-50">
-        <div className="w-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center">
-          <div className="flex items-center gap-3">
+        <div className="w-full max-w-[1920px] mx-auto px-4 md:px-6 flex justify-between items-center gap-2">
+          <div className="flex items-center gap-3 min-w-0">
             {cafeLogoUrl && (
               <img
                 src={cafeLogoUrl}
@@ -214,10 +226,10 @@ const AdminLayoutInner = () => {
                 // the actual artwork). Tall height + generous max-width
                 // so wordmarks ("BESTO DINE") stay legible and square
                 // crests still look proportionate via object-contain.
-                className="h-14 md:h-16 w-auto max-w-[220px] object-contain"
+                className="h-10 md:h-16 w-auto max-w-[120px] md:max-w-[220px] object-contain shrink-0"
               />
             )}
-            <div>
+            <div className="min-w-0 hidden sm:block">
               {/* Header label
                 * --------------
                 * Branch-pinned admin (e.g. "FC Road 2" under "Hotel Tip Top"):
@@ -227,7 +239,7 @@ const AdminLayoutInner = () => {
                 * or the tenant name as fallback, so we still get a sensible
                 * value when Settings hasn't loaded yet.
                 */}
-              <h1 className="text-[20px] leading-[28px] font-semibold text-gray-900 tracking-tight">
+              <h1 className="text-[16px] md:text-[20px] leading-[24px] md:leading-[28px] truncate font-semibold text-gray-900 tracking-tight">
                 {(() => {
                   const brand = tenant?.name?.trim();
                   const branchLabel = (user?.branch?.displayLabel || user?.branch?.name || cafeName || '').trim();
@@ -249,7 +261,19 @@ const AdminLayoutInner = () => {
               specifically, so the default (no switcher = unfiltered)
               showed every branch's data merged together. */}
           <BranchSwitcher />
-          <div className="flex items-center gap-[16px]">
+          <div className="flex items-center gap-2 md:gap-[16px]">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Search pages (Ctrl+K)"
+              title="Search pages (Ctrl+K)"
+              className="flex items-center justify-center gap-2 h-10 min-w-[40px] px-2.5 md:px-3 rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:text-[#3B2A1A] text-[13px] font-[600] font-manrope transition-colors"
+            >
+              <i className="fi fi-rr-search text-[16px] flex" />
+              <span className="hidden lg:inline">Search</span>
+              <kbd className="hidden lg:inline text-[10px] font-[700] border border-[#E5E0D8] rounded-md px-1.5 py-0.5">Ctrl K</kbd>
+            </button>
+            <QuickAddMenu actions={quickActions} onSelect={goTo} />
             {/* Phase 5 step 4 — self-service subscription / upgrade page.
                 Owner-only (tenant admin with no branch pin). The backend
                 adminExclusive middleware on /tenant-billing/* is the
@@ -334,88 +358,107 @@ const AdminLayoutInner = () => {
       </header>
 
       {/* Navigation Bar */}
-      <nav className="bg-white shadow-[0px_2px_8px_0px_#00000014] sticky top-0 z-40">
-        {/* Left scroll arrow — sits on a solid-white fade so tabs
-            scrolling underneath are masked instead of overlapping. */}
-        {canScrollLeft && (
-          <button
-            type="button"
-            onClick={() => scrollNav('left')}
-            aria-label="Scroll tabs left"
-            className="absolute left-0 top-0 bottom-[3px] z-20 flex items-center justify-start pl-2 pr-6 bg-gradient-to-r from-white via-white to-transparent text-[#FE8301] hover:text-[#e57400] active:scale-95 transition-all"
-          >
-            <i className="fi fi-rr-arrow-left text-[22px] flex" />
-          </button>
-        )}
-        {/* Right scroll arrow — same white-fade mask, mirrored. */}
-        {canScrollRight && (
-          <button
-            type="button"
-            onClick={() => scrollNav('right')}
-            aria-label="Scroll tabs right"
-            className="absolute right-0 top-0 bottom-[3px] z-20 flex items-center justify-end pr-2 pl-6 bg-gradient-to-l from-white via-white to-transparent text-[#FE8301] hover:text-[#e57400] active:scale-95 transition-all"
-          >
-            <i className="fi fi-rr-arrow-right text-[22px] flex" />
-          </button>
-        )}
-        <div ref={navScrollRef} className="w-full max-w-[1920px] mx-auto px-4 md:px-6 overflow-x-auto no-scrollbar scroll-smooth">
-          <ul className="flex items-center justify-start md:justify-center min-w-max mx-auto border-b border-gray-100">
-            {navItems.map((item) => {
-              // Locked features stay visible but cannot be navigated to —
-              // clicking opens the upgrade prompt that names the module and
-              // the current plan. The matching backend route returns 403 with
-              // FEATURE_LOCKED, so this is purely a UX shortcut.
-              if (item.locked) {
-                return (
-                  <li key={item.name}>
+      <nav className="bg-white border-b border-[#E5E0D8] sticky top-0 z-40" ref={navRef}>
+        <div className="w-full max-w-[1920px] mx-auto px-4 md:px-6 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <ul className="flex items-center gap-10 min-w-max">
+            {navGroups.map((g) => {
+              const active = g.id === currentGroupId
+              const multi = g.items.length > 1
+              const here = multi && active ? g.items.find(i => location.pathname === i.path || location.pathname.startsWith(i.path + '/')) : null
+              const cls = `relative flex items-center gap-2 h-12 text-[13px] font-[700] font-manrope whitespace-nowrap transition-colors ${active ? 'text-[#D96C00]' : 'text-[#8F6F50] hover:text-[#3B2A1A]'}`
+              const underline = active ? <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#FE8301]" /> : null
+              return (
+                <li key={g.id}>
+                  {multi ? (
                     <button
                       type="button"
-                      onClick={() => openUpgradePrompt({
-                        feature: item.feature,
-                        currentPlan: tenant?.planName,
-                        role: user?.role,
-                      })}
-                      className="flex items-center justify-center gap-2 h-[44px] px-6 text-[14px] leading-[20px] font-[600] tracking-normal font-manrope font-semibold transition-all relative whitespace-nowrap w-full group cursor-not-allowed text-gray-400 hover:text-gray-500 hover:bg-gray-50"
+                      aria-haspopup="menu"
+                      aria-expanded={openGroup?.id === g.id}
+                      onClick={(e) => {
+                        const r = e.currentTarget.getBoundingClientRect()
+                        setOpenGroup(o => (o?.id === g.id ? null : { id: g.id, left: Math.max(8, Math.min(r.left, window.innerWidth - 248)), top: r.bottom + 4 }))
+                      }}
+                      className={cls}
                     >
-                      <i className={`${item.icon} text-[20px]`}></i>
-                      {item.name}
-                      <span className="ml-1 text-[9px] font-bold tracking-wider px-1.5 py-[1px] rounded-full bg-gray-100 text-gray-500 uppercase">
-                        Pro
-                      </span>
+                      <i className={`${g.icon} text-[15px] flex`}></i>
+                      {g.label}
+                      {here && <span className="font-[600] text-[#8F6F50]">· {here.name}</span>}
+                      <i className={`fi fi-rr-angle-small-down text-[14px] flex transition-transform ${openGroup?.id === g.id ? 'rotate-180' : ''}`}></i>
+                      {underline}
                     </button>
-                  </li>
-                )
-              }
-
-              return (
-                <li key={item.name}>
-                  <NavLink
-                    to={item.path}
-                    onMouseEnter={() => prefetchAdminPage(item.path)}
-                    onFocus={() => prefetchAdminPage(item.path)}
-                    className={({ isActive }) => `
-                      flex items-center justify-center gap-2 h-[44px] px-6 text-[14px] leading-[20px] font-[600] tracking-normal font-manrope font-semibold transition-all relative whitespace-nowrap w-full group hover:bg-[#FFF3E6]
-                      ${isActive ? '!text-[#FE8301]' : 'text-gray-500 hover:text-[#FE8301]'}
-                    `}
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <i className={`${item.icon} text-[20px] ${isActive ? 'font-bold' : ''}`}></i>
-                        {item.name}
-                        {isActive && (
-                          <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#FE8301]"></span>
-                        )}
-                        {!isActive && (
-                          <span className="absolute bottom-0 left-0 w-full h-[3px] bg-transparent transition-colors"></span>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
+                  ) : (
+                    <NavLink
+                      to={g.items[0].path}
+                      onMouseEnter={() => prefetchAdminPage(g.items[0].path)}
+                      onFocus={() => prefetchAdminPage(g.items[0].path)}
+                      className={cls}
+                    >
+                      <i className={`${g.icon} text-[15px] flex`}></i>
+                      {g.label}
+                      {underline}
+                    </NavLink>
+                  )}
                 </li>
               )
             })}
           </ul>
+          {lockedItems.length > 0 && (
+            <div className="ml-auto shrink-0">
+              <button
+                type="button"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  setOpenGroup(o => (o?.id === '__more' ? null : { id: '__more', left: Math.max(8, Math.min(r.right - 240, window.innerWidth - 248)), top: r.bottom + 4 }))
+                }}
+                className="flex items-center gap-2 h-12 text-[13px] font-[700] font-manrope text-[#8F6F50] hover:text-[#3B2A1A] whitespace-nowrap"
+              >
+                <i className="fi fi-rr-apps text-[14px] flex"></i>
+                More features
+                <span className="text-[10px] font-[700] px-1.5 rounded-full border border-[#D0D5DD]">{lockedItems.length}</span>
+              </button>
+            </div>
+          )}
         </div>
+        {openGroup && (
+          <div
+            role="menu"
+            className="fixed w-[240px] bg-white rounded-[20px] border border-[#E5E0D8] z-50 overflow-hidden py-1"
+            style={{ left: openGroup.left, top: openGroup.top }}
+          >
+            {openGroup.id === '__more' ? (
+              <>
+                <p className="px-5 pt-3 pb-1 text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50]">Not in your plan</p>
+                {lockedItems.map((item) => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setOpenGroup(null); openUpgradePrompt({ feature: item.feature, currentPlan: tenant?.planName, role: user?.role }) }}
+                    className="w-full flex items-center gap-3 px-5 py-2.5 text-left text-[13px] font-[600] font-manrope text-[#8F6F50] hover:text-[#3B2A1A] hover:shadow-[inset_3px_0_0_#FE8301] transition"
+                  >
+                    <i className={`${item.icon} text-[15px] flex`}></i>
+                    <span className="flex-1">{item.name}</span>
+                    <span className="text-[9px] font-[700] tracking-wider px-1.5 py-[1px] rounded-full border border-[#D0D5DD] uppercase">Pro</span>
+                  </button>
+                ))}
+              </>
+            ) : (
+              (navGroups.find(g => g.id === openGroup.id)?.items || []).map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  role="menuitem"
+                  onMouseEnter={() => prefetchAdminPage(item.path)}
+                  onClick={() => setOpenGroup(null)}
+                  className={({ isActive }) => `flex items-center gap-3 px-5 py-2.5 text-[13px] font-[600] font-manrope transition hover:shadow-[inset_3px_0_0_#FE8301] ${isActive ? 'text-[#D96C00]' : 'text-[#8F6F50] hover:text-[#3B2A1A]'}`}
+                >
+                  <i className={`${item.icon} text-[15px] flex`}></i>
+                  {item.name}
+                </NavLink>
+              ))
+            )}
+          </div>
+        )}
       </nav>
 
       {/* Cross-branch read-only banner — only when tenant owner is
@@ -442,9 +485,16 @@ const AdminLayoutInner = () => {
         <TrialBanner />
         <UpgradeModal />
         <InstallAppBanner className="mb-4" />
+        <Breadcrumbs crumbs={breadcrumbs} />
         <Outlet />
       </main>
 
+      <CommandPalette
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        commands={commands}
+        onSelect={goTo}
+      />
       <NotificationModal
         isOpen={isNotificationOpen}
         onClose={() => setIsNotificationOpen(false)}

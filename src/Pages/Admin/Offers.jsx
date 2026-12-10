@@ -10,6 +10,7 @@ import CreateOfferModal from './components/CreateOfferModal'
 import ConfirmModal from './components/ConfirmModal'
 import { couponBadgeLabel } from '../../utils/couponStatus'
 import { SkeletonRows } from '../../Components/Common/Skeleton'
+import PageHeader from './components/PageHeader'
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Helpers
@@ -24,9 +25,9 @@ const deriveStatus = (coupon) => {
 }
 
 const getStatusStyle = (status) => {
-    if (status === 'Active')    return 'border-[#22C55E] text-[#22C55E] bg-[#F0FDF4]'
-    if (status === 'Scheduled') return 'border-[#3B82F6] text-[#3B82F6] bg-[#EFF6FF]'
-    return 'border-gray-400 text-gray-500 bg-gray-50'
+    if (status === 'Active')    return 'border-[#22C55E] text-[#16A34A]'
+    if (status === 'Scheduled') return 'border-[#3B82F6] text-[#2563EB]'
+    return 'border-gray-400 text-gray-500'
 }
 
 // ADM-064 — bidirectional mapping between the UI "Applicable On" dropdown
@@ -364,69 +365,70 @@ const Offers = () => {
         <div className="h-full flex flex-col p-6 overflow-y-auto font-manrope">
 
             {/* Header */}
-            <div className="flex justify-between items-center mb-6">
-                <div>
-                    <h1 className="font-bold text-[20px] leading-[26px] text-[#1A181B] font-manrope">Offers & Promotions</h1>
-                    <p className="font-semibold text-[16px] leading-[22px] text-[#645E66] mt-1 font-manrope">Create and manage special offers and discounts</p>
-                </div>
-                <div className="flex items-center gap-2">
+            <PageHeader
+                title="Offers & Promotions"
+                subtitle="Create and manage special offers and discounts"
+                actions={(<>
                     <button
                         onClick={fetchCoupons}
                         disabled={loading}
                         title="Refresh offers"
-                        className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-600 rounded-xl text-[14px] font-semibold border border-gray-200 hover:bg-gray-50 transition-colors shadow-sm disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#8F6F50] rounded-full text-[14px] font-semibold border border-[#E5E0D8] hover:border-[#3B2A1A] hover:text-[#3B2A1A] transition-colors disabled:opacity-50"
                     >
                         <RefreshCw size={16} className={loading ? 'animate-spin' : ''} strokeWidth={2.5} />
                         Refresh
                     </button>
                     <button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-xl text-[14px] font-semibold border border-[#FE8301] hover:bg-orange-600 transition-colors shadow-sm"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-full text-[14px] font-bold hover:bg-[#e07400] transition-colors"
                     >
                         <Plus size={18} strokeWidth={2.5} />
                         Add Offer
                     </button>
-                </div>
-            </div>
+                </>)}
+            />
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-4 gap-4 mb-6">
-                {stats.map((stat) => (
+            {/* Stats: one ledger card */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 mb-5 bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden">
+                {stats.map((stat, i) => (
                     <div
                         key={stat.label}
-                        className={`p-5 bg-white rounded-[16px] border border-gray-100 shadow-sm transition-all flex items-center justify-between ${stat.clickable ? 'cursor-pointer hover:border-[#FE8301] hover:shadow-md' : ''}`}
+                        className={`p-5 flex items-center justify-between gap-2 border-[#E5E0D8] ${i > 0 ? 'lg:border-l' : ''} ${i % 2 === 1 ? 'border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''} ${stat.clickable ? 'cursor-pointer hover:shadow-[inset_0_-3px_0_#FE8301] transition-shadow' : ''}`}
                         onClick={() => stat.clickable && navigate(stat.route)}
                     >
                         <div>
-                            <p className="text-[13px] font-medium text-gray-500 mb-2">{stat.label}</p>
-                            <span className="text-[22px] font-bold text-[#1A181B]">{stat.value}</span>
+                            <p className="text-[12px] font-[700] text-[#8F6F50] mb-1">{stat.label}</p>
+                            <span className="text-[22px] leading-[28px] font-[800] text-[#1A181B] tabular-nums">{stat.value}</span>
                         </div>
-                        {stat.clickable && <ChevronRight size={22} className="text-gray-400 shrink-0" strokeWidth={2.5} />}
+                        {stat.clickable && <ChevronRight size={20} className="text-[#8F6F50] shrink-0" strokeWidth={2.5} />}
                     </div>
                 ))}
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-2.5 mb-6">
-                {['All', 'Active', 'Scheduled', 'Expired'].map(tab => (
-                    <button
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={`px-6 py-2 rounded-full text-[14px] transition-colors border ${activeTab === tab
-                            ? 'bg-white text-[#9333EA] border-[#9333EA] font-semibold'
-                            : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50 font-medium'
-                        }`}
-                    >
-                        {tab}
-                    </button>
-                ))}
+            <div className="flex flex-wrap gap-2 mb-5">
+                {['All', 'Active', 'Scheduled', 'Expired'].map(tab => {
+                    const n = tab === 'All' ? coupons.length : coupons.filter(c => deriveStatus(c) === tab).length
+                    return (
+                        <button
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
+                            className={`px-5 py-2 rounded-full text-[14px] transition-colors border bg-white ${activeTab === tab
+                                ? 'text-[#D96C00] border-[#D96C00] font-bold'
+                                : 'text-[#8F6F50] border-[#E5E0D8] hover:border-[#8F6F50] font-semibold'
+                            }`}
+                        >
+                            {tab} <span className="tabular-nums opacity-70">({n})</span>
+                        </button>
+                    )
+                })}
             </div>
 
-            {/* Offers Grid */}
+            {/* Offers: each one is a coupon ticket */}
             {loading ? (
                 <SkeletonRows count={6} className="px-4" />
             ) : filteredCoupons.length === 0 ? (
-                <div className="flex-1 flex flex-col items-center justify-center text-gray-400 gap-3">
+                <div className="flex-1 flex flex-col items-center justify-center text-[#8F6F50] gap-3">
                     <p className="text-[16px] font-semibold">No offers found</p>
                     <p className="text-[13px] text-center max-w-105">
                         {activeTab !== 'All' && coupons.length > 0
@@ -438,7 +440,7 @@ const Offers = () => {
                     {coupons.length === 0 && (
                         <button
                             onClick={fetchCoupons}
-                            className="flex items-center gap-2 px-4 py-2 bg-white text-[#FE8301] rounded-lg text-[13px] font-semibold border border-[#FE8301] hover:bg-orange-50 transition-colors mt-1"
+                            className="flex items-center gap-2 px-4 py-2 bg-white text-[#D96C00] rounded-full text-[13px] font-semibold border border-[#D96C00] hover:border-[#3B2A1A] hover:text-[#3B2A1A] transition-colors mt-1"
                         >
                             <RefreshCw size={14} strokeWidth={2.5} />
                             Refresh
@@ -446,16 +448,15 @@ const Offers = () => {
                     )}
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">
                     {filteredCoupons.map((coupon) => {
                         const status = deriveStatus(coupon)
                         // A switched-off coupon keeps its date status (the tabs use it),
                         // but its badge must not claim it is live.
                         const badgeLabel = couponBadgeLabel(coupon, status)
 
-                        const discountDisplay = coupon.discountType === 'percentage'
-                            ? `${coupon.discountValue}% off`
-                            : `₹${coupon.discountValue} off`
+                        const isPct = coupon.discountType === 'percentage'
+                        const bigValue = isPct ? `${coupon.discountValue}%` : `₹${coupon.discountValue}`
 
                         const timings = coupon.startTime && coupon.endTime
                             ? `${coupon.startTime} – ${coupon.endTime}`
@@ -470,114 +471,101 @@ const Offers = () => {
                             ? Math.min((coupon.usageCount / coupon.usageLimit) * 100, 100)
                             : 0
 
+                        const isExpired = status === 'Expired'
+                        const on = coupon.isActive && !isExpired
+
                         return (
-                            <div key={coupon._id} className="bg-white rounded-[20px] border border-gray-100 p-5 shadow-sm flex flex-col">
-
-                                {/* Card Header */}
-                                <div className="flex justify-between items-start mb-3">
-                                    <div className="flex-1 min-w-0 mr-3">
-                                        <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-                                            <h3 className="text-[18px] font-bold text-[#1A181B]">{coupon.title}</h3>
-                                            <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusStyle(badgeLabel)}`}>
-                                                {badgeLabel}
-                                            </span>
-                                        </div>
-                                        <p className="text-[13px] font-medium text-gray-400 line-clamp-1">{coupon.description}</p>
-                                    </div>
-                                    <div className="flex items-center gap-3 shrink-0">
-                                        <button
-                                            onClick={() => setEditTarget(coupon)}
-                                            className="text-gray-400 hover:text-[#FE8301] transition-colors"
-                                            title="Edit offer"
-                                        >
-                                            <Edit2 size={18} strokeWidth={2} />
-                                        </button>
-                                        <button
-                                            onClick={() => setDeleteTarget(coupon)}
-                                            className="text-gray-400 hover:text-[#EF4444] transition-colors"
-                                            title="Delete offer"
-                                        >
-                                            <Trash2 size={18} strokeWidth={2} />
-                                        </button>
-                                        {/* Toggle — an expired offer can't meaningfully be "on":
-                                            its date window has closed, so the backend won't apply
-                                            it regardless of isActive. We therefore render it OFF +
-                                            disabled the moment it expires (re-derived from dates on
-                                            every render, so it flips in real time without mutating
-                                            isActive in the DB). To revive an expired offer, extend
-                                            its Valid Till date via Edit — not this switch. */}
-                                        {(() => {
-                                            const isExpired = status === 'Expired'
-                                            const on = coupon.isActive && !isExpired
-                                            return (
-                                                <button
-                                                    onClick={() => { if (!isExpired) handleToggle(coupon) }}
-                                                    disabled={isExpired}
-                                                    className={`w-[36px] h-[20px] rounded-full relative transition-colors duration-300 ${on ? 'bg-[#22C55E]' : 'bg-gray-300'} ${isExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                                    title={isExpired
-                                                        ? 'Offer expired — extend the Valid Till date to re-enable'
-                                                        : (coupon.isActive ? 'Disable offer' : 'Enable offer')}
-                                                >
-                                                    <div className={`absolute top-[2px] left-[2px] w-[16px] h-[16px] bg-white rounded-full transition-transform duration-300 shadow-sm ${on ? 'translate-x-[16px]' : 'translate-x-0'}`} />
-                                                </button>
-                                            )
-                                        })()}
-                                    </div>
-                                </div>
-
-                                {/* Promo Box */}
-                                <div className="bg-[#FFFAEB] border border-[#FDE68A] rounded-xl p-3 mb-5 flex justify-between items-center">
+                            <div key={coupon._id} className={`relative overflow-hidden bg-white rounded-[24px] border border-[#E5E0D8] flex flex-col sm:flex-row transition-colors hover:border-[#3B2A1A] ${isExpired ? 'opacity-75' : ''}`}>
+                                {/* Stub: the discount */}
+                                <div className="sm:w-[104px] shrink-0 p-3 flex sm:flex-col items-center sm:items-start justify-between sm:justify-center gap-2 border-b-2 sm:border-b-0 sm:border-r-2 border-dashed border-[#E5E0D8]">
                                     <div>
-                                        <p className="text-[11px] text-[#D97706] font-semibold mb-0.5">Promo Code</p>
-                                        <p className="text-[14px] font-bold text-[#1A181B] uppercase">{coupon.code}</p>
+                                        <p className="text-[22px] leading-[26px] font-[800] text-[#3B2A1A] tabular-nums">{bigValue}</p>
+                                        <p className="text-[10px] font-[800] uppercase tracking-wide text-[#D96C00]">off</p>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="text-[11px] text-[#D97706] font-semibold mb-0.5">Discount</p>
-                                        <p className="text-[14px] font-bold text-[#1A181B]">{discountDisplay}</p>
-                                    </div>
+                                    <span className={`px-2 py-px rounded-full text-[10px] font-semibold border ${getStatusStyle(badgeLabel)}`}>
+                                        {badgeLabel}
+                                    </span>
                                 </div>
+                                {/* Perforation notches, matching the page background */}
+                                <span className="hidden sm:block absolute left-[104px] -top-2.5 w-5 h-5 -translate-x-1/2 rounded-full bg-[#FAF5F0] border border-[#E5E0D8]" aria-hidden="true" />
+                                <span className="hidden sm:block absolute left-[104px] -bottom-2.5 w-5 h-5 -translate-x-1/2 rounded-full bg-[#FAF5F0] border border-[#E5E0D8]" aria-hidden="true" />
 
-                                {/* Details — all labels and values are correctly matched */}
-                                <div className="space-y-3.5 mb-6">
-                                    <div className="flex justify-between items-center text-[13px]">
-                                        <span className="text-gray-500 font-medium">Min. Order:</span>
-                                        <span className="font-semibold text-[#1A181B]">₹{coupon.minOrderValue}</span>
+                                {/* Body */}
+                                <div className="flex-1 min-w-0 p-3.5 flex flex-col gap-2.5">
+                                    <div className="flex justify-between items-start gap-3">
+                                        <div className="min-w-0">
+                                            <h3 className="text-[15px] font-bold text-[#1A181B] truncate">{coupon.title}</h3>
+                                            <p className="text-[12px] font-medium text-[#8F6F50] line-clamp-1">{coupon.description}</p>
+                                        </div>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                                onClick={() => setEditTarget(coupon)}
+                                                className="w-7 h-7 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] hover:text-[#3B2A1A] transition-colors"
+                                                title="Edit offer"
+                                            >
+                                                <Edit2 size={13} strokeWidth={2} />
+                                            </button>
+                                            <button
+                                                onClick={() => setDeleteTarget(coupon)}
+                                                className="w-7 h-7 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#EF4444] hover:text-[#EF4444] transition-colors"
+                                                title="Delete offer"
+                                            >
+                                                <Trash2 size={13} strokeWidth={2} />
+                                            </button>
+                                            {/* Toggle — an expired offer can't meaningfully be "on":
+                                                its date window has closed, so the backend won't apply
+                                                it regardless of isActive. We therefore render it OFF +
+                                                disabled the moment it expires (re-derived from dates on
+                                                every render, so it flips in real time without mutating
+                                                isActive in the DB). To revive an expired offer, extend
+                                                its Valid Till date via Edit — not this switch. */}
+                                            <button
+                                                onClick={() => { if (!isExpired) handleToggle(coupon) }}
+                                                disabled={isExpired}
+                                                className={`w-[36px] h-[20px] rounded-full relative transition-colors duration-300 ${on ? 'bg-[#22C55E]' : 'bg-gray-300'} ${isExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                title={isExpired
+                                                    ? 'Offer expired — extend the Valid Till date to re-enable'
+                                                    : (coupon.isActive ? 'Disable offer' : 'Enable offer')}
+                                            >
+                                                <div className={`absolute top-[2px] left-[2px] w-[16px] h-[16px] bg-white rounded-full transition-transform duration-300 ${on ? 'translate-x-[16px]' : 'translate-x-0'}`} />
+                                            </button>
+                                        </div>
                                     </div>
-                                    <div className="flex justify-between items-center text-[13px]">
-                                        <span className="text-gray-500 font-medium">Max. Discount:</span>
-                                        <span className="font-semibold text-[#1A181B]">
-                                            {coupon.maxDiscountAmount > 0 ? `₹${coupon.maxDiscountAmount}` : '—'}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between items-center text-[13px]">
-                                        <span className="text-gray-500 font-medium">Applicable On:</span>
-                                        <span className="font-semibold text-[#1A181B]">
-                                            {coupon.couponCategory === 'all' ? 'All Items' : 'Specific Items'}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between items-center text-[13px]">
-                                        <span className="text-gray-500 font-medium">Timings:</span>
-                                        <span className="font-semibold text-[#1A181B]">{timings}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-[13px] text-gray-500 pt-0.5">
-                                        <Calendar size={15} />
-                                        <span className="font-medium">Valid: {validityDisplay}</span>
-                                    </div>
-                                </div>
 
-                                {/* Usage Progress */}
-                                <div className="mt-auto">
-                                    <div className="flex justify-between items-center text-[12px] mb-2">
-                                        <span className="text-gray-500 font-medium">Usage</span>
-                                        <span className="text-gray-500 text-[11px] font-semibold">
-                                            {coupon.usageCount} / {coupon.usageLimit}
-                                        </span>
+                                    {/* Promo code */}
+                                    <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-[#D9CDBD] px-3 py-1.5">
+                                        <p className="text-[11px] text-[#8F6F50] font-[700] uppercase tracking-wide">Promo code</p>
+                                        <p className="text-[13px] font-[800] text-[#1A181B] uppercase tracking-[0.1em]">{coupon.code}</p>
                                     </div>
-                                    <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                                        <div
-                                            className="h-full bg-[#FE8301] rounded-full transition-all"
-                                            style={{ width: `${usagePercent}%` }}
-                                        />
+
+                                    {/* Details */}
+                                    <div className="grid grid-cols-4 gap-x-3 text-[12px]">
+                                        <div>
+                                            <p className="text-[10px] font-[700] text-[#8F6F50] truncate">Min order</p>
+                                            <p className="font-semibold text-[#1A181B] truncate">₹{coupon.minOrderValue}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] font-[700] text-[#8F6F50] truncate">Max off</p>
+                                            <p className="font-semibold text-[#1A181B] truncate">{coupon.maxDiscountAmount > 0 ? `₹${coupon.maxDiscountAmount}` : '—'}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] font-[700] text-[#8F6F50] truncate">Applies to</p>
+                                            <p className="font-semibold text-[#1A181B] truncate">{coupon.couponCategory === 'all' ? 'All Items' : 'Specific'}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-[10px] font-[700] text-[#8F6F50] truncate">Timings</p>
+                                            <p className="font-semibold text-[#1A181B] truncate">{timings}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-auto pt-2 border-t border-dashed border-[#E5E0D8]">
+                                        <div className="flex justify-between items-center text-[11px] mb-1">
+                                            <span className="flex items-center gap-1.5 text-[#8F6F50] font-medium"><Calendar size={13} />{validityDisplay}</span>
+                                            <span className="text-[#8F6F50] font-[700] tabular-nums">{coupon.usageCount} / {coupon.usageLimit} used</span>
+                                        </div>
+                                        <div className="h-1.5 w-full border border-[#E5E0D8] rounded-full overflow-hidden">
+                                            <div className="h-full bg-[#FE8301] rounded-full transition-all" style={{ width: `${usagePercent}%` }} />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -619,7 +607,7 @@ const Offers = () => {
                         <button onClick={() => setDeactivationNotice(null)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors">
                             <X size={20} />
                         </button>
-                        <div className="size-14 rounded-full bg-yellow-50 flex items-center justify-center">
+                        <div className="size-14 rounded-full border-2 border-yellow-400 flex items-center justify-center">
                             <AlertTriangle size={28} className="text-yellow-500" strokeWidth={2} />
                         </div>
                         <div className="text-center px-2">
@@ -640,7 +628,7 @@ const Offers = () => {
                         <button onClick={() => setActivationSuccess(null)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors">
                             <X size={20} />
                         </button>
-                        <div className="size-14 rounded-full bg-green-50 flex items-center justify-center">
+                        <div className="size-14 rounded-full border-2 border-green-400 flex items-center justify-center">
                             <CheckCircle2 size={28} className="text-green-500" strokeWidth={2} />
                         </div>
                         <div className="text-center px-2">

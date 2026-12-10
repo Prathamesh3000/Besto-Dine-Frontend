@@ -6,6 +6,7 @@ import { useAdminBranch } from '../../Context/AdminBranchContext'
 import { FeatureLockedScreen } from '../../Components/RequireFeature'
 import IncentiveCampaigns from './components/IncentiveCampaigns'
 import IncentiveReport from './components/IncentiveReport'
+import PageHeader from './components/PageHeader'
 
 const TABS = [
     { id: 'campaigns', label: 'Campaigns' },
@@ -48,20 +49,20 @@ export default function Incentives() {
 
     if (!allowed) {
         return (
-            <div className="p-8 text-center text-gray-600" data-testid="inc-no-permission">
+            <div className="p-8 text-center text-[#8F6F50]" data-testid="inc-no-permission">
                 You do not have permission to view incentives. Ask an admin to grant the Staff Incentives permission.
             </div>
         )
     }
 
     return (
-        <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-6 font-manrope">
-            <h1 className="text-[22px] font-bold text-[#1A181B]">Staff Incentives</h1>
-            <p className="text-[13px] text-gray-500 mb-5">
-                Reward captains and waiters for selling chosen items. An incentive is earned once the item is served and the order is paid.
-            </p>
+        <div className="w-full py-1 font-manrope">
+            <PageHeader
+                title="Staff Incentives"
+                subtitle="Reward captains and waiters for selling chosen items. An incentive is earned once the item is served and the order is paid."
+            />
 
-            <div className="flex gap-2 border-b border-gray-200 mb-5" role="tablist">
+            <div className="flex gap-2 mb-5" role="tablist">
                 {TABS.map(t => (
                     <button
                         key={t.id}
@@ -69,7 +70,7 @@ export default function Incentives() {
                         role="tab"
                         aria-selected={tab === t.id}
                         onClick={() => setTab(t.id)}
-                        className={`px-4 py-2 text-[14px] font-semibold border-b-2 -mb-px ${tab === t.id ? 'border-[#FE8301] text-[#FE8301]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+                        className={`px-4 py-1.5 text-[13px] font-[700] rounded-full border ${tab === t.id ? 'border-[#D96C00] text-[#D96C00] bg-white' : 'border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
                     >
                         {t.label}
                     </button>

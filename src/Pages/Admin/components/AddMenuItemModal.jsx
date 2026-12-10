@@ -270,7 +270,11 @@ const AddMenuItemModal = ({ onClose, editItem, onRefresh }) => {
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
-        const val = type === 'checkbox' ? checked : (type === 'number' ? (value === '' ? 0 : Number(value)) : value);
+        // basePrice keeps what the user typed (so it can be emptied and "12." / "12.5"
+        // can be entered); it is converted with Number() on validate / save.
+        const val = type === 'checkbox' ? checked
+            : (name === 'basePrice' ? value
+                : (type === 'number' ? (value === '' ? 0 : Number(value)) : value));
 
         if (name.includes('.')) {
             const [parent, child] = name.split('.');

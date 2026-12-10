@@ -17,7 +17,7 @@ const mkV = (over = {}) => ({
   id: 'v1', code: 'ABCD-2345', state: 'redeemable', canRedeem: true, refusal: null,
   offer: { id: 'o1', title: 'Free dessert', description: 'One dessert per table', occasion: 'birthday',
     validFrom: '2026-12-01T12:00:00Z', validTo: '2026-12-31T12:00:00Z', terms: { minGuests: 2, daysOfWeek: [5, 6, 0], note: 'Dine in only' } },
-  customer: { firstName: 'Asha' }, issuedAt: '2026-11-30T10:00:00Z', redeemedAt: null, redeemedBy: null, guests: null, note: null, ...over,
+  customer: { firstName: 'Asha', lastDigitsRequired: false }, issuedAt: '2026-11-30T10:00:00Z', redeemedAt: null, redeemedBy: null, guests: null, note: null, ...over,
 })
 const ok = (v) => ({ data: { success: true, voucher: v } })
 const fail = (status, data) => Object.assign(new Error('x'), { response: { status, data: { success: false, ...data } } })
@@ -64,16 +64,16 @@ describe('Redeem tab - lookup', () => {
     expect(followupAPI.lookupVoucher).toHaveBeenCalledTimes(1)
   })
 
-  test('card shows offer, validity, terms in words, first name only, and no phone', async () => {
-    followupAPI.lookupVoucher.mockResolvedValue(ok(mkV({ customer: { firstName: 'Asha', name: 'Asha Verma', phone: '+919876543210' } })))
+  test('card shows offer, validity, terms in words, the customer name, and no phone', async () => {
+    followupAPI.lookupVoucher.mockResolvedValue(ok(mkV({ customer: { firstName: 'Asha', name: 'Asha Verma', phone: '+919876543210', lastDigitsRequired: false } })))
     const { container } = render(<RedeemTab />)
     await lookup()
     expect(screen.getByText('Free dessert')).toBeInTheDocument()
     expect(screen.getByText('One dessert per table')).toBeInTheDocument()
-    expect(screen.getByText('For Asha')).toBeInTheDocument()
+    expect(screen.getByTestId('customer-info')).toHaveTextContent('Issued toAsha Verma')
     expect(screen.getByText(/1 Dec to 31 Dec 2026/)).toBeInTheDocument()
     expect(screen.getByText(/minimum 2 guests, Fri to Sun, Dine in only/)).toBeInTheDocument()
-    expect(container.textContent).not.toMatch(/Verma|9876543210|\+91/)
+    expect(container.textContent).not.toMatch(/9876543210|\+91/)
   })
 
   test.each([
@@ -148,6 +148,24 @@ describe('Redeem tab - redeem', () => {
     expect(screen.getByTestId('guests-error')).toHaveTextContent('at least 2 guests')
     expect(screen.queryByTestId('confirm-box')).toBeNull()
     expect(followupAPI.redeemVoucher).not.toHaveBeenCalled()
+  })
+
+  test('customer-specific: asks for the last 4 digits, blocks without them, sends them, shows a mismatch', async () => {
+    followupAPI.lookupVoucher.mockResolvedValue(ok(mkV({ customer: { firstName: 'Asha', name: 'Asha Verma', lastDigitsRequired: true } })))
+    render(<RedeemTab />)
+    await lookup()
+    expect(screen.getByLabelText(/last 4 digits/i)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Guests'), { target: { value: '3' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as redeemed' }))
+    expect(screen.getByTestId('last4-error')).toHaveTextContent(/last 4 digits/i)
+    expect(screen.queryByTestId('confirm-box')).toBeNull()
+    fireEvent.change(screen.getByLabelText(/last 4 digits/i), { target: { value: '12ab3456' } })
+    expect(screen.getByLabelText(/last 4 digits/i)).toHaveValue('1234')
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as redeemed' }))
+    followupAPI.redeemVoucher.mockRejectedValue(fail(403, { code: 'PHONE_MISMATCH', message: 'no' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, redeem' }))
+    expect(await screen.findByTestId('last4-error')).toHaveTextContent(/only for the customer it was sent to/i)
+    expect(followupAPI.redeemVoucher).toHaveBeenCalledWith('v1', { guests: 3, note: '', phoneLast4: '1234' })
   })
 
   test('confirm step, then redeem with trimmed note, success panel and refreshed recent list', async () => {

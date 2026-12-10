@@ -16,6 +16,7 @@ import {
     cyclePer, cycleLabel, normalizeCycle, rowForCycle,
     availableCyclesAcross, maxSavingsFor, formatINR,
 } from '../../utils/billingCycles';
+import PageHeader from './components/PageHeader'
 
 /* ─── Human-readable labels ──────────────────────────────────────── */
 
@@ -55,19 +56,19 @@ const LIMIT_LABELS = {
 };
 
 const BILLING_STATUS = {
-    active:        { label: 'Active',                bg: 'bg-emerald-50',  text: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-500' },
-    trial:         { label: 'Trial',                 bg: 'bg-amber-50',    text: 'text-amber-700',   border: 'border-amber-200',   dot: 'bg-amber-500' },
-    pending:       { label: 'Pending',               bg: 'bg-amber-50',    text: 'text-amber-700',   border: 'border-amber-200',   dot: 'bg-amber-400' },
+    active:        { label: 'Active',                bg: 'bg-white',  text: 'text-[#12B76A]', border: 'border-[#12B76A]', dot: 'bg-[#12B76A]' },
+    trial:         { label: 'Trial',                 bg: 'bg-white',    text: 'text-[#E5A100]',   border: 'border-[#E5A100]',   dot: 'bg-[#E5A100]' },
+    pending:       { label: 'Pending',               bg: 'bg-white',    text: 'text-[#E5A100]',   border: 'border-[#E5A100]',   dot: 'bg-[#E5A100]' },
     // Razorpay-level statuses BEFORE the first charge lands. The card
     // status badge previously fell back to "Active" for these, which
     // misled tenants into thinking they were paid up when they were
     // really still on the optimistic feature-grant from the Super
     // Admin's assign flow (no invoice yet, Complete Payment still due).
-    created:       { label: 'Awaiting Authorization', bg: 'bg-amber-50',    text: 'text-amber-700',   border: 'border-amber-200',   dot: 'bg-amber-400' },
-    authenticated: { label: 'Setup Pending',          bg: 'bg-amber-50',    text: 'text-amber-700',   border: 'border-amber-200',   dot: 'bg-amber-400' },
-    pending_payment:{ label: 'Payment Pending',       bg: 'bg-amber-50',    text: 'text-amber-700',   border: 'border-amber-200',   dot: 'bg-amber-400' },
-    halted:        { label: 'Payment Halted',         bg: 'bg-rose-50',     text: 'text-rose-700',    border: 'border-rose-200',    dot: 'bg-rose-500' },
-    cancelled:     { label: 'Cancelled',              bg: 'bg-slate-50',    text: 'text-slate-600',   border: 'border-slate-200',   dot: 'bg-slate-400' },
+    created:       { label: 'Awaiting Authorization', bg: 'bg-white',    text: 'text-[#E5A100]',   border: 'border-[#E5A100]',   dot: 'bg-[#E5A100]' },
+    authenticated: { label: 'Setup Pending',          bg: 'bg-white',    text: 'text-[#E5A100]',   border: 'border-[#E5A100]',   dot: 'bg-[#E5A100]' },
+    pending_payment:{ label: 'Payment Pending',       bg: 'bg-white',    text: 'text-[#E5A100]',   border: 'border-[#E5A100]',   dot: 'bg-[#E5A100]' },
+    halted:        { label: 'Payment Halted',         bg: 'bg-white',     text: 'text-[#F04438]',    border: 'border-[#F04438]',    dot: 'bg-[#F04438]' },
+    cancelled:     { label: 'Cancelled',              bg: 'bg-white',    text: 'text-[#8F6F50]',   border: 'border-[#E5E0D8]',   dot: 'bg-[#D0D5DD]' },
 };
 
 // Razorpay statuses where the user has NOT yet completed the first
@@ -96,19 +97,19 @@ const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numer
 /* ─── Shimmer skeleton ───────────────────────────────────────────── */
 
 const Skeleton = ({ className = '' }) => (
-    <div className={`animate-pulse bg-slate-200 rounded-lg ${className}`} />
+    <div className={`animate-pulse bg-[#EFE9E0] rounded-lg ${className}`} />
 );
 
 const LoadingSkeleton = () => (
     <div className="h-full flex flex-col pb-12 space-y-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-4 w-72 mt-1" />
-        <Skeleton className="h-52 w-full rounded-2xl" />
+        <Skeleton className="h-52 w-full rounded-[24px]" />
         <Skeleton className="h-6 w-36 mt-4" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Skeleton className="h-72 rounded-2xl" />
-            <Skeleton className="h-72 rounded-2xl" />
-            <Skeleton className="h-72 rounded-2xl" />
+            <Skeleton className="h-72 rounded-[24px]" />
+            <Skeleton className="h-72 rounded-[24px]" />
+            <Skeleton className="h-72 rounded-[24px]" />
         </div>
     </div>
 );
@@ -568,22 +569,21 @@ const SubscriptionInner = () => {
     return (
         <div className="h-full flex flex-col pb-12">
             {/* ── Header ─────────────────────────────────────────── */}
-            <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <PageHeader
+                className="mb-6"
+                title={(
+                    <span className="flex items-center gap-2">
                         <Crown size={22} className="text-[#FE8301]" />
                         Subscription & Billing
-                    </h1>
-                    <p className="text-sm text-slate-500 mt-1">
-                        Manage your plan, view invoices, and export data.
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
+                    </span>
+                )}
+                subtitle="Manage your plan, view invoices, and export data."
+                actions={(<>
                     <button
                         onClick={() => handleSync()}
                         disabled={syncing}
                         title="Pull the latest subscription status and payments directly from Razorpay — use this if a recent payment isn't showing up."
-                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-[700] text-[#D96C00] bg-white border border-[#D96C00] rounded-full hover:bg-white transition disabled:opacity-50"
                     >
                         <RefreshCw size={14} className={syncing ? 'animate-spin' : ''} />
                         {syncing ? 'Syncing...' : 'Sync with Razorpay'}
@@ -591,25 +591,23 @@ const SubscriptionInner = () => {
                     <button
                         onClick={() => load(true)}
                         disabled={refreshing}
-                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-[700] text-[#D96C00] bg-white border border-[#D96C00] rounded-full hover:bg-white transition disabled:opacity-50"
                     >
                         <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
                         {refreshing ? 'Refreshing...' : 'Refresh'}
                     </button>
-                </div>
-            </header>
+                </>)}
+            />
 
             {/* ── Current Plan Card ──────────────────────────────── */}
-            <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mb-6">
-                {/* Top gradient bar */}
-                <div className="h-1.5 bg-linear-to-r from-[#FE8301] via-orange-400 to-amber-300" />
+            <section className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden mb-6">
 
                 <div className="p-5 md:p-6">
                     <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                         {/* Left: Plan name + status */}
                         <div className="flex-1">
                             <div className="flex items-center gap-3 flex-wrap">
-                                <h2 className="text-xl font-bold text-slate-800">
+                                <h2 className="text-[18px] font-[700] text-[#3B2A1A]">
                                     {sub.planName || 'No Plan Assigned'}
                                 </h2>
                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${status.bg} ${status.text} ${status.border}`}>
@@ -620,22 +618,22 @@ const SubscriptionInner = () => {
 
                             {/* Cycle + price. `sub.price` is the base amount per billing cycle. */}
                             {sub.status !== 'trial' && typeof sub.price === 'number' && sub.price > 0 && (
-                                <p className="mt-2 text-sm text-slate-700" data-testid="current-cycle">
+                                <p className="mt-2 text-sm text-[#3B2A1A]" data-testid="current-cycle">
                                     <span className="font-semibold">{cycleLabel(subCycle)} billing</span>
                                     {' · '}
                                     {fmtINR(sub.price)} {cyclePer(subCycle)} + {Number.isFinite(Number(sub.gstRate)) ? Number(sub.gstRate) : gstRate}% GST
-                                    <span className="text-slate-500"> · same price at renewal</span>
+                                    <span className="text-[#8F6F50]"> · same price at renewal</span>
                                 </p>
                             )}
                             {prepaidActive && (
-                                <p className="mt-1 text-xs text-slate-500" data-testid="current-prepaid-note">
+                                <p className="mt-1 text-xs text-[#8F6F50]" data-testid="current-prepaid-note">
                                     Prepaid until {fmtDate(sub.currentPeriodEnd)}.
                                     {sub.renewalWindowOpensAt && <> You can renew or change plan from {fmtDate(sub.renewalWindowOpensAt)}.</>}
                                 </p>
                             )}
 
                             {/* Billing dates */}
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm text-slate-500">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm text-[#8F6F50]">
                                 {sub.startDate && (
                                     <span className="flex items-center gap-1.5">
                                         <Clock size={13} />
@@ -663,7 +661,7 @@ const SubscriptionInner = () => {
                                 href={sub.shortUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl transition shadow-sm"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FE8301] hover:bg-[#D96C00] text-white text-sm font-semibold rounded-full transition"
                             >
                                 <ExternalLink size={15} />
                                 Complete Payment
@@ -677,10 +675,10 @@ const SubscriptionInner = () => {
                         Without this banner, tenants got confused why the
                         plan said "Active" but no invoice existed. */}
                     {SETUP_PENDING_RZP_STATUSES.has(statusKey) && sub.shortUrl && (
-                        <div className="mt-4 p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
-                            <Info size={18} className="text-amber-600 shrink-0 mt-0.5" />
-                            <div className="text-xs text-amber-700 leading-relaxed">
-                                <p className="font-semibold text-amber-800 mb-0.5">Payment authorization pending</p>
+                        <div className="mt-4 p-3.5 bg-white border border-[#E5A100] rounded-[16px] flex items-start gap-3">
+                            <Info size={18} className="text-[#E5A100] shrink-0 mt-0.5" />
+                            <div className="text-xs text-[#E5A100] leading-relaxed">
+                                <p className="font-semibold text-[#E5A100] mb-0.5">Payment authorization pending</p>
                                 Your plan features are active, but Razorpay hasn't recorded the first charge on our end yet — that's why no invoice is listed below. If you haven't paid, click <span className="font-semibold">Complete Payment</span> above. If you <em>have</em> already paid on Razorpay, click <span className="font-semibold">Sync with Razorpay</span> in the top right to pull the latest status and generate your invoice.
                             </div>
                         </div>
@@ -688,10 +686,10 @@ const SubscriptionInner = () => {
 
                     {/* Pending (unpaid) upgrade — resume or cancel */}
                     {pendingUpgrade && (
-                        <div className="mt-4 p-3.5 bg-orange-50 border border-orange-200 rounded-xl flex items-start gap-3" data-testid="pending-upgrade-banner">
+                        <div className="mt-4 p-3.5 bg-white border border-[#D96C00] rounded-[16px] flex items-start gap-3" data-testid="pending-upgrade-banner">
                             <Info size={18} className="text-[#FE8301] shrink-0 mt-0.5" />
-                            <div className="flex-1 text-xs text-orange-800 leading-relaxed">
-                                <p className="font-semibold text-orange-900 mb-0.5">Upgrade to {pendingUpgrade.planName} is waiting for payment</p>
+                            <div className="flex-1 text-xs text-[#D96C00] leading-relaxed">
+                                <p className="font-semibold text-[#D96C00] mb-0.5">Upgrade to {pendingUpgrade.planName} is waiting for payment</p>
                                 Your current plan stays active until the payment goes through. Resume the Razorpay payment to finish, or cancel this upgrade if you want to start a different one.
                                 <div className="flex flex-wrap gap-2 mt-2.5">
                                     {pendingUpgrade.shortUrl && (
@@ -699,7 +697,7 @@ const SubscriptionInner = () => {
                                             href={pendingUpgrade.shortUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FE8301] hover:bg-[#E67700] text-white text-xs font-semibold rounded-lg transition"
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FE8301] hover:bg-[#D96C00] text-white text-xs font-semibold rounded-full transition"
                                         >
                                             <ExternalLink size={13} />
                                             Resume payment
@@ -709,7 +707,7 @@ const SubscriptionInner = () => {
                                         type="button"
                                         onClick={handleCancelPendingUpgrade}
                                         disabled={cancellingUpgrade}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-orange-300 hover:bg-orange-100 text-orange-800 text-xs font-semibold rounded-lg transition disabled:opacity-50"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#D96C00] hover:bg-white text-[#D96C00] text-xs font-semibold rounded-full transition disabled:opacity-50"
                                     >
                                         <X size={13} />
                                         {cancellingUpgrade ? 'Cancelling…' : 'Cancel upgrade'}
@@ -720,34 +718,34 @@ const SubscriptionInner = () => {
                     )}
                     {/* Trial countdown */}
                     {trial && !trial.expired && (
-                        <div className="mt-4 p-3.5 bg-amber-50 border border-amber-200 rounded-xl">
+                        <div className="mt-4 p-3.5 bg-white border border-[#E5A100] rounded-[16px]">
                             <div className="flex items-center justify-between mb-2">
-                                <span className="flex items-center gap-2 text-sm font-semibold text-amber-800">
+                                <span className="flex items-center gap-2 text-sm font-semibold text-[#E5A100]">
                                     <AlertTriangle size={15} />
                                     Trial Period
                                 </span>
-                                <span className="text-sm font-bold text-amber-700">
+                                <span className="text-sm font-bold text-[#E5A100]">
                                     {trial.daysLeft} day{trial.daysLeft !== 1 ? 's' : ''} remaining
                                 </span>
                             </div>
-                            <div className="w-full bg-amber-200 rounded-full h-2 overflow-hidden">
+                            <div className="w-full bg-[#EFE9E0] rounded-full h-2 overflow-hidden">
                                 <div
-                                    className="h-full bg-amber-500 rounded-full transition-all duration-500"
+                                    className="h-full bg-[#E5A100] rounded-full transition-all duration-500"
                                     style={{ width: `${trial.pct}%` }}
                                 />
                             </div>
-                            <p className="text-xs text-amber-600 mt-2">
+                            <p className="text-xs text-[#E5A100] mt-2">
                                 Your trial ends on {fmtDate(sub.trialEndDate)}. Upgrade to a paid plan to keep all your features.
                             </p>
                         </div>
                     )}
 
                     {trial?.expired && (
-                        <div className="mt-4 p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3">
-                            <AlertTriangle size={18} className="text-rose-600 shrink-0 mt-0.5" />
+                        <div className="mt-4 p-3.5 bg-white border border-[#F04438] rounded-[16px] flex items-start gap-3">
+                            <AlertTriangle size={18} className="text-[#F04438] shrink-0 mt-0.5" />
                             <div>
-                                <p className="text-sm font-semibold text-rose-800">Trial Expired</p>
-                                <p className="text-xs text-rose-600 mt-0.5">
+                                <p className="text-sm font-semibold text-[#F04438]">Trial Expired</p>
+                                <p className="text-xs text-[#F04438] mt-0.5">
                                     Your trial period has ended. Please upgrade to continue using all features.
                                 </p>
                             </div>
@@ -756,15 +754,15 @@ const SubscriptionInner = () => {
 
                     {/* Halted warning */}
                     {statusKey === 'halted' && (
-                        <div className="mt-4 p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3">
-                            <AlertTriangle size={18} className="text-rose-600 shrink-0 mt-0.5" />
+                        <div className="mt-4 p-3.5 bg-white border border-[#F04438] rounded-[16px] flex items-start gap-3">
+                            <AlertTriangle size={18} className="text-[#F04438] shrink-0 mt-0.5" />
                             <div>
-                                <p className="text-sm font-semibold text-rose-800">Payment Halted</p>
-                                <p className="text-xs text-rose-600 mt-0.5">
+                                <p className="text-sm font-semibold text-[#F04438]">Payment Halted</p>
+                                <p className="text-xs text-[#F04438] mt-0.5">
                                     Your recurring payment has been halted by Razorpay. Please update your payment method or contact support.
                                 </p>
                                 {sub.scheduledSuspendAt && (
-                                    <p className="text-xs font-semibold text-rose-700 mt-1">
+                                    <p className="text-xs font-semibold text-[#F04438] mt-1">
                                         Your account will be paused on{' '}
                                         {new Date(sub.scheduledSuspendAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                                         {' '}unless the payment is completed.
@@ -778,12 +776,12 @@ const SubscriptionInner = () => {
                     {currentLimits.length > 0 && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
                             {currentLimits.map(({ key, value, label, icon: Icon }) => (
-                                <div key={key} className="bg-slate-50 rounded-xl p-3 text-center">
+                                <div key={key} className="bg-white rounded-[16px] border border-[#E5E0D8] p-3 text-center">
                                     <Icon size={18} className="mx-auto text-[#FE8301] mb-1.5" />
-                                    <div className="text-lg font-bold text-slate-800">
+                                    <div className="text-[20px] font-[800] text-[#3B2A1A]">
                                         {value >= 100000 ? 'Unlimited' : value.toLocaleString()}
                                     </div>
-                                    <div className="text-[11px] text-slate-500 font-medium">{label}</div>
+                                    <div className="text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700]">{label}</div>
                                 </div>
                             ))}
                         </div>
@@ -792,16 +790,16 @@ const SubscriptionInner = () => {
                     {/* Features grid */}
                     {currentFeatures.length > 0 && (
                         <div className="mt-5">
-                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Your Features</p>
+                            <p className="text-xs font-semibold text-[#8F6F50] uppercase tracking-wider mb-2.5">Your Features</p>
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-1.5">
                                 {currentFeatures.map(({ key, enabled, viaAddon, value, label }) => (
                                     <div key={key} className="flex items-center gap-2 py-1">
                                         {enabled ? (
-                                            <Check size={14} className="text-emerald-500 shrink-0" />
+                                            <Check size={14} className="text-[#12B76A] shrink-0" />
                                         ) : (
-                                            <X size={14} className="text-slate-300 shrink-0" />
+                                            <X size={14} className="text-[#D0D5DD] shrink-0" />
                                         )}
-                                        <span className={`text-xs ${enabled ? 'text-slate-700' : 'text-slate-400 line-through'}`}>
+                                        <span className={`text-xs ${enabled ? 'text-[#3B2A1A]' : 'text-[#8F6F50] line-through'}`}>
                                             {label}
                                             {typeof value === 'string' && value !== 'none' && value !== 'true' && (
                                                 <span className="ml-1 text-[10px] font-semibold text-[#FE8301] uppercase">({value})</span>
@@ -819,12 +817,12 @@ const SubscriptionInner = () => {
                     {/* Paid add-ons — single modules bought on top of the plan. */}
                     {activeAddons.length > 0 && (
                         <div className="mt-5" data-testid="tenant-addons">
-                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Your Add-ons</p>
+                            <p className="text-xs font-semibold text-[#8F6F50] uppercase tracking-wider mb-2.5">Your Add-ons</p>
                             <ul className="flex flex-wrap gap-2">
                                 {activeAddons.map(a => (
-                                    <li key={a._id || a.key} className="inline-flex items-center gap-2 rounded-lg border border-orange-100 bg-orange-50/50 px-3 py-1.5 text-xs">
-                                        <span className="font-semibold text-slate-700">{FEATURE_LABELS[a.key]?.label || a.key}</span>
-                                        <span className="text-slate-500">₹{a.price || 0}/month (billed monthly){a.endDate ? ` · until ${fmtDate(a.endDate)}` : ''}</span>
+                                    <li key={a._id || a.key} className="inline-flex items-center gap-2 rounded-full border border-[#D96C00] bg-white px-3 py-1.5 text-xs">
+                                        <span className="font-semibold text-[#3B2A1A]">{FEATURE_LABELS[a.key]?.label || a.key}</span>
+                                        <span className="text-[#8F6F50]">₹{a.price || 0}/month (billed monthly){a.endDate ? ` · until ${fmtDate(a.endDate)}` : ''}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -839,16 +837,16 @@ const SubscriptionInner = () => {
                 money they've already paid. They keep current features
                 until that date. */}
             {scheduledDowngrade && (
-                <section className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <section className="mb-6 bg-white border border-[#E5A100] rounded-[24px] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-start gap-3">
-                        <div className="p-2 bg-amber-100 rounded-lg shrink-0">
-                            <Clock size={18} className="text-amber-700" />
+                        <div className="p-2 bg-white rounded-lg shrink-0">
+                            <Clock size={18} className="text-[#E5A100]" />
                         </div>
                         <div>
-                            <p className="text-sm font-semibold text-amber-900">
+                            <p className="text-sm font-semibold text-[#E5A100]">
                                 Downgrade scheduled for {fmtDate(scheduledDowngrade.effectiveAt)}
                             </p>
-                            <p className="text-xs text-amber-800 mt-0.5 leading-relaxed">
+                            <p className="text-xs text-[#E5A100] mt-0.5 leading-relaxed">
                                 Your plan switches from <span className="font-semibold">{scheduledDowngrade.fromPlanName || current?.subscription?.planName || 'your current plan'}</span> to <span className="font-semibold">{scheduledDowngrade.planName}</span> at the end of your current billing cycle. You keep all your current features until then — you've already paid for them.
                             </p>
                         </div>
@@ -857,7 +855,7 @@ const SubscriptionInner = () => {
                         type="button"
                         onClick={handleCancelScheduledDowngrade}
                         disabled={cancellingRequest}
-                        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-white border border-amber-200 rounded-lg hover:bg-amber-50 transition disabled:opacity-50"
+                        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#E5A100] bg-white border border-[#E5A100] rounded-full hover:bg-white transition disabled:opacity-50"
                     >
                         <X size={13} />
                         {cancellingRequest ? 'Cancelling...' : 'Cancel Schedule'}
@@ -869,16 +867,16 @@ const SubscriptionInner = () => {
                 has submitted a request that's still awaiting Super Admin
                 review. Includes a Cancel button so they can withdraw it. */}
             {downgradeRequest && (
-                <section className="mb-6 bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <section className="mb-6 bg-white border border-[#2E90FA] rounded-[24px] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-start gap-3">
-                        <div className="p-2 bg-blue-100 rounded-lg shrink-0">
-                            <Clock size={18} className="text-blue-600" />
+                        <div className="p-2 bg-white rounded-lg shrink-0">
+                            <Clock size={18} className="text-[#2E90FA]" />
                         </div>
                         <div>
-                            <p className="text-sm font-semibold text-blue-900">
+                            <p className="text-sm font-semibold text-[#2E90FA]">
                                 Downgrade request pending review
                             </p>
-                            <p className="text-xs text-blue-700 mt-0.5 leading-relaxed">
+                            <p className="text-xs text-[#2E90FA] mt-0.5 leading-relaxed">
                                 You requested to switch from <span className="font-semibold">{downgradeRequest.currentPlanName || 'your current plan'}</span> to <span className="font-semibold">{downgradeRequest.requestedPlanName}</span>. Our team will review and apply the change shortly.
                             </p>
                         </div>
@@ -887,7 +885,7 @@ const SubscriptionInner = () => {
                         type="button"
                         onClick={handleCancelDowngradeRequest}
                         disabled={cancellingRequest}
-                        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 rounded-lg hover:bg-blue-50 transition disabled:opacity-50"
+                        className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#2E90FA] bg-white border border-[#2E90FA] rounded-full hover:bg-white transition disabled:opacity-50"
                     >
                         <X size={13} />
                         {cancellingRequest ? 'Cancelling...' : 'Cancel Request'}
@@ -896,7 +894,7 @@ const SubscriptionInner = () => {
             )}
 
             {/* ── Tabs ───────────────────────────────────────────── */}
-            <div className="flex items-center gap-1 bg-white rounded-xl border border-slate-100 p-1 mb-6 shadow-sm w-fit">
+            <div className="flex items-center gap-1 mb-6 w-fit">
                 {[
                     { id: 'plans',    label: 'Available Plans', icon: Zap },
                     { id: 'invoices', label: 'Invoices',        icon: Receipt, count: invoices.length },
@@ -905,17 +903,17 @@ const SubscriptionInner = () => {
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition ${
+                        className={`inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-[700] rounded-full border transition ${
                             activeTab === tab.id
-                                ? 'bg-[#FE8301] text-white shadow-sm'
-                                : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                                ? 'border-[#D96C00] text-[#D96C00] bg-white'
+                                : 'border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                         }`}
                     >
                         <tab.icon size={15} />
                         <span className="hidden sm:inline">{tab.label}</span>
                         {tab.count > 0 && (
                             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                                activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                                activeTab === tab.id ? 'text-[#D96C00]' : 'text-[#8F6F50]'
                             }`}>
                                 {tab.count}
                             </span>
@@ -940,17 +938,17 @@ const SubscriptionInner = () => {
             {activeTab === 'plans' && (
                 <section className={TAB_PANEL_CLASS}>
                     {plans.length === 0 ? (
-                        <div className="bg-white rounded-2xl border border-slate-100 p-12 text-center h-full flex flex-col items-center justify-center">
-                            <Shield size={40} className="text-slate-300 mb-3" />
-                            <p className="text-sm text-slate-500 font-medium">No plans available right now.</p>
-                            <p className="text-xs text-slate-400 mt-1">Contact support if you'd like to change your plan.</p>
+                        <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-12 text-center h-full flex flex-col items-center justify-center">
+                            <Shield size={40} className="text-[#D0D5DD] mb-3" />
+                            <p className="text-sm text-[#8F6F50] font-medium">No plans available right now.</p>
+                            <p className="text-xs text-[#8F6F50] mt-1">Contact support if you'd like to change your plan.</p>
                         </div>
                     ) : (
                         <>
                         {/* Billing-cycle toggle. The savings badge is computed from
                             the plan data (best saving across plans), never hard-coded. */}
                         <div className="flex flex-col items-center gap-2 mb-5">
-                            <div role="group" aria-label="Billing cycle" className="inline-flex items-center gap-1 bg-white rounded-xl border border-slate-100 p-1 shadow-sm">
+                            <div role="group" aria-label="Billing cycle" className="inline-flex items-center gap-1">
                                 {offeredCycles.map(c => {
                                     const save = c === 'monthly' ? 0 : maxSavingsFor(plans, c);
                                     return (
@@ -960,16 +958,16 @@ const SubscriptionInner = () => {
                                             onClick={() => { setCycle(c); setUpgradeError(null); }}
                                             aria-pressed={activeCycle === c}
                                             data-testid={`cycle-${c}`}
-                                            className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition ${
+                                            className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-full transition ${
                                                 activeCycle === c
-                                                    ? 'bg-[#FE8301] text-white shadow-sm'
-                                                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                                                    ? 'bg-[#FE8301] text-white'
+                                                    : 'text-[#8F6F50] hover:text-[#3B2A1A] hover:bg-white'
                                             }`}
                                         >
                                             {CYCLE_TOGGLE_LABEL[c]}
                                             {save > 0 && (
                                                 <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                                                    activeCycle === c ? 'bg-white/25 text-white' : 'bg-emerald-50 text-emerald-700'
+                                                    activeCycle === c ? 'bg-white/25 text-white' : 'bg-white text-[#12B76A]'
                                                 }`}>
                                                     Save ~{save}%
                                                 </span>
@@ -978,16 +976,16 @@ const SubscriptionInner = () => {
                                     );
                                 })}
                             </div>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="text-[11px] text-[#8F6F50]">
                                 Prices are before {gstRate}% GST, added at checkout. Same price at renewal. Monthly plans can be cancelled any time.
                             </p>
                         </div>
 
                         {upgradeError && (
-                            <div role="alert" data-testid="upgrade-error" data-code={upgradeError.code} className="mb-5 p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
-                                <Info size={18} className="text-amber-600 shrink-0 mt-0.5" />
-                                <p className="flex-1 text-xs text-amber-800 leading-relaxed">{upgradeError.message}</p>
-                                <button type="button" onClick={() => setUpgradeError(null)} aria-label="Dismiss" className="text-amber-700 hover:text-amber-900">
+                            <div role="alert" data-testid="upgrade-error" data-code={upgradeError.code} className="mb-5 p-3.5 bg-white border border-[#E5A100] rounded-[16px] flex items-start gap-3">
+                                <Info size={18} className="text-[#E5A100] shrink-0 mt-0.5" />
+                                <p className="flex-1 text-xs text-[#E5A100] leading-relaxed">{upgradeError.message}</p>
+                                <button type="button" onClick={() => setUpgradeError(null)} aria-label="Dismiss" className="text-[#E5A100] hover:text-[#E5A100]">
                                     <X size={14} />
                                 </button>
                             </div>
@@ -1050,10 +1048,10 @@ const SubscriptionInner = () => {
                                 return (
                                     <div
                                         key={plan._id}
-                                        className={`bg-white rounded-2xl border-2 flex flex-col h-full overflow-hidden transition-all ${
+                                        className={`bg-white rounded-[24px] border flex flex-col h-full overflow-hidden transition-all ${
                                             isCurrent
-                                                ? 'border-[#FE8301] shadow-md shadow-orange-100'
-                                                : 'border-slate-100 hover:border-slate-200 hover:shadow-md shadow-sm'
+                                                ? 'border-[#D96C00]'
+                                                : 'border-[#E5E0D8] hover:border-[#D0D5DD]'
                                         }`}
                                     >
                                         {/* Top ribbon slot — ALWAYS rendered (even as
@@ -1065,16 +1063,16 @@ const SubscriptionInner = () => {
                                               - Upgrade tier → orange "+N features"
                                               - Baseline / no delta → transparent spacer */}
                                         {isCurrent ? (
-                                            <div className="bg-linear-to-r from-emerald-50 via-emerald-50 to-teal-50 border-b border-emerald-100 px-3.5 py-1.5 flex items-center gap-1.5">
-                                                <Star size={11} className="text-emerald-600 shrink-0" fill="currentColor" />
-                                                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider truncate">
+                                            <div className="bg-white border-b border-dashed border-[#E5E0D8] px-3.5 py-1.5 flex items-center gap-1.5">
+                                                <Star size={11} className="text-[#12B76A] shrink-0" fill="currentColor" />
+                                                <span className="text-[10px] font-[700] text-[#12B76A] uppercase tracking-wider truncate">
                                                     Your Current Plan
                                                 </span>
                                             </div>
                                         ) : additionalCount > 0 && previousPlan ? (
-                                            <div className="bg-linear-to-r from-orange-50 via-amber-50 to-orange-50 border-b border-orange-100 px-3.5 py-1.5 flex items-center gap-1.5">
+                                            <div className="bg-white border-b border-dashed border-[#E5E0D8] px-3.5 py-1.5 flex items-center gap-1.5">
                                                 <Sparkles size={11} className="text-[#FE8301] shrink-0" />
-                                                <span className="text-[10px] font-semibold text-[#B45309] truncate">
+                                                <span className="text-[10px] font-[700] text-[#D96C00] truncate">
                                                     +{additionalCount} {additionalCount === 1 ? 'feature' : 'features'} over {previousPlan.name}
                                                 </span>
                                             </div>
@@ -1087,8 +1085,8 @@ const SubscriptionInner = () => {
                                             price baseline aligned even when a plan's
                                             description is short or absent. */}
                                         <div className="px-4 pt-4 pb-3">
-                                            <h3 className="text-base font-bold text-slate-800 leading-tight">{plan.name}</h3>
-                                            <p className="text-[11px] text-slate-500 mt-1 leading-snug line-clamp-2 min-h-[28px]">
+                                            <h3 className="text-base font-bold text-[#3B2A1A] leading-tight">{plan.name}</h3>
+                                            <p className="text-[11px] text-[#8F6F50] mt-1 leading-snug line-clamp-2 min-h-[28px]">
                                                 {plan.description || ' '}
                                             </p>
                                         </div>
@@ -1099,32 +1097,32 @@ const SubscriptionInner = () => {
                                             <div className="flex items-baseline gap-1">
                                                 {isCustom ? (
                                                     <>
-                                                        <span className="text-[26px] font-extrabold text-slate-800 leading-none">Custom</span>
-                                                        <span className="text-xs text-slate-400 font-medium">pricing</span>
+                                                        <span className="text-[26px] font-extrabold text-[#3B2A1A] leading-none">Custom</span>
+                                                        <span className="text-xs text-[#8F6F50] font-medium">pricing</span>
                                                     </>
                                                 ) : cycleRow ? (
                                                     <>
-                                                        <span className="text-[26px] font-extrabold text-slate-800 leading-none" data-testid={`price-${plan.slug}`}>{fmtINR(cycleRow.price)}</span>
-                                                        <span className="text-xs text-slate-400 font-medium">{cyclePer(activeCycle)}</span>
+                                                        <span className="text-[26px] font-extrabold text-[#3B2A1A] leading-none" data-testid={`price-${plan.slug}`}>{fmtINR(cycleRow.price)}</span>
+                                                        <span className="text-xs text-[#8F6F50] font-medium">{cyclePer(activeCycle)}</span>
                                                     </>
                                                 ) : (
-                                                    <span className="text-sm font-semibold text-slate-500" data-testid={`unavailable-${plan.slug}`}>
+                                                    <span className="text-sm font-semibold text-[#8F6F50]" data-testid={`unavailable-${plan.slug}`}>
                                                         Not available with {cycleLabel(activeCycle).toLowerCase()} billing
                                                     </span>
                                                 )}
                                             </div>
                                             {cycleRow && !isCustom && (
                                                 <div className="mt-1 space-y-0.5" data-testid={`breakdown-${plan.slug}`}>
-                                                    <p className="text-[11px] text-slate-500">+ {plan.gstRate ?? gstRate}% GST</p>
+                                                    <p className="text-[11px] text-[#8F6F50]">+ {plan.gstRate ?? gstRate}% GST</p>
                                                     {activeCycle !== 'monthly' && (
-                                                        <p className="text-[11px] text-slate-500">
+                                                        <p className="text-[11px] text-[#8F6F50]">
                                                             {fmtINR(cycleRow.perMonthEquivalent)}/month
                                                             {cycleRow.savingsPctVsMonthly > 0 && (
-                                                                <span className="ml-1 font-semibold text-emerald-600">Save {cycleRow.savingsPctVsMonthly}%</span>
+                                                                <span className="ml-1 font-semibold text-[#12B76A]">Save {cycleRow.savingsPctVsMonthly}%</span>
                                                             )}
                                                         </p>
                                                     )}
-                                                    <p className="text-[11px] font-semibold text-slate-700">
+                                                    <p className="text-[11px] font-semibold text-[#3B2A1A]">
                                                         Total payable {fmtINR(cycleRow.total)}
                                                     </p>
                                                 </div>
@@ -1139,10 +1137,10 @@ const SubscriptionInner = () => {
                                             <div className="px-4 pb-3">
                                                 <div className="grid grid-cols-2 gap-1.5">
                                                     {planLimits.map(({ key, value, label, icon: Icon }) => (
-                                                        <div key={key} className="flex items-center gap-1.5 px-2 py-1.5 bg-slate-50 rounded-md text-[11px] text-slate-600 font-medium min-w-0">
-                                                            <Icon size={11} className="text-slate-400 shrink-0" />
+                                                        <div key={key} className="flex items-center gap-1.5 px-2 py-1.5 bg-white rounded-md text-[11px] text-[#8F6F50] font-medium min-w-0">
+                                                            <Icon size={11} className="text-[#8F6F50] shrink-0" />
                                                             <span className="truncate">
-                                                                <span className="font-semibold text-slate-700">{value >= 100000 ? '∞' : value}</span> {label}
+                                                                <span className="font-semibold text-[#3B2A1A]">{value >= 100000 ? '∞' : value}</span> {label}
                                                             </span>
                                                         </div>
                                                     ))}
@@ -1151,19 +1149,19 @@ const SubscriptionInner = () => {
                                         )}
 
                                         {/* Divider */}
-                                        <div className="mx-4 border-t border-slate-100" />
+                                        <div className="mx-4 border-t border-[#E5E0D8]" />
 
                                         {/* Features — flex-1 so the section grows to
                                             fill remaining vertical space, pushing the
                                             CTA to the bottom of the card consistently
                                             even when cards differ in feature count. */}
                                         <div className="px-4 pt-3 pb-3 flex-1 flex flex-col">
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Included</p>
+                                            <p className="text-[10px] font-bold text-[#8F6F50] uppercase tracking-wider mb-2">Included</p>
                                             <ul className="space-y-1.5 flex-1">
                                                 {visibleFeatures.map(({ key, value, label }) => (
                                                     <li key={key} className="flex items-start gap-1.5 text-[11.5px] leading-snug">
-                                                        <Check size={13} className="text-emerald-500 shrink-0 mt-0.5" />
-                                                        <span className="text-slate-700">
+                                                        <Check size={13} className="text-[#12B76A] shrink-0 mt-0.5" />
+                                                        <span className="text-[#3B2A1A]">
                                                             {label}
                                                             {typeof value === 'string' && value !== 'none' && value !== 'true' && (
                                                                 <span className="ml-1 text-[9px] font-semibold text-[#FE8301] uppercase">({value})</span>
@@ -1198,12 +1196,12 @@ const SubscriptionInner = () => {
                                                     : isCurrent ? `Your current plan (${cycleLabel(subCycle)}). Pick another cycle to switch.`
                                                     : ''
                                                 }
-                                                className={`w-full py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
+                                                className={`w-full py-2.5 rounded-full text-[13px] font-[700] transition-all flex items-center justify-center gap-2 ${
                                                     isFree || cycleMissing || upgrading
-                                                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                                        ? 'bg-white border border-[#E5E0D8] text-[#8F6F50] cursor-not-allowed'
                                                         : isCurrent
-                                                        ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                                        : 'bg-[#FE8301] hover:bg-[#e57500] text-white shadow-sm hover:shadow-md'
+                                                        ? 'bg-white border border-[#E5E0D8] text-[#8F6F50]'
+                                                        : 'bg-[#FE8301] hover:bg-[#D96C00] text-white'
                                                 }`}
                                             >
                                                 {upgrading === plan._id ? (
@@ -1232,47 +1230,47 @@ const SubscriptionInner = () => {
             {activeTab === 'invoices' && (
                 <section className={TAB_PANEL_CLASS}>
                     {invoices.length === 0 ? (
-                        <div className="bg-white rounded-2xl border border-slate-100 p-12 text-center h-full flex flex-col items-center justify-center">
-                            <div className="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mb-4">
-                                <Receipt size={28} className="text-slate-300" />
+                        <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-12 text-center h-full flex flex-col items-center justify-center">
+                            <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4">
+                                <Receipt size={28} className="text-[#D0D5DD]" />
                             </div>
-                            <p className="text-base text-slate-700 font-semibold mb-1">No invoices yet</p>
-                            <p className="text-sm text-slate-500 max-w-sm">Invoices will appear here automatically after your first subscription charge succeeds.</p>
+                            <p className="text-base text-[#3B2A1A] font-semibold mb-1">No invoices yet</p>
+                            <p className="text-sm text-[#8F6F50] max-w-sm">Invoices will appear here automatically after your first subscription charge succeeds.</p>
                         </div>
                     ) : (
                         <>
                             {/* Desktop table */}
-                            <div className="hidden md:block bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+                            <div className="hidden md:block bg-white rounded-[24px] border border-[#E5E0D8] overflow-x-auto">
                                 <table className="w-full text-sm">
-                                    <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                                    <thead className="bg-white text-[#8F6F50] text-[11px] uppercase tracking-wide border-b border-dashed border-[#E5E0D8]">
                                         <tr>
-                                            <th className="text-left px-5 py-3 font-semibold">Invoice #</th>
-                                            <th className="text-left px-5 py-3 font-semibold">Date</th>
-                                            <th className="text-left px-5 py-3 font-semibold">Plan</th>
-                                            <th className="text-left px-5 py-3 font-semibold">Cycle</th>
-                                            <th className="text-left px-5 py-3 font-semibold">Period</th>
-                                            <th className="text-right px-5 py-3 font-semibold">Base</th>
-                                            <th className="text-right px-5 py-3 font-semibold">GST</th>
-                                            <th className="text-right px-5 py-3 font-semibold">Total</th>
-                                            <th className="text-center px-5 py-3 font-semibold">Status</th>
-                                            <th className="text-right px-5 py-3 font-semibold"></th>
+                                            <th className="text-left px-5 py-3 font-[700]">Invoice #</th>
+                                            <th className="text-left px-5 py-3 font-[700]">Date</th>
+                                            <th className="text-left px-5 py-3 font-[700]">Plan</th>
+                                            <th className="text-left px-5 py-3 font-[700]">Cycle</th>
+                                            <th className="text-left px-5 py-3 font-[700]">Period</th>
+                                            <th className="text-right px-5 py-3 font-[700]">Base</th>
+                                            <th className="text-right px-5 py-3 font-[700]">GST</th>
+                                            <th className="text-right px-5 py-3 font-[700]">Total</th>
+                                            <th className="text-center px-5 py-3 font-[700]">Status</th>
+                                            <th className="text-right px-5 py-3 font-[700]"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {invoices.map(inv => (
-                                            <tr key={inv._id} className="border-t border-slate-100 hover:bg-slate-50/50 transition">
-                                                <td className="px-5 py-3.5 font-mono text-xs text-slate-700 font-medium">{inv.invoiceNumber}</td>
-                                                <td className="px-5 py-3.5 text-xs text-slate-600">{fmtDate(inv.paidAt || inv.createdAt)}</td>
-                                                <td className="px-5 py-3.5 text-slate-800 font-medium">{inv.planName || '—'}</td>
-                                                <td className="px-5 py-3.5 text-xs text-slate-600">{cycleLabel(inv.billingCycle)}</td>
-                                                <td className="px-5 py-3.5 text-xs text-slate-500">
+                                            <tr key={inv._id} className="border-t border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] transition">
+                                                <td className="px-5 py-3.5 font-mono text-xs text-[#3B2A1A] font-medium">{inv.invoiceNumber}</td>
+                                                <td className="px-5 py-3.5 text-xs text-[#8F6F50]">{fmtDate(inv.paidAt || inv.createdAt)}</td>
+                                                <td className="px-5 py-3.5 text-[#3B2A1A] font-medium">{inv.planName || '—'}</td>
+                                                <td className="px-5 py-3.5 text-xs text-[#8F6F50]">{cycleLabel(inv.billingCycle)}</td>
+                                                <td className="px-5 py-3.5 text-xs text-[#8F6F50]">
                                                     {inv.periodStart && inv.periodEnd
                                                         ? `${fmtDate(inv.periodStart)} – ${fmtDate(inv.periodEnd)}`
                                                         : '—'}
                                                 </td>
-                                                <td className="px-5 py-3.5 text-right text-xs text-slate-600">{inv.baseAmount != null ? fmtINR(inv.baseAmount / 100) : '—'}</td>
-                                                <td className="px-5 py-3.5 text-right text-xs text-slate-600">{inv.gstAmount != null && inv.gstAmount > 0 ? fmtINR(inv.gstAmount / 100) : '—'}</td>
-                                                <td className="px-5 py-3.5 text-right font-semibold text-slate-800">{fmtINR((inv.amount || 0) / 100)}</td>
+                                                <td className="px-5 py-3.5 text-right text-xs text-[#8F6F50]">{inv.baseAmount != null ? fmtINR(inv.baseAmount / 100) : '—'}</td>
+                                                <td className="px-5 py-3.5 text-right text-xs text-[#8F6F50]">{inv.gstAmount != null && inv.gstAmount > 0 ? fmtINR(inv.gstAmount / 100) : '—'}</td>
+                                                <td className="px-5 py-3.5 text-right font-semibold text-[#3B2A1A]">{fmtINR((inv.amount || 0) / 100)}</td>
                                                 <td className="px-5 py-3.5 text-center">
                                                     <InvoiceStatusBadge status={inv.status} />
                                                 </td>
@@ -1281,7 +1279,7 @@ const SubscriptionInner = () => {
                                                         type="button"
                                                         onClick={() => handleDownloadInvoice(inv)}
                                                         disabled={downloadingInvoiceId === inv._id}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FE8301] hover:text-white hover:bg-[#FE8301] border border-[#FE8301]/30 hover:border-[#FE8301] rounded-lg transition disabled:opacity-50"
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FE8301] hover:text-white hover:bg-[#FE8301] border border-[#FE8301]/30 hover:border-[#FE8301] rounded-full transition disabled:opacity-50"
                                                     >
                                                         <Download size={12} />
                                                         {downloadingInvoiceId === inv._id ? 'Downloading...' : 'PDF'}
@@ -1296,22 +1294,22 @@ const SubscriptionInner = () => {
                             {/* Mobile cards */}
                             <div className="md:hidden space-y-3">
                                 {invoices.map(inv => (
-                                    <div key={inv._id} className="bg-white rounded-xl border border-slate-100 p-4 shadow-sm">
+                                    <div key={inv._id} className="bg-white rounded-[16px] border border-[#E5E0D8] p-4">
                                         <div className="flex items-center justify-between mb-2">
-                                            <span className="font-mono text-xs text-slate-700 font-medium">{inv.invoiceNumber}</span>
+                                            <span className="font-mono text-xs text-[#3B2A1A] font-medium">{inv.invoiceNumber}</span>
                                             <InvoiceStatusBadge status={inv.status} />
                                         </div>
                                         <div className="flex items-center justify-between mb-1">
-                                            <span className="text-sm font-semibold text-slate-800">{inv.planName || '—'}</span>
-                                            <span className="text-sm font-bold text-slate-800">{fmtINR((inv.amount || 0) / 100)}</span>
+                                            <span className="text-sm font-semibold text-[#3B2A1A]">{inv.planName || '—'}</span>
+                                            <span className="text-sm font-bold text-[#3B2A1A]">{fmtINR((inv.amount || 0) / 100)}</span>
                                         </div>
                                         {inv.baseAmount != null && (
-                                            <div className="text-[11px] text-slate-500 mb-1">
+                                            <div className="text-[11px] text-[#8F6F50] mb-1">
                                                 {cycleLabel(inv.billingCycle)} · Base {fmtINR(inv.baseAmount / 100)}
                                                 {inv.gstAmount > 0 && <> + GST {fmtINR(inv.gstAmount / 100)}</>}
                                             </div>
                                         )}
-                                        <div className="text-xs text-slate-500 mb-3">
+                                        <div className="text-xs text-[#8F6F50] mb-3">
                                             {fmtDate(inv.paidAt || inv.createdAt)}
                                             {inv.periodStart && inv.periodEnd && (
                                                 <> &middot; {fmtDate(inv.periodStart)} – {fmtDate(inv.periodEnd)}</>
@@ -1321,7 +1319,7 @@ const SubscriptionInner = () => {
                                             type="button"
                                             onClick={() => handleDownloadInvoice(inv)}
                                             disabled={downloadingInvoiceId === inv._id}
-                                            className="w-full py-2 text-xs font-semibold text-[#FE8301] border border-[#FE8301]/30 rounded-lg hover:bg-orange-50 transition disabled:opacity-50 flex items-center justify-center gap-1.5"
+                                            className="w-full py-2 text-xs font-semibold text-[#FE8301] border border-[#FE8301]/30 rounded-lg hover:bg-white transition disabled:opacity-50 flex items-center justify-center gap-1.5"
                                         >
                                             <Download size={12} />
                                             {downloadingInvoiceId === inv._id ? 'Downloading...' : 'Download PDF'}
@@ -1336,15 +1334,15 @@ const SubscriptionInner = () => {
 
             {/* ── Data Export ─────────────────────────────────────── */}
             {activeTab === 'export' && (
-                <section className={`${TAB_PANEL_CLASS} bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden`}>
+                <section className={`${TAB_PANEL_CLASS} bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden`}>
                     <div className="p-6 md:p-8 h-full">
                         <div className="flex items-start gap-4">
-                            <div className="p-3 bg-slate-100 rounded-xl shrink-0">
-                                <DatabaseBackup size={24} className="text-slate-600" />
+                            <div className="p-3 bg-white rounded-[16px] shrink-0">
+                                <DatabaseBackup size={24} className="text-[#8F6F50]" />
                             </div>
                             <div className="flex-1">
-                                <h3 className="text-lg font-bold text-slate-800 mb-1">Export Your Restaurant Data</h3>
-                                <p className="text-sm text-slate-500 leading-relaxed mb-4">
+                                <h3 className="text-lg font-bold text-[#3B2A1A] mb-1">Export Your Restaurant Data</h3>
+                                <p className="text-sm text-[#8F6F50] leading-relaxed mb-4">
                                     Download a complete, structured export of your restaurant's data as a single ZIP bundle. It contains
                                     every collection — orders, menu, recipes, inventory, suppliers, purchases, staff, tables, invoices,
                                     bookings, wallets, and more — as both lossless JSON files and a ready-to-open Excel workbook
@@ -1355,7 +1353,7 @@ const SubscriptionInner = () => {
                                         type="button"
                                         onClick={handleExport}
                                         disabled={exporting}
-                                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50"
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] hover:bg-[#D96C00] text-white text-sm font-semibold rounded-full transition disabled:opacity-50"
                                     >
                                         {exporting ? (
                                             <><RefreshCw size={15} className="animate-spin" /> Exporting...</>
@@ -1364,9 +1362,9 @@ const SubscriptionInner = () => {
                                         )}
                                     </button>
                                 </div>
-                                <div className="flex items-start gap-2 mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
-                                    <Info size={14} className="text-blue-500 shrink-0 mt-0.5" />
-                                    <p className="text-xs text-blue-600 leading-relaxed">
+                                <div className="flex items-start gap-2 mt-4 p-3 bg-white rounded-lg border border-[#2E90FA]">
+                                    <Info size={14} className="text-[#2E90FA] shrink-0 mt-0.5" />
+                                    <p className="text-xs text-[#2E90FA] leading-relaxed">
                                         This export includes all data scoped to your restaurant. No other tenant's data is included.
                                         There may be a cooldown between consecutive exports.
                                     </p>
@@ -1378,7 +1376,7 @@ const SubscriptionInner = () => {
             )}
 
             {/* ── Footer note ────────────────────────────────────── */}
-            <p className="text-xs text-slate-400 mt-8 text-center">
+            <p className="text-xs text-[#8F6F50] mt-8 text-center">
                 Payments are processed securely via Razorpay. After authorization, your new plan activates automatically within a few minutes.
             </p>
 
@@ -1416,9 +1414,9 @@ const SubscriptionInner = () => {
 
 function InvoiceStatusBadge({ status }) {
     const styles = {
-        paid:                'bg-emerald-50 text-emerald-700 border-emerald-200',
-        refunded:            'bg-slate-50 text-slate-600 border-slate-200',
-        partially_refunded:  'bg-amber-50 text-amber-700 border-amber-200',
+        paid:                'bg-white text-[#12B76A] border-[#12B76A]',
+        refunded:            'bg-white text-[#8F6F50] border-[#E5E0D8]',
+        partially_refunded:  'bg-white text-[#E5A100] border-[#E5A100]',
     };
     return (
         <span className={`inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border ${styles[status] || styles.paid}`}>

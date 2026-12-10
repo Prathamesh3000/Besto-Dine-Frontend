@@ -1,4 +1,5 @@
 import { portalHomePath } from '../Pages/SuperAdmin/portalAccess';
+import { adminLandingPath } from './adminLanding';
 
 // Default landing path for non-customer roles. Used by entry-point pages
 // (PlatformHome at `/`, customer Login, staff Login) to bounce a still-authenticated
@@ -14,7 +15,7 @@ export function staffHomePath(user) {
             return '/chef/dashboard';
         case 'admin':
         case 'manager':
-            return '/admin/dashboard';
+            return adminLandingPath(user);
         case 'superadmin':
             return '/superadmin/dashboard';
         case 'platformstaff':

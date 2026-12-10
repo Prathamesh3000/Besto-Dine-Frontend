@@ -35,7 +35,7 @@ describe('admin nav - Customer Follow-up', () => {
 describe('wiring', () => {
   const read = (rel) => fs.readFileSync(path.resolve(process.cwd(), 'src', rel), 'utf8')
   test('AdminLayout nav item and App route use permission/feature gates', () => {
-    expect(read('Pages/Admin/AdminLayout.jsx')).toMatch(/path: '\/admin\/followup'.*permission: 'followup'.*feature: 'customerFollowup'/)
-    expect(read('App.jsx')).toMatch(/path="followup" element=\{<RequireFeature feature="customerFollowup">/)
+    expect(read('Pages/Admin/CustomerHub.jsx')).toMatch(/id: 'followup'.*feature: 'customerFollowup', permission: 'followup'/)
+    expect(read('App.jsx')).toMatch(/path="followup" element=\{<Navigate to="\/admin\/crm\?view=followup"/)
   })
 })

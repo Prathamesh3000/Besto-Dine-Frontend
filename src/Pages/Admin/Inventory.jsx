@@ -23,6 +23,7 @@ import ProductionTab from './components/ProductionTab'
 import InventoryReports from './components/InventoryReports'
 import StocktakeTab from './components/StocktakeTab'
 import TransfersTab from './components/TransfersTab'
+import TabDropdown from './components/TabDropdown'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const CATEGORIES = [
@@ -40,21 +41,23 @@ const STATUS_FILTERS = [
 ]
 
 const statusBadge = {
-    'in-stock':     'bg-[#E8FFF0] text-[#34C759] border-[#34C759]',
-    'low-stock':    'bg-[#FFF8E1] text-[#F59E0B] border-[#F59E0B]',
-    'out-of-stock': 'bg-[#FFF0F0] text-[#EF4444] border-[#EF4444]',
+    'in-stock':     'bg-white text-[#12B76A] border-[#12B76A]',
+    'low-stock':    'bg-white text-[#E5A100] border-[#E5A100]',
+    'out-of-stock': 'bg-white text-[#F04438] border-[#F04438]',
 }
 
 const TABS = [
     { id: 'stock', label: 'Stock', icon: Package },
     { id: 'recipes', label: 'Recipes', icon: ChefHat },
-    { id: 'suppliers', label: 'Suppliers', icon: Building2 },
     { id: 'purchases', label: 'Purchases', icon: Truck },
+    { id: 'suppliers', label: 'Suppliers', icon: Building2 },
     { id: 'production', label: 'Production', icon: CookingPot },
-    { id: 'reports', label: 'Reports', icon: FileBarChart },
     { id: 'stocktake', label: 'Stocktake', icon: Package },
     { id: 'transfers', label: 'Transfers', icon: Truck },
+    { id: 'reports', label: 'Reports', icon: FileBarChart },
 ]
+// Secondary tabs live under the "More" pill.
+const MORE_IDS = ['suppliers', 'production', 'stocktake', 'transfers', 'reports']
 
 // ─── Main Component ─────────────────────────────────────────────────────────
 const Inventory = () => {
@@ -174,7 +177,7 @@ const Inventory = () => {
         const q = new URLSearchParams(location.search)
         const tab = q.get('tab')
         const status = q.get('status')
-        if (tab && ['stock', 'recipes'].includes(tab)) setActiveTab(tab)
+        if (tab && TABS.some(t => t.id === tab)) setActiveTab(tab)
         if (status) setStatusFilter(status)
         wantRecipeRef.current = q.get('recipe') || null
     }, [location.search])
@@ -245,14 +248,14 @@ const Inventory = () => {
             <div className="h-full flex flex-col overflow-hidden">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-3 shrink-0">
-                    <h1 className="font-manrope font-bold text-xl text-[#1A181B]">Inventory Management</h1>
+                    <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#3B2A1A]">Inventory Management</h1>
                     <div className="flex items-center gap-3">
                         {/* ADM-083 — bulk CSV import. Stock and Recipes tabs each
                             have their own master-template flow. */}
                         {activeTab === 'stock' && (
                             <button
                                 onClick={() => setShowBulkImportModal(true)}
-                                className="flex items-center gap-2 px-4 py-2.5 border border-[#FE8301] text-[#FE8301] rounded-xl text-sm font-semibold hover:bg-orange-50 transition"
+                                className="flex items-center gap-2 px-4 py-2 border border-[#D96C00] text-[#D96C00] bg-white rounded-full text-[13px] font-[700] hover:bg-[#FAF5F0] transition"
                             >
                                 <Upload size={18} />
                                 Import CSV
@@ -261,7 +264,7 @@ const Inventory = () => {
                         {activeTab === 'recipes' && (
                             <button
                                 onClick={() => setShowBulkImportRecipesModal(true)}
-                                className="flex items-center gap-2 px-4 py-2.5 border border-[#FE8301] text-[#FE8301] rounded-xl text-sm font-semibold hover:bg-orange-50 transition"
+                                className="flex items-center gap-2 px-4 py-2 border border-[#D96C00] text-[#D96C00] bg-white rounded-full text-[13px] font-[700] hover:bg-[#FAF5F0] transition"
                             >
                                 <Upload size={18} />
                                 Import CSV
@@ -270,7 +273,7 @@ const Inventory = () => {
                         {activeTab === 'stock' && (
                             <button
                                 onClick={() => { setEditingItem(null); setShowAddModal(true) }}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition shadow-sm"
+                                className="flex items-center gap-2 px-5 py-2 bg-[#FE8301] text-white rounded-full text-[13px] font-[700] hover:bg-[#D96C00] transition"
                             >
                                 <Plus size={18} />
                                 Add Item
@@ -284,18 +287,18 @@ const Inventory = () => {
                     clickable filters; Total Items & In Stock are plain stats. */}
                 {summary && activeTab === 'stock' && (
                   <>
-                    <div className="flex items-center gap-1.5 mb-2 text-[11px] font-medium text-gray-400">
-                        <ListFilter size={12} className="text-[#FE8301]" />
+                    <div className="flex items-center gap-1.5 mb-2 text-[11px] font-[600] text-[#8F6F50]">
+                        <ListFilter size={12} className="text-[#D96C00]" />
                         Tip: click the Low&nbsp;Stock, Out&nbsp;of&nbsp;Stock or Expiring&nbsp;Soon card to filter the list
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-4 shrink-0">
-                        <SummaryCard icon={Package} label="Total Items" value={summary.totalItems} color="text-[#702083]" bg="bg-[#702083]/10" />
-                        <SummaryCard icon={TrendingUp} label="In Stock" value={summary.inStock} color="text-[#34C759]" bg="bg-[#34C759]/10" />
-                        <SummaryCard icon={AlertTriangle} label="Low Stock" value={summary.lowStock} color="text-[#F59E0B]" bg="bg-[#F59E0B]/10"
+                        <SummaryCard icon={Package} label="Total Items" value={summary.totalItems} color="text-[#3B2A1A]" bg="" />
+                        <SummaryCard icon={TrendingUp} label="In Stock" value={summary.inStock} color="text-[#12B76A]" bg="" />
+                        <SummaryCard icon={AlertTriangle} label="Low Stock" value={summary.lowStock} color="text-[#E5A100]" bg=""
                             active={statusFilter === 'low-stock'} onClick={() => setStatusFilter(s => s === 'low-stock' ? 'all' : 'low-stock')} />
-                        <SummaryCard icon={XCircle} label="Out of Stock" value={summary.outOfStock} color="text-[#EF4444]" bg="bg-[#EF4444]/10"
+                        <SummaryCard icon={XCircle} label="Out of Stock" value={summary.outOfStock} color="text-[#F04438]" bg=""
                             active={statusFilter === 'out-of-stock'} onClick={() => setStatusFilter(s => s === 'out-of-stock' ? 'all' : 'out-of-stock')} />
-                        <SummaryCard icon={CalendarClock} label="Expiring Soon" value={summary.expiringSoon || 0} color="text-[#F97316]" bg="bg-[#F97316]/10"
+                        <SummaryCard icon={CalendarClock} label="Expiring Soon" value={summary.expiringSoon || 0} color="text-[#D96C00]" bg=""
                             active={statusFilter === 'expiring'} onClick={() => setStatusFilter(s => s === 'expiring' ? 'all' : 'expiring')} />
                     </div>
                     {/* Today's activity — consumption (auto order-deductions +
@@ -306,32 +309,39 @@ const Inventory = () => {
                             icon={TrendingDown}
                             label={`Today's Consumption${summary.todayConsumptionCount ? ` · ${summary.todayConsumptionCount} entries` : ''}`}
                             value={`₹${(summary.todayConsumption || 0).toLocaleString('en-IN')}`}
-                            color="text-[#0EA5E9]" bg="bg-[#0EA5E9]/10" />
+                            color="text-[#2E90FA]" bg="" />
                         <SummaryCard
                             icon={Trash2}
                             label={`Wastage Today${summary.todayWastageCount ? ` · ${summary.todayWastageCount} entries` : ''}`}
                             value={`₹${(summary.todayWastage || 0).toLocaleString('en-IN')}`}
-                            color="text-[#EF4444]" bg="bg-[#EF4444]/10" />
+                            color="text-[#F04438]" bg="" />
                     </div>
                   </>
                 )}
 
                 {/* Tabs */}
-                <div className="flex items-center gap-1 bg-white rounded-xl border border-gray-100 p-1 mb-4 shrink-0 w-fit shadow-sm">
-                    {TABS.map(tab => (
+                <div className="flex items-center gap-1 bg-white rounded-full border border-[#E5E0D8] p-1 mb-4 shrink-0 w-fit max-w-full">
+                    {TABS.filter(t => !MORE_IDS.includes(t.id)).map(tab => (
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition ${
+                            className={`inline-flex items-center gap-1.5 px-4 py-1.5 text-[13px] font-[700] rounded-full border whitespace-nowrap transition ${
                                 activeTab === tab.id
-                                    ? 'bg-[#FE8301] text-white shadow-sm'
-                                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                                    ? 'bg-white text-[#D96C00] border-[#D96C00]'
+                                    : 'border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                             }`}
                         >
                             <tab.icon size={15} />
                             {tab.label}
                         </button>
                     ))}
+                    <TabDropdown
+                        label="More"
+                        role="button"
+                        items={TABS.filter(t => MORE_IDS.includes(t.id))}
+                        activeId={activeTab}
+                        onSelect={setActiveTab}
+                    />
                 </div>
 
                 {/* ═══ STOCK TAB ═══ */}
@@ -353,9 +363,9 @@ const Inventory = () => {
                                     <button
                                         key={cat}
                                         onClick={() => setCategoryFilter(cat)}
-                                        className={`px-4 py-1.75 rounded-full border text-[13px] font-semibold transition-all whitespace-nowrap ${categoryFilter === cat
-                                            ? 'bg-white text-[#702083] border-[#702083] border-[1.5px] shadow-[0px_2px_8px_0px_#00000029]'
-                                            : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
+                                        className={`px-4 py-1.5 rounded-full border text-[13px] font-[700] transition-all whitespace-nowrap ${categoryFilter === cat
+                                            ? 'bg-white text-[#D96C00] border-[#D96C00]'
+                                            : 'bg-white text-[#8F6F50] border-transparent hover:text-[#3B2A1A]'
                                         }`}
                                     >
                                         {cat}
@@ -365,41 +375,41 @@ const Inventory = () => {
                         )}
 
                         {/* Search & filter bar */}
-                        <div className="flex flex-wrap items-center gap-3 mb-4 bg-white p-4 rounded-xl border border-gray-100 shadow-sm shrink-0">
+                        <div className="flex flex-wrap items-center gap-3 mb-4 bg-white p-3 rounded-[24px] border border-[#E5E0D8] shrink-0">
                             <div className="flex-1 relative">
-                                <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8F6F50]" />
                                 <input
                                     type="text"
                                     placeholder="Search by item name, ID, or supplier..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-orange-500 text-sm font-medium focus:ring-2 focus:ring-orange-500/10 transition placeholder:text-gray-400"
+                                    className="w-full pl-11 pr-4 py-2.5 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#D96C00] text-[14px] font-medium text-[#3B2A1A] transition placeholder:text-[#8F6F50]"
                                 />
                             </div>
-                            <button onClick={fetchItems} className="w-10 h-10 flex items-center justify-center bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition">
-                                <Search size={20} />
+                            <button onClick={fetchItems} className="w-10 h-10 flex items-center justify-center bg-white border border-[#D96C00] text-[#D96C00] rounded-full hover:bg-[#FAF5F0] transition">
+                                <Search size={16} />
                             </button>
 
                             {/* Status dropdown */}
                             <div className="relative" ref={statusDdRef}>
                                 <button
                                     onClick={() => setShowStatusDropdown(!showStatusDropdown)}
-                                    className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-500 transition min-w-35 ${showStatusDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                                    className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-[13px] font-[600] text-[#8F6F50] transition min-w-35 ${showStatusDropdown ? 'border-[#D96C00]' : 'border-[#E5E0D8]'}`}
                                 >
                                     {STATUS_FILTERS.find(s => s.value === statusFilter)?.label}
-                                    <ChevronDown size={16} className={`text-gray-400 ml-auto transition-transform ${showStatusDropdown ? 'rotate-180' : ''}`} />
+                                    <ChevronDown size={16} className={`text-[#8F6F50] ml-auto transition-transform ${showStatusDropdown ? 'rotate-180' : ''}`} />
                                 </button>
                                 {showStatusDropdown && (
-                                    <div className="absolute top-full right-0 mt-2 w-45 bg-white rounded-2xl shadow-lg border border-gray-100 z-20 overflow-hidden">
+                                    <div className="absolute top-full right-0 mt-2 w-45 bg-white rounded-[20px] border border-[#E5E0D8] z-20 overflow-hidden">
                                         {STATUS_FILTERS.map((s, i) => (
                                             <div key={s.value}>
                                                 <button
                                                     onClick={() => { setStatusFilter(s.value); setShowStatusDropdown(false) }}
-                                                    className={`w-full text-left px-5 py-2.5 text-sm font-medium transition ${statusFilter === s.value ? 'bg-[#FE8301] text-white' : 'text-gray-600 hover:bg-[#FE8301] hover:text-white'}`}
+                                                    className={`w-full text-left px-5 py-2.5 text-[13px] font-[600] transition ${statusFilter === s.value ? 'text-[#D96C00]' : 'text-[#8F6F50] hover:text-[#3B2A1A] hover:shadow-[inset_3px_0_0_#FE8301]'}`}
                                                 >
                                                     {s.label}
                                                 </button>
-                                                {i < STATUS_FILTERS.length - 1 && <div className="h-px bg-gray-100 mx-4" />}
+                                                {i < STATUS_FILTERS.length - 1 && <div className="border-t border-dashed border-[#E5E0D8] mx-4" />}
                                             </div>
                                         ))}
                                     </div>
@@ -409,10 +419,10 @@ const Inventory = () => {
 
                         {/* Stock table */}
                         <div className="flex-1 min-h-0">
-                            <div className="bg-white rounded-xl border border-gray-200 h-full flex flex-col">
+                            <div className="bg-white rounded-[24px] border border-[#E5E0D8] h-full flex flex-col overflow-hidden">
                                 <div className="flex-1 min-h-0 overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                                     <table className="w-full text-left border-collapse">
-                                        <thead className="bg-[#F8F9FA] text-xs text-gray-500 font-semibold border-b border-gray-200 sticky top-0 z-10">
+                                        <thead className="bg-white text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-dashed border-[#E5E0D8] sticky top-0 z-10">
                                             <tr>
                                                 <th className="px-4 py-4">Sr.</th>
                                                 <th className="px-4 py-4"><SortHeader label="Item" field="name" sortBy={sortBy} sortOrder={sortOrder} onSort={handleSort} /></th>
@@ -425,35 +435,35 @@ const Inventory = () => {
                                                 <th className="px-4 py-4 text-center">Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="text-sm text-gray-700">
+                                        <tbody className="text-sm text-[#3B2A1A]">
                                             {loading ? (
-                                                <tr><td colSpan={9} className="px-4 py-16 text-center"><div className="flex flex-col items-center gap-3"><div className="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full animate-spin" /><span className="text-sm text-gray-400">Loading inventory...</span></div></td></tr>
+                                                <tr><td colSpan={9} className="px-4 py-16 text-center"><div className="flex flex-col items-center gap-3"><div className="w-8 h-8 border-3 border-[#D96C00] border-t-transparent rounded-full animate-spin" /><span className="text-sm text-[#8F6F50]">Loading inventory...</span></div></td></tr>
                                             ) : items.length === 0 ? (
-                                                <tr><td colSpan={9} className="px-4 py-16 text-center"><div className="flex flex-col items-center gap-2"><Package size={40} className="text-gray-300" /><p className="text-[15px] font-semibold text-gray-400">No inventory items found</p><p className="text-[13px] text-gray-400">Add your first item to get started</p></div></td></tr>
+                                                <tr><td colSpan={9} className="px-4 py-16 text-center"><div className="flex flex-col items-center gap-2"><Package size={40} className="text-[#D0D5DD]" /><p className="text-[15px] font-semibold text-[#8F6F50]">No inventory items found</p><p className="text-[13px] text-[#8F6F50]">Add your first item to get started</p></div></td></tr>
                                             ) : (
                                                 items.map((item, index) => {
                                                     const stockPercent = item.minStock > 0 ? (item.currentStock / item.minStock) * 100 : 100
-                                                    const stockBarColor = item.status === 'out-of-stock' ? 'bg-red-500' : item.status === 'low-stock' ? 'bg-amber-500' : 'bg-green-500'
+                                                    const stockBarColor = item.status === 'out-of-stock' ? 'bg-[#F04438]' : item.status === 'low-stock' ? 'bg-[#E5A100]' : 'bg-[#12B76A]'
                                                     const srNo = (page - 1) * limit + index + 1
                                                     return (
-                                                        <tr key={item._id} className="border-b border-gray-100 hover:bg-gray-50 transition">
-                                                            <td className="px-4 py-4 font-semibold text-gray-400">{String(srNo).padStart(2, '0')}</td>
+                                                        <tr key={item._id} className="border-b border-[#EFE9E0] hover:bg-[#FAF5F0] transition">
+                                                            <td className="px-4 py-4 font-semibold text-[#8F6F50]">{String(srNo).padStart(2, '0')}</td>
                                                             <td className="px-4 py-4">
-                                                                <p className="font-semibold text-[#1A181B]">{item.name}</p>
-                                                                <p className="text-xs text-gray-400">{item.itemId}</p>
+                                                                <p className="font-semibold text-[#3B2A1A]">{item.name}</p>
+                                                                <p className="text-xs text-[#8F6F50]">{item.itemId}</p>
                                                             </td>
-                                                            <td className="px-4 py-4"><span className="px-2.5 py-1 rounded-lg bg-gray-100 text-xs font-medium text-gray-600 whitespace-nowrap">{item.category}</span></td>
+                                                            <td className="px-4 py-4"><span className="px-2.5 py-1 rounded-full bg-white border border-[#E5E0D8] text-xs font-[600] text-[#8F6F50] whitespace-nowrap">{item.category}</span></td>
                                                             <td className="px-4 py-4">
                                                                 <div className="min-w-25">
-                                                                    <p className="font-semibold text-[#1A181B]">{item.currentStock} <span className="text-xs text-gray-400 font-normal">{item.unit}</span></p>
-                                                                    <div className="w-full h-1.5 bg-gray-100 rounded-full mt-1.5 overflow-hidden">
+                                                                    <p className="font-semibold text-[#3B2A1A]">{item.currentStock} <span className="text-xs text-[#8F6F50] font-normal">{item.unit}</span></p>
+                                                                    <div className="w-full h-1.5 bg-[#EFE9E0] rounded-full mt-1.5 overflow-hidden">
                                                                         <div className={`h-full rounded-full transition-all ${stockBarColor}`} style={{ width: `${Math.min(stockPercent, 100)}%` }} />
                                                                     </div>
                                                                 </div>
                                                             </td>
-                                                            <td className="px-4 py-4 text-gray-500 font-medium">{item.minStock} {item.unit}</td>
-                                                            <td className="px-4 py-4 text-gray-500 font-medium">₹{item.costPerUnit}</td>
-                                                            <td className="px-4 py-4 font-semibold text-[#1A181B]">₹{(item.currentStock * item.costPerUnit).toFixed(2)}</td>
+                                                            <td className="px-4 py-4 text-[#8F6F50] font-medium">{item.minStock} {item.unit}</td>
+                                                            <td className="px-4 py-4 text-[#8F6F50] font-medium">₹{item.costPerUnit}</td>
+                                                            <td className="px-4 py-4 font-semibold text-[#3B2A1A]">₹{(item.currentStock * item.costPerUnit).toFixed(2)}</td>
                                                             <td className="px-4 py-4">
                                                                 <span className={`px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${statusBadge[item.status]}`}>
                                                                     {item.status === 'in-stock' ? 'In Stock' : item.status === 'low-stock' ? 'Low Stock' : 'Out of Stock'}
@@ -461,10 +471,10 @@ const Inventory = () => {
                                                             </td>
                                                             <td className="px-4 py-4">
                                                                 <div className="flex items-center justify-center gap-1">
-                                                                    <button onClick={() => setAdjustingItem(item)} className="px-3 py-1.5 bg-[#FE8301]/10 text-[#FE8301] rounded-lg text-xs font-semibold hover:bg-[#FE8301]/20 transition whitespace-nowrap" title="Adjust Stock">Adjust</button>
-                                                                    <button onClick={() => { setEditingItem(item); setShowAddModal(true) }} className="p-2 text-gray-400 hover:text-orange-500 rounded-lg hover:bg-orange-50 transition" title="Edit"><Pencil size={18} /></button>
-                                                                    <button onClick={() => setViewingItemId(item._id)} className="p-2 text-gray-400 hover:text-orange-500 rounded-lg hover:bg-orange-50 transition" title="View Details"><Eye size={18} /></button>
-                                                                    <button onClick={() => setDeleteConfirm(item)} className="p-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition" title="Delete"><Trash2 size={18} /></button>
+                                                                    <button onClick={() => setAdjustingItem(item)} className="px-3 py-1.5 bg-white border border-[#D96C00] text-[#D96C00] rounded-full text-xs font-[700] hover:bg-[#FAF5F0] transition whitespace-nowrap" title="Adjust Stock">Adjust</button>
+                                                                    <button onClick={() => { setEditingItem(item); setShowAddModal(true) }} className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition" title="Edit"><Pencil size={15} /></button>
+                                                                    <button onClick={() => setViewingItemId(item._id)} className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition" title="View Details"><Eye size={15} /></button>
+                                                                    <button onClick={() => setDeleteConfirm(item)} className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#F04438] hover:text-[#F04438] transition" title="Delete"><Trash2 size={15} /></button>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -478,18 +488,18 @@ const Inventory = () => {
                         </div>
 
                         {(summary || pagination.total > 0) && (
-                            <div className="mt-4 flex items-center justify-between bg-white rounded-xl border border-gray-200 px-5 py-3 shrink-0 gap-3 flex-wrap">
+                            <div className="mt-4 flex items-center justify-between bg-white rounded-[20px] border border-[#E5E0D8] px-5 py-3 shrink-0 gap-3 flex-wrap">
                                 <div className="flex items-center gap-5">
                                     {summary && (
                                         <>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-xs font-medium text-gray-400 uppercase">Value</span>
-                                                <span className="text-base font-bold text-[#1A181B]">₹{summary.totalValue?.toLocaleString('en-IN')}</span>
+                                                <span className="text-xs font-medium text-[#8F6F50] uppercase">Value</span>
+                                                <span className="text-base font-bold text-[#3B2A1A]">₹{summary.totalValue?.toLocaleString('en-IN')}</span>
                                             </div>
-                                            <span className="text-xs text-gray-300">·</span>
+                                            <span className="text-xs text-[#D0D5DD]">·</span>
                                         </>
                                     )}
-                                    <span className="text-xs font-medium text-gray-500">
+                                    <span className="text-xs font-medium text-[#8F6F50]">
                                         Showing {items.length === 0 ? 0 : (page - 1) * limit + 1}–{(page - 1) * limit + items.length} of {pagination.total}
                                     </span>
                                 </div>
@@ -498,20 +508,20 @@ const Inventory = () => {
                                         <button
                                             onClick={() => setPage(p => Math.max(1, p - 1))}
                                             disabled={page === 1}
-                                            className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                                            className="p-2 rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:bg-[#FAF5F0] disabled:opacity-40 disabled:cursor-not-allowed transition"
                                             aria-label="Previous page"
                                         >
                                             <ChevronLeft size={16} />
                                         </button>
                                         {buildPageList(page, pagination.pages).map((p, i) => (
                                             p === '…' ? (
-                                                <span key={`e${i}`} className="px-2 text-xs text-gray-400 select-none">…</span>
+                                                <span key={`e${i}`} className="px-2 text-xs text-[#8F6F50] select-none">…</span>
                                             ) : (
                                                 <button
                                                     key={p}
                                                     onClick={() => setPage(p)}
-                                                    className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-semibold transition ${
-                                                        p === page ? 'bg-[#FE8301] text-white' : 'border border-gray-200 text-gray-600 hover:bg-gray-50'
+                                                    className={`min-w-[32px] h-8 px-2 rounded-full text-xs font-semibold transition ${
+                                                        p === page ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                                                     }`}
                                                 >
                                                     {p}
@@ -521,7 +531,7 @@ const Inventory = () => {
                                         <button
                                             onClick={() => setPage(p => Math.min(pagination.pages, p + 1))}
                                             disabled={page >= pagination.pages}
-                                            className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                                            className="p-2 rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:bg-[#FAF5F0] disabled:opacity-40 disabled:cursor-not-allowed transition"
                                             aria-label="Next page"
                                         >
                                             <ChevronRight size={16} />
@@ -538,13 +548,13 @@ const Inventory = () => {
                     <div className="flex-1 min-h-0 overflow-auto">
                         {/* Header with Create Recipe button */}
                         <div className="flex items-center justify-between mb-4 shrink-0">
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-[#8F6F50]">
                                 Link menu items to inventory ingredients for auto-deduction and food cost tracking.
                             </p>
                             <div className="relative" ref={menuPickerRef}>
                                 <button
                                     onClick={() => setShowMenuPicker(!showMenuPicker)}
-                                    className="flex items-center gap-2 px-4 py-2.5 bg-[#FE8301] text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition shadow-sm"
+                                    className="flex items-center gap-2 px-4 py-2.5 bg-[#FE8301] text-white rounded-[20px] text-sm font-semibold hover:bg-[#D96C00] transition"
                                 >
                                     <Plus size={16} />
                                     Create Recipe
@@ -552,18 +562,18 @@ const Inventory = () => {
 
                                 {/* Menu item picker dropdown */}
                                 {showMenuPicker && (
-                                    <div className="absolute right-0 top-full mt-2 w-[360px] bg-white rounded-2xl shadow-xl border border-gray-100 z-30 overflow-hidden">
+                                    <div className="absolute right-0 top-full mt-2 w-[360px] bg-white rounded-[20px] border border-[#E5E0D8] z-30 overflow-hidden">
                                         <div className="px-4 pt-4 pb-2">
-                                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Select a Menu Item</p>
+                                            <p className="text-xs font-semibold text-[#8F6F50] uppercase tracking-wider mb-2">Select a Menu Item</p>
                                             <div className="relative">
-                                                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8F6F50]" />
                                                 <input
                                                     type="text"
                                                     value={menuSearch}
                                                     onChange={e => setMenuSearch(e.target.value)}
                                                     placeholder="Search menu items..."
                                                     autoFocus
-                                                    className="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#FE8301] placeholder:text-gray-300"
+                                                    className="w-full pl-8 pr-3 py-2 border border-[#E5E0D8] rounded-lg text-sm focus:outline-none focus:border-[#FE8301] placeholder:text-[#D0D5DD]"
                                                 />
                                             </div>
                                         </div>
@@ -575,7 +585,7 @@ const Inventory = () => {
                                                     .filter(m => !menuSearch.trim() || m.name.toLowerCase().includes(menuSearch.toLowerCase()))
                                                 if (filtered.length === 0) {
                                                     return (
-                                                        <p className="text-xs text-gray-400 text-center py-6">
+                                                        <p className="text-xs text-[#8F6F50] text-center py-6">
                                                             {menuItems.length === 0 ? 'No menu items found' : 'All menu items already have recipes'}
                                                         </p>
                                                     )
@@ -588,22 +598,22 @@ const Inventory = () => {
                                                             setShowMenuPicker(false)
                                                             setMenuSearch('')
                                                         }}
-                                                        className="w-full text-left px-3 py-2.5 rounded-xl text-sm hover:bg-orange-50 transition flex items-center justify-between group"
+                                                        className="w-full text-left px-3 py-2.5 rounded-[20px] text-sm hover:bg-[#FAF5F0] transition flex items-center justify-between group"
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0">
                                                             {m.images?.[0] ? (
                                                                 <img src={m.images[0]} alt="" className="w-8 h-8 rounded-lg object-cover shrink-0" />
                                                             ) : (
-                                                                <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                                                                    <ChefHat size={14} className="text-gray-400" />
+                                                                <div className="w-8 h-8 rounded-lg bg-[#EFE9E0] flex items-center justify-center shrink-0">
+                                                                    <ChefHat size={14} className="text-[#8F6F50]" />
                                                                 </div>
                                                             )}
                                                             <div className="min-w-0">
                                                                 <p className="font-medium text-gray-800 truncate">{m.name}</p>
-                                                                <p className="text-[11px] text-gray-400">₹{m.finalPrice || m.basePrice}</p>
+                                                                <p className="text-[11px] text-[#8F6F50]">₹{m.finalPrice || m.basePrice}</p>
                                                             </div>
                                                         </div>
-                                                        <Plus size={14} className="text-gray-300 group-hover:text-[#FE8301] transition shrink-0" />
+                                                        <Plus size={14} className="text-[#D0D5DD] group-hover:text-[#FE8301] transition shrink-0" />
                                                     </button>
                                                 ))
                                             })()}
@@ -616,24 +626,24 @@ const Inventory = () => {
                         {recipesLoading ? (
                             <LoadingSpinner label="Loading recipes..." />
                         ) : recipes.length === 0 ? (
-                            <div className="bg-white rounded-xl border border-gray-200 py-16 text-center">
-                                <ChefHat size={40} className="mx-auto text-gray-300 mb-3" />
-                                <p className="text-[15px] font-semibold text-gray-400">No recipes yet</p>
-                                <p className="text-[13px] text-gray-400 mt-1 max-w-md mx-auto mb-4">
+                            <div className="bg-white rounded-[20px] border border-[#E5E0D8] py-16 text-center">
+                                <ChefHat size={40} className="mx-auto text-[#D0D5DD] mb-3" />
+                                <p className="text-[15px] font-semibold text-[#8F6F50]">No recipes yet</p>
+                                <p className="text-[13px] text-[#8F6F50] mt-1 max-w-md mx-auto mb-4">
                                     Link menu items to inventory ingredients to enable auto-deduction and food cost tracking.
                                 </p>
                                 <button
                                     onClick={() => setShowMenuPicker(true)}
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition"
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-[20px] text-sm font-semibold hover:bg-[#D96C00] transition"
                                 >
                                     <Plus size={16} />
                                     Create Your First Recipe
                                 </button>
                             </div>
                         ) : (
-                            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                            <div className="bg-white rounded-[20px] border border-[#E5E0D8] overflow-hidden">
                                 <table className="w-full text-left border-collapse">
-                                    <thead className="bg-[#F8F9FA] text-xs text-gray-500 font-semibold border-b border-gray-200">
+                                    <thead className="bg-white text-xs text-[#8F6F50] font-semibold border-b border-[#E5E0D8]">
                                         <tr>
                                             <th className="px-5 py-3 w-12">Sr.</th>
                                             <th className="px-5 py-3">Menu Item</th>
@@ -645,26 +655,26 @@ const Inventory = () => {
                                             <th className="px-5 py-3 text-center">Actions</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="text-sm text-gray-700">
+                                    <tbody className="text-sm text-[#3B2A1A]">
                                         {pagedRecipes.map((r, idx) => {
                                             const sp = r.menuItem?.finalPrice || r.menuItem?.basePrice || 0
                                             return (
-                                                <tr key={r._id} className="border-b border-gray-100 hover:bg-gray-50 transition">
-                                                    <td className="px-5 py-3.5 text-gray-400 font-medium">{(rcPageSafe - 1) * RC_PER_PAGE + idx + 1}</td>
+                                                <tr key={r._id} className="border-b border-[#EFE9E0] hover:bg-[#FAF5F0] transition">
+                                                    <td className="px-5 py-3.5 text-[#8F6F50] font-medium">{(rcPageSafe - 1) * RC_PER_PAGE + idx + 1}</td>
                                                     <td className="px-5 py-3.5">
                                                         <p className="font-semibold text-gray-800">{r.menuItem?.name || '—'}</p>
                                                     </td>
                                                     <td className="px-5 py-3.5">
                                                         <div className="flex flex-wrap gap-1">
                                                             {r.ingredients.slice(0, 4).map((ing, i) => (
-                                                                <span key={i} className="text-[11px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                                                                <span key={i} className="text-[11px] bg-[#EFE9E0] text-[#8F6F50] px-2 py-0.5 rounded-full">
                                                                     {ing.inventoryItem?.name || '?'}
                                                                 </span>
                                                             ))}
-                                                            {r.ingredients.length > 4 && <span className="text-[11px] text-gray-400">+{r.ingredients.length - 4} more</span>}
+                                                            {r.ingredients.length > 4 && <span className="text-[11px] text-[#8F6F50]">+{r.ingredients.length - 4} more</span>}
                                                         </div>
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-gray-500">{r.yield}</td>
+                                                    <td className="px-5 py-3.5 text-[#8F6F50]">{r.yield}</td>
                                                     <td className="px-5 py-3.5 text-right font-medium">₹{sp}</td>
                                                     <td className="px-5 py-3.5 text-right font-semibold">₹{r.foodCost}</td>
                                                     <td className="px-5 py-3.5 text-right">
@@ -675,7 +685,7 @@ const Inventory = () => {
                                                     <td className="px-5 py-3.5 text-center">
                                                         <button
                                                             onClick={() => setRecipeMenuItem(r.menuItem)}
-                                                            className="px-3 py-1.5 bg-[#FE8301]/10 text-[#FE8301] rounded-lg text-xs font-semibold hover:bg-[#FE8301]/20 transition"
+                                                            className="px-3 py-1.5 bg-white border border-[#D96C00] text-[#D96C00] rounded-full text-xs font-[700] hover:bg-[#FAF5F0] transition"
                                                         >
                                                             Edit Recipe
                                                         </button>
@@ -753,23 +763,23 @@ const SummaryCard = ({ icon: Icon, label, value, color, bg, onClick, active }) =
             tabIndex={clickable ? 0 : undefined}
             title={clickable ? (active ? 'Filtering by this — click to clear' : `Click to filter by ${label}`) : undefined}
             onKeyDown={clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick() } } : undefined}
-            className={`bg-white rounded-xl border px-4 py-4 flex items-center justify-between gap-3 shadow-sm transition ${
-                clickable ? 'cursor-pointer hover:border-[#FE8301] hover:shadow-md' : 'border-gray-200'
-            } ${active ? 'border-[#FE8301] ring-2 ring-[#FE8301]/30' : 'border-gray-200'}`}
+            className={`bg-white rounded-[24px] border px-4 py-3 flex items-center justify-between gap-3 transition ${
+                clickable ? 'cursor-pointer hover:border-[#D96C00]' : ''
+            } ${active ? 'border-[#D96C00]' : 'border-[#E5E0D8]'}`}
         >
-            <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-10 h-10 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
-                    <Icon size={20} className={color} />
+            <div className={`flex items-center gap-3 min-w-0 ${color}`}>
+                <div className={`w-9 h-9 rounded-full border border-dashed border-current ${bg} flex items-center justify-center shrink-0`}>
+                    <Icon size={17} className={color} />
                 </div>
                 <div className="min-w-0">
-                    <p className="text-xs text-gray-400 font-medium truncate">{label}</p>
-                    <p className="text-xl font-bold text-[#1A181B] leading-tight">{value}</p>
+                    <p className="text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] truncate">{label}</p>
+                    <p className="text-[20px] font-[800] text-[#3B2A1A] leading-tight">{value}</p>
                 </div>
             </div>
             {/* Arrow (same affordance as the Offers cards) — only on the
                 clickable cards; turns orange when its filter is active. */}
             {clickable && (
-                <ChevronRight size={20} strokeWidth={2.5} className={`shrink-0 transition-colors ${active ? 'text-[#FE8301]' : 'text-gray-400'}`} />
+                <ChevronRight size={20} strokeWidth={2.5} className={`shrink-0 transition-colors ${active ? 'text-[#D96C00]' : 'text-[#8F6F50]'}`} />
             )}
         </div>
     )
@@ -778,12 +788,12 @@ const SummaryCard = ({ icon: Icon, label, value, color, bg, onClick, active }) =
 const SortHeader = ({ label, field, sortBy, sortOrder, onSort, align = 'left' }) => (
     <button
         onClick={() => onSort(field)}
-        className={`inline-flex items-center gap-1 hover:text-gray-700 transition ${align === 'right' ? 'justify-end w-full' : ''}`}
+        className={`inline-flex items-center gap-1 uppercase hover:text-[#3B2A1A] transition ${align === 'right' ? 'justify-end w-full' : ''}`}
     >
         {label}
         <ArrowUpDown
             size={14}
-            className={sortBy === field ? 'text-[#FE8301]' : 'text-gray-400'}
+            className={sortBy === field ? 'text-[#D96C00]' : 'text-[#8F6F50]'}
             style={sortBy === field ? { transform: sortOrder === 'desc' ? 'scaleY(-1)' : undefined } : undefined}
         />
     </button>
@@ -791,8 +801,8 @@ const SortHeader = ({ label, field, sortBy, sortOrder, onSort, align = 'left' })
 
 const LoadingSpinner = ({ label }) => (
     <div className="flex flex-col items-center justify-center py-16">
-        <div className="w-8 h-8 border-3 border-orange-500 border-t-transparent rounded-full animate-spin" />
-        <span className="text-sm text-gray-400 mt-3">{label}</span>
+        <div className="w-8 h-8 border-3 border-[#D96C00] border-t-transparent rounded-full animate-spin" />
+        <span className="text-sm text-[#8F6F50] mt-3">{label}</span>
     </div>
 )
 
@@ -811,27 +821,27 @@ const TablePager = ({ page, totalPages, totalItems, perPage, onChange }) => {
     const from = (page - 1) * perPage + 1
     const to = Math.min(totalItems, page * perPage)
     return (
-        <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-gray-100 flex-wrap">
-            <span className="text-xs font-medium text-gray-500">Showing {from}–{to} of {totalItems}</span>
+        <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-dashed border-[#E5E0D8] flex-wrap">
+            <span className="text-xs font-medium text-[#8F6F50]">Showing {from}–{to} of {totalItems}</span>
             {totalPages > 1 && (
                 <div className="flex items-center gap-1">
                     <button
                         onClick={() => onChange(Math.max(1, page - 1))}
                         disabled={page === 1}
-                        className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                        className="p-2 rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:bg-[#FAF5F0] disabled:opacity-40 disabled:cursor-not-allowed transition"
                         aria-label="Previous page"
                     >
                         <ChevronLeft size={16} />
                     </button>
                     {buildPageList(page, totalPages).map((p, i) => (
                         p === '…' ? (
-                            <span key={`e${i}`} className="px-2 text-xs text-gray-400 select-none">…</span>
+                            <span key={`e${i}`} className="px-2 text-xs text-[#8F6F50] select-none">…</span>
                         ) : (
                             <button
                                 key={p}
                                 onClick={() => onChange(p)}
-                                className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-semibold transition ${
-                                    p === page ? 'bg-[#FE8301] text-white' : 'border border-gray-200 text-gray-600 hover:bg-gray-50'
+                                className={`min-w-[32px] h-8 px-2 rounded-full text-xs font-semibold transition ${
+                                    p === page ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                                 }`}
                             >
                                 {p}
@@ -841,7 +851,7 @@ const TablePager = ({ page, totalPages, totalItems, perPage, onChange }) => {
                     <button
                         onClick={() => onChange(Math.min(totalPages, page + 1))}
                         disabled={page >= totalPages}
-                        className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                        className="p-2 rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:bg-[#FAF5F0] disabled:opacity-40 disabled:cursor-not-allowed transition"
                         aria-label="Next page"
                     >
                         <ChevronRight size={16} />

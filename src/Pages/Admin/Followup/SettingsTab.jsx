@@ -24,7 +24,7 @@ const NUM_FIELDS = [
     { id: 'perContactPerMonth', label: 'Per customer, per month', min: 0 },
     { id: 'maxReminders', label: 'Reminders per offer (0 to 2)', min: 0, max: 2 },
 ]
-const input = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-[14px]'
+const input = 'w-full border border-[#E5E0D8] rounded-lg px-3 py-2 text-[14px]'
 
 export default function SettingsTab() {
     const [templates, setTemplates] = useState(null)
@@ -173,32 +173,32 @@ export default function SettingsTab() {
             </div>
         )
     }
-    if (!templates || !cfg) return <div className="h-40 rounded-xl bg-gray-100 animate-pulse" data-testid="settings-skeleton" />
+    if (!templates || !cfg) return <div className="h-40 rounded-[20px] bg-gray-100 animate-pulse" data-testid="settings-skeleton" />
 
     return (
         <div className="space-y-6 max-w-3xl">
-            <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 flex gap-3 text-[13px] text-blue-900" data-testid="whatsapp-mode-info">
+            <div className="rounded-[20px] bg-white border border-[#2E90FA] p-4 flex gap-3 text-[13px] text-[#3B2A1A]" data-testid="whatsapp-mode-info">
                 <Info size={18} className="shrink-0 mt-0.5" />
                 <p>{testOn ? 'Test mode: messages are handled by a test sender and nothing is sent to anyone.' : waOn ? 'Automatic WhatsApp: messages go out from your own WhatsApp number through the WhatsApp Business API. Each message status comes from WhatsApp and shows in the Send log.' : 'WhatsApp mode: the app prepares the message and opens WhatsApp on your phone or computer. You press send. Nothing is sent automatically. To send from your own WhatsApp number without tapping, connect it below and choose WhatsApp (automatic).'}</p>
             </div>
 
-            <section className="border border-gray-200 rounded-xl p-4 bg-white space-y-3" aria-label="Sending mode" data-testid="mode-panel">
-                <h2 className="text-[15px] font-bold text-[#1A181B]">Sending mode</h2>
+            <section className="border border-[#E5E0D8] rounded-[20px] p-4 bg-white space-y-3" aria-label="Sending mode" data-testid="mode-panel">
+                <h2 className="text-[15px] font-bold text-[#3B2A1A]">Sending mode</h2>
                 <div role="radiogroup" aria-label="Sending mode" className="space-y-2">
                     <label className="flex items-start gap-2 text-[13px]">
                         <input type="radio" name="sending-mode" checked={linkOn} disabled={modeBusy} onChange={() => switchMode('whatsapp_link')} />
                         <span><span className="font-semibold block">WhatsApp link (you tap send)</span>
-                            <span className="text-gray-500">The app opens WhatsApp with the message ready. You press send, then mark it sent.</span></span>
+                            <span className="text-[#8F6F50]">The app opens WhatsApp with the message ready. You press send, then mark it sent.</span></span>
                     </label>
                     <label className="flex items-start gap-2 text-[13px]">
                         <input type="radio" name="sending-mode" checked={testOn} disabled={modeBusy || (limitZero && !testOn)} onChange={() => switchMode('mock')} />
                         <span><span className="font-semibold block">Test mode (nothing is sent to anyone)</span>
-                            <span className="text-gray-500">Messages are queued and handled by a test sender every 30 seconds so you can try the whole flow. No real message leaves the system and you never open WhatsApp links.</span></span>
+                            <span className="text-[#8F6F50]">Messages are queued and handled by a test sender every 30 seconds so you can try the whole flow. No real message leaves the system and you never open WhatsApp links.</span></span>
                     </label>
                     <label className="flex items-start gap-2 text-[13px]">
                         <input type="radio" name="sending-mode" checked={waOn} disabled={modeBusy || (!waOn && (!!waNotReady || limitZero))} onChange={() => switchMode('whatsapp')} />
                         <span><span className="font-semibold block">WhatsApp (automatic, from your own number)</span>
-                            <span className="text-gray-500">Messages are sent for you through your own WhatsApp Business account. Needs a connected number and WhatsApp-approved messages.</span>
+                            <span className="text-[#8F6F50]">Messages are sent for you through your own WhatsApp Business account. Needs a connected number and WhatsApp-approved messages.</span>
                             {!waOn && waNotReady && <span className="block text-amber-800 mt-0.5" data-testid="mode-whatsapp-reason">{waNotReady}</span>}</span>
                     </label>
                 </div>
@@ -215,45 +215,45 @@ export default function SettingsTab() {
                 onConnection={setWaConn} onChanged={() => { window.dispatchEvent(new Event(MODE_EVENT)); setTick(t => t + 1) }} />
 
             {testOn && (
-                <section className="border border-amber-200 rounded-xl p-4 bg-amber-50 space-y-3" aria-label="Test mode tools" data-testid="test-tools">
-                    <h2 className="text-[15px] font-bold text-amber-900">Test mode tools</h2>
+                <section className="border border-amber-200 rounded-[20px] p-4 bg-amber-50 space-y-3" aria-label="Test mode tools" data-testid="test-tools">
+                    <h2 className="text-[15px] font-bold text-[#8F6F50]">Test mode tools</h2>
                     <div className="space-y-2">
-                        <button type="button" onClick={processNow} disabled={tool.busy} className="px-3 py-2 text-[13px] rounded-lg bg-[#1A181B] text-white disabled:opacity-50">
+                        <button type="button" onClick={processNow} disabled={tool.busy} className="px-3 py-2 text-[13px] rounded-lg bg-[#FE8301] text-white disabled:opacity-50">
                             {tool.busy ? 'Processing...' : 'Process queue now'}
                         </button>
                         {tool.msg && <p className="text-[13px] text-green-800" role="status" data-testid="run-now-result">{tool.msg}</p>}
                         {tool.err && <p className="text-[13px] text-red-700" role="alert">{tool.err}</p>}
                     </div>
                     <form onSubmit={simulate} className="space-y-2" aria-label="Simulate a customer reply">
-                        <h3 className="text-[13px] font-semibold text-amber-900">Simulate a customer reply</h3>
+                        <h3 className="text-[13px] font-semibold text-[#8F6F50]">Simulate a customer reply</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <label className="block text-[12px] font-semibold text-gray-600">Customer phone
+                            <label className="block text-[12px] font-semibold text-[#8F6F50]">Customer phone
                                 <input className={input} value={reply.phone} onChange={e => setReply(r => ({ ...r, phone: e.target.value }))} inputMode="tel" />
                             </label>
-                            <label className="block text-[12px] font-semibold text-gray-600">Reply text
+                            <label className="block text-[12px] font-semibold text-[#8F6F50]">Reply text
                                 <input className={input} value={reply.text} onChange={e => setReply(r => ({ ...r, text: e.target.value }))} />
                             </label>
                         </div>
-                        <button type="submit" className="px-3 py-2 text-[13px] rounded-lg border border-gray-300 bg-white">Simulate reply</button>
+                        <button type="submit" className="px-3 py-2 text-[13px] rounded-lg border border-[#E5E0D8] bg-white">Simulate reply</button>
                         {reply.msg && <p className="text-[13px] text-green-800" role="status" data-testid="simulate-result">{reply.msg}</p>}
                         {reply.err && <p className="text-[13px] text-red-700" role="alert">{reply.err}</p>}
                     </form>
                 </section>
             )}
 
-            <section className="border border-gray-200 rounded-xl p-4 bg-white" aria-label="Today" data-testid="today-panel">
-                <h2 className="text-[15px] font-bold text-[#1A181B] mb-2">Today</h2>
+            <section className="border border-[#E5E0D8] rounded-[20px] p-4 bg-white" aria-label="Today" data-testid="today-panel">
+                <h2 className="text-[15px] font-bold text-[#3B2A1A] mb-2">Today</h2>
                 <p className={`text-[14px] font-semibold ${win?.open ? 'text-green-700' : 'text-amber-700'}`}>
                     {win?.open ? 'Messages can go out now' : `Opens at ${win?.opensAtLabel || '-'}`}
                 </p>
-                <p className="text-[13px] text-gray-600">Opened today: {usage?.waLinkOpened ?? 0} of {usage?.dailyCap ?? cfg.dailyCap}</p>
+                <p className="text-[13px] text-[#8F6F50]">Opened today: {usage?.waLinkOpened ?? 0} of {usage?.dailyCap ?? cfg.dailyCap}</p>
                 {month && (
                     <div className="mt-3" data-testid="month-usage">
                         {Number(month.limit) === 0 ? (
                             <p className="text-[13px] text-amber-800">Your plan does not include provider messages (test mode and WhatsApp/SMS sending are unavailable).</p>
                         ) : (
                             <>
-                                <p className="text-[13px] text-gray-600">This month: {month.used ?? 0} / {month.limit}</p>
+                                <p className="text-[13px] text-[#8F6F50]">This month: {month.used ?? 0} / {month.limit}</p>
                                 <div className="h-2 rounded-full bg-gray-100 mt-1 overflow-hidden" role="progressbar" aria-label="Messages used this month"
                                     aria-valuemin={0} aria-valuemax={month.limit} aria-valuenow={Math.min(month.used ?? 0, month.limit)}>
                                     <div className={`h-full ${Number(month.remaining) === 0 ? 'bg-red-500' : 'bg-green-600'}`} style={{ width: `${Math.min(100, Math.round(((month.used ?? 0) / month.limit) * 100))}%` }} />
@@ -266,30 +266,30 @@ export default function SettingsTab() {
             </section>
 
             <section className="space-y-3" aria-label="Message templates">
-                <h2 className="text-[15px] font-bold text-[#1A181B]">Message templates</h2>
-                <p className="text-[12px] text-gray-500">Use the buttons to put details like the customer name into the message. Customers must be able to reply STOP, so every message needs the STOP line. The code is added automatically for each customer.</p>
+                <h2 className="text-[15px] font-bold text-[#3B2A1A]">Message templates</h2>
+                <p className="text-[12px] text-[#8F6F50]">Use the buttons to put details like the customer name into the message. Customers must be able to reply STOP, so every message needs the STOP line. The code is added automatically for each customer.</p>
                 {templates.map(t => (
                     <TemplateEditor key={t.key} template={t} title={TEMPLATE_META[t.key]?.title || t.key} help={TEMPLATE_META[t.key]?.help || ''}
                         onSaved={nt => setTemplates(p => p.map(x => (x.key === nt.key ? { ...x, ...nt } : x)))} />
                 ))}
             </section>
 
-            <section className="border border-gray-200 rounded-xl p-4 bg-white space-y-4" aria-label="Sending rules">
-                <h2 className="text-[15px] font-bold text-[#1A181B]">Sending rules</h2>
+            <section className="border border-[#E5E0D8] rounded-[20px] p-4 bg-white space-y-4" aria-label="Sending rules">
+                <h2 className="text-[15px] font-bold text-[#3B2A1A]">Sending rules</h2>
                 <div className="grid grid-cols-2 gap-3">
-                    <label className="block text-[12px] font-semibold text-gray-600">Quiet hours start
+                    <label className="block text-[12px] font-semibold text-[#8F6F50]">Quiet hours start
                         <input className={input} type="time" min={QUIET_MIN} max={QUIET_MAX} value={cfg.quietStart || ''} onChange={e => setTime('quietStart', e.target.value)} />
                         {fieldErr.quietStart && <span className="text-red-600 text-[12px] font-normal">{fieldErr.quietStart}</span>}
                     </label>
-                    <label className="block text-[12px] font-semibold text-gray-600">Quiet hours end
+                    <label className="block text-[12px] font-semibold text-[#8F6F50]">Quiet hours end
                         <input className={input} type="time" min={QUIET_MIN} max={QUIET_MAX} value={cfg.quietEnd || ''} onChange={e => setTime('quietEnd', e.target.value)} />
                         {fieldErr.quietEnd && <span className="text-red-600 text-[12px] font-normal">{fieldErr.quietEnd}</span>}
                     </label>
                 </div>
-                <p className="text-[12px] text-gray-500">Messages only go out between these times in your restaurant&apos;s time zone. You can narrow this window but not widen it.</p>
+                <p className="text-[12px] text-[#8F6F50]">Messages only go out between these times in your restaurant&apos;s time zone. You can narrow this window but not widen it.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {NUM_FIELDS.map(f => (
-                        <label key={f.id} className="block text-[12px] font-semibold text-gray-600">{f.label}
+                        <label key={f.id} className="block text-[12px] font-semibold text-[#8F6F50]">{f.label}
                             <input className={input} type="number" min={f.min} max={f.max} value={cfg[f.id] ?? ''} onChange={e => setVal(f.id, e.target.value)} />
                             {fieldErr[f.id] && <span className="text-red-600 text-[12px] font-normal">{fieldErr[f.id]}</span>}
                         </label>
@@ -297,7 +297,7 @@ export default function SettingsTab() {
                 </div>
                 {cfgError && <p className="text-red-600 text-[13px]" role="alert">{cfgError}</p>}
                 <div className="flex justify-end">
-                    <button type="button" onClick={saveCfg} disabled={saving} className="px-4 py-2 text-[13px] rounded-lg bg-[#1A181B] text-white disabled:opacity-50">
+                    <button type="button" onClick={saveCfg} disabled={saving} className="px-4 py-2 text-[13px] rounded-lg bg-[#FE8301] text-white disabled:opacity-50">
                         {saving ? 'Saving...' : 'Save sending rules'}
                     </button>
                 </div>

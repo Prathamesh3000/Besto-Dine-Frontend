@@ -287,6 +287,7 @@ const SuperAdminTeam       = lazy(() => import('./Pages/SuperAdmin/Team'));
 // Admin
 const AdminLayout = lazy(() => import('./Pages/Admin/AdminLayout'));
 const TrialExpired = lazy(() => import('./Pages/Admin/TrialExpired'));
+import AdminIndexRedirect from './Pages/Admin/components/AdminIndexRedirect';
 const AdminDashboard = lazy(() => import('./Pages/Admin/Dashboard'));
 const TablesDashboard = lazy(() => import('./Pages/Admin/TablesDashboard'));
 const OrdersDashboard = lazy(() => import('./Pages/Admin/OrdersDashboard'));
@@ -302,9 +303,8 @@ const Offers = lazy(() => import('./Pages/Admin/Offers'));
 const OfferRedemption = lazy(() => import('./Pages/Admin/components/OfferRedemption'));
 const OfferPerformance = lazy(() => import('./Pages/Admin/components/OfferPerformance'));
 const StaffDashboard = lazy(() => import('./Pages/Admin/StaffDashboard'));
-const CRMDashboard = lazy(() => import('./Pages/Admin/CRMDashboard'));
+const CustomerHub = lazy(() => import('./Pages/Admin/CustomerHub'));
 const Bookings = lazy(() => import('./Pages/Admin/Bookings'));
-const FollowupPage = lazy(() => import('./Pages/Admin/Followup/FollowupPage'));
 const Incentives = lazy(() => import('./Pages/Admin/Incentives'));
 const Payroll = lazy(() => import('./Pages/Admin/Payroll'));
 const Developers = lazy(() => import('./Pages/Admin/Developers'));
@@ -518,7 +518,7 @@ function App() {
 
                 {/* ── Admin Routes ────────────────────────────────────────── */}
                 <Route path="/admin" element={<ProtectedRoute requiredRole={ADMIN_ROLES}><AdminLayout /></ProtectedRoute>}>
-                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route index element={<AdminIndexRedirect />} />
                   <Route path="dashboard" element={<AdminDashboard />} />
                   <Route path="tables" element={<TablesDashboard />} />
                   <Route path="orders" element={<OrdersDashboard />} />
@@ -533,8 +533,8 @@ function App() {
                   <Route path="offers/redemption" element={<RequireFeature feature="couponPromotions"><OfferRedemption /></RequireFeature>} />
                   <Route path="offers/performance" element={<RequireFeature feature="couponPromotions"><OfferPerformance /></RequireFeature>} />
                   <Route path="staff" element={<StaffDashboard />} />
-                  <Route path="crm" element={<RequireFeature feature="crm"><CRMDashboard /></RequireFeature>} />
-                  <Route path="followup" element={<RequireFeature feature="customerFollowup"><FollowupPage /></RequireFeature>} />
+                  <Route path="crm" element={<CustomerHub />} />
+                  <Route path="followup" element={<Navigate to="/admin/crm?view=followup" replace />} />
                   <Route path="incentives" element={<RequireFeature feature="incentives"><Incentives /></RequireFeature>} />
                   <Route path="payroll" element={<ProtectedRoute requiredRole={['admin']}><RequireFeature feature="tipManagement"><Payroll /></RequireFeature></ProtectedRoute>} />
                   <Route path="developers" element={<RequireFeature feature="publicApi"><Developers /></RequireFeature>} />

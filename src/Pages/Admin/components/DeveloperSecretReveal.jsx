@@ -17,15 +17,15 @@ export default function DeveloperSecretReveal({ title, secret, hint, onClose, te
     }
 
     return (
-        <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4" role="alert" data-testid={testId}>
-            <div className="text-[14px] font-bold text-amber-900">{title}</div>
-            <p className="text-[13px] text-amber-800 mb-2">{hint || 'Copy it now. For security it is shown only once and cannot be retrieved later.'}</p>
+        <div className="mb-5 rounded-[24px] border border-[#E5A100] bg-white p-4" role="alert" data-testid={testId}>
+            <div className="text-[14px] font-[700] text-[#3B2A1A]">{title}</div>
+            <p className="text-[13px] text-[#8F6F50] mb-2">{hint || 'Copy it now. For security it is shown only once and cannot be retrieved later.'}</p>
             <div className="flex items-center gap-2">
-                <code className="flex-1 break-all rounded-lg bg-white border border-amber-200 px-3 py-2 text-[13px] select-all" data-testid={`${testId}-value`}>{secret}</code>
-                <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-3 py-2 text-[13px] font-semibold text-amber-900">
+                <code className="flex-1 break-all rounded-full bg-white border border-[#E5E0D8] px-3 py-2 text-[13px] select-all" data-testid={`${testId}-value`}>{secret}</code>
+                <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-full border border-[#D96C00] bg-white px-3 py-2 text-[13px] font-[700] text-[#D96C00]">
                     {copied ? <Check size={14} /> : <Copy size={14} />}{copied ? 'Copied' : 'Copy'}
                 </button>
-                <button type="button" onClick={onClose} className="rounded-lg bg-amber-900 px-3 py-2 text-[13px] font-semibold text-white" data-testid={`${testId}-done`}>
+                <button type="button" onClick={onClose} className="rounded-full bg-[#FE8301] hover:bg-[#D96C00] px-4 py-2 text-[13px] font-[700] text-white" data-testid={`${testId}-done`}>
                     I have saved it
                 </button>
             </div>

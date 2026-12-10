@@ -69,27 +69,27 @@ export default function CustomerDrawer({ customerKey, onClose, onChanged }) {
         <div className="fixed inset-0 z-50 bg-black/40 flex justify-end" role="dialog" aria-modal="true" aria-label="Customer details">
             <div className="bg-white w-full max-w-md h-full overflow-y-auto p-5 space-y-5">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-[17px] font-bold text-[#1A181B]">{customer?.name || 'Customer'}</h2>
+                    <h2 className="text-[17px] font-bold text-[#3B2A1A]">{customer?.name || 'Customer'}</h2>
                     <button type="button" aria-label="Close" onClick={onClose}><X size={18} /></button>
                 </div>
                 {error && <p className="text-red-600 text-[13px]" role="alert">{error}</p>}
-                {!customer && !error && <p className="text-gray-500 text-[13px]">Loading...</p>}
+                {!customer && !error && <p className="text-[#8F6F50] text-[13px]">Loading...</p>}
                 {customer && (
                     <>
-                        <div className="text-[13px] text-gray-700 space-y-1">
+                        <div className="text-[13px] text-[#3B2A1A] space-y-1">
                             <p>{customer.phone}</p>
                             <p>Visits: {customer.visits} · Spend: {formatINR(customer.totalSpent)} · Last visit: {formatDate(customer.lastVisit)}</p>
                             <p>Consent: <span data-testid="drawer-badge" className="font-semibold">{badge.label}</span></p>
                         </div>
 
                         {suppressed ? (
-                            <p className="text-[13px] rounded-lg bg-red-50 text-red-700 p-3" data-testid="suppressed-note">
+                            <p className="text-[13px] rounded-lg bg-white text-[#F04438] border border-[#F04438] p-3" data-testid="suppressed-note">
                                 Customer opted out. They must opt in themselves.
                             </p>
                         ) : (
                             <div className="flex flex-wrap gap-2">
                                 {canGrant && (
-                                    <button type="button" disabled={busy} onClick={() => setConsent('granted')} className={`${btn} bg-[#1A181B] text-white`}>Customer agreed</button>
+                                    <button type="button" disabled={busy} onClick={() => setConsent('granted')} className={`${btn} bg-[#FE8301] text-white`}>Customer agreed</button>
                                 )}
                                 {granted && (
                                     <button type="button" disabled={busy} onClick={() => setConsent('withdrawn')} className={`${btn} border-red-200 text-red-700`}>Customer asked to stop</button>
@@ -99,25 +99,25 @@ export default function CustomerDrawer({ customerKey, onClose, onChanged }) {
 
                         <div className="space-y-3">
                             <h3 className="text-[13px] font-bold text-gray-800">Birthday and anniversary</h3>
-                            {!granted && <p className="text-[12px] text-gray-500">Dates can be added only after the customer agrees.</p>}
+                            {!granted && <p className="text-[12px] text-[#8F6F50]">Dates can be added only after the customer agrees.</p>}
                             <div className="grid grid-cols-2 gap-3">
                                 <MonthDayPicker label="Birthday" idPrefix="fu-d-bday" value={birthday} onChange={setBirthday} disabled={!granted} />
                                 <MonthDayPicker label="Anniversary" idPrefix="fu-d-anniv" value={anniversary} onChange={setAnniversary} disabled={!granted} />
                             </div>
-                            <p className="text-[12px] text-gray-500">Saved: birthday {formatMonthDay(customer.birthday)}, anniversary {formatMonthDay(customer.anniversary)}</p>
-                            <button type="button" disabled={!granted || busy} onClick={saveDates} className={`${btn} border-gray-300`}>Save dates</button>
+                            <p className="text-[12px] text-[#8F6F50]">Saved: birthday {formatMonthDay(customer.birthday)}, anniversary {formatMonthDay(customer.anniversary)}</p>
+                            <button type="button" disabled={!granted || busy} onClick={saveDates} className={`${btn} border-[#E5E0D8]`}>Save dates</button>
                         </div>
 
                         <div>
                             <h3 className="text-[13px] font-bold text-gray-800 mb-2">Consent history</h3>
                             {(customer.consentHistory || []).length === 0
-                                ? <p className="text-[12px] text-gray-500">No consent recorded yet.</p>
+                                ? <p className="text-[12px] text-[#8F6F50]">No consent recorded yet.</p>
                                 : (
                                     <ul className="space-y-2" data-testid="consent-history">
                                         {customer.consentHistory.map((h, i) => (
-                                            <li key={i} className="text-[12px] border border-gray-100 rounded-lg p-2">
+                                            <li key={i} className="text-[12px] border border-[#EFE9E0] rounded-lg p-2">
                                                 <span className="font-semibold">{actionLabel(h.action)}</span> · {sourceLabel(h.source)} · {formatDate(h.at)}
-                                                {h.enteredByName && <span className="text-gray-500"> · entered by {h.enteredByName}</span>}
+                                                {h.enteredByName && <span className="text-[#8F6F50]"> · entered by {h.enteredByName}</span>}
                                             </li>
                                         ))}
                                     </ul>
@@ -125,7 +125,7 @@ export default function CustomerDrawer({ customerKey, onClose, onChanged }) {
                         </div>
 
                         {isOwner && (
-                            <div className="border-t border-gray-100 pt-4">
+                            <div className="border-t border-[#EFE9E0] pt-4">
                                 <button type="button" onClick={() => setShowErase(true)} className={`${btn} border-red-200 text-red-700`}>
                                     Erase this customer's data
                                 </button>

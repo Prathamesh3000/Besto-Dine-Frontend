@@ -108,13 +108,13 @@ export function deleteErrorMessage(err) {
 export const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 export const CAMPAIGN_STATUS_STYLE = {
-    active: 'bg-green-50 text-green-700 border-green-200',
-    upcoming: 'bg-blue-50 text-blue-700 border-blue-200',
-    paused: 'bg-amber-50 text-amber-700 border-amber-200',
-    ended: 'bg-gray-100 text-gray-500 border-gray-200',
+    active: 'bg-white text-[#12B76A] border-[#12B76A]',
+    upcoming: 'bg-white text-[#2E90FA] border-[#2E90FA]',
+    paused: 'bg-white text-[#E5A100] border-[#E5A100]',
+    ended: 'bg-white text-[#8F6F50] border-[#D0D5DD]',
 };
 export const ENTRY_STATE_STYLE = {
-    pending: 'bg-amber-50 text-amber-700 border-amber-200',
-    confirmed: 'bg-green-50 text-green-700 border-green-200',
-    reversed: 'bg-red-50 text-red-700 border-red-200',
+    pending: 'bg-white text-[#E5A100] border-[#E5A100]',
+    confirmed: 'bg-white text-[#12B76A] border-[#12B76A]',
+    reversed: 'bg-white text-[#F04438] border-[#F04438]',
 };

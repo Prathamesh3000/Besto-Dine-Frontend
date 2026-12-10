@@ -121,7 +121,7 @@ describe('OrdersDashboard — awaiting-payment orders', () => {
     renderAt('takeaway')
     const pill = screen.getByRole('button', { name: 'Awaiting payment (01)' })
     await user.click(pill)
-    const card = screen.getByText('ORT-HELD').closest('div.rounded-2xl')
+    const card = screen.getByText('ORT-HELD').closest('div[class*="rounded-[24px]"]')
     expect(within(card).getByText('Awaiting payment')).toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'Mark paid (cash)' }))
     await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/orders/ort-held/status',

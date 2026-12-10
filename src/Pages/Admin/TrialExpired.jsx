@@ -57,21 +57,21 @@ export default function TrialExpired() {
         role="alert"
         data-testid="trial-expired-screen"
         data-variant={owner ? 'owner' : 'staff'}
-        className="w-full max-w-md rounded-3xl bg-white border border-[#EAECF0] shadow-[0_12px_40px_rgba(16,24,40,0.08)] p-6 sm:p-8 text-center"
+        className="w-full max-w-md rounded-[24px] bg-white border border-[#E5E0D8] p-6 sm:p-8 text-center"
       >
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#FFF3E6] text-[#FE8301] flex items-center justify-center">
+        <div className="mx-auto w-14 h-14 rounded-full bg-white border border-[#D96C00] text-[#D96C00] flex items-center justify-center">
           <ShieldCheck size={28} aria-hidden="true" />
         </div>
-        <h1 className="mt-5 text-[24px] font-extrabold tracking-tight text-[#101828]">
+        <h1 className="mt-5 text-[20px] font-[700] text-[#3B2A1A]">
           Upgrade to continue
         </h1>
-        <p className="mt-2 text-[15px] text-[#475467] leading-relaxed">
+        <p className="mt-2 text-[13px] text-[#8F6F50] leading-relaxed">
           The free trial{endDate ? ` ended on ${endDate}` : ' has ended'}
           {lockDate ? ` and the account was locked on ${lockDate}` : ''}. All your data is safe and kept —
           your menu, tables, orders and staff are waiting.
         </p>
         {!owner && (
-          <p className="mt-4 rounded-xl bg-[#FFF4E8] px-4 py-3 text-[14px] font-semibold text-[#7A3E00]">
+          <p className="mt-4 rounded-[16px] bg-white border border-[#D96C00] px-4 py-3 text-[13px] font-[700] text-[#D96C00]">
             Ask your restaurant owner to upgrade
           </p>
         )}
@@ -80,7 +80,7 @@ export default function TrialExpired() {
             <>
               <Link
                 to="/admin/subscription"
-                className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-[15px] font-bold text-white bg-[#FE8301] hover:bg-[#E57501] transition-colors"
+                className="inline-flex items-center justify-center rounded-full px-5 py-3 text-[13px] font-[700] text-white bg-[#FE8301] hover:bg-[#D96C00] transition-colors"
               >
                 Choose a plan
               </Link>
@@ -88,7 +88,7 @@ export default function TrialExpired() {
                 type="button"
                 onClick={handleExport}
                 disabled={exporting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-bold text-[#1A181B] border border-[#EAECF0] hover:bg-[#F9FAFB] transition-colors disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[13px] font-[700] text-[#D96C00] border border-[#D96C00] bg-white transition-colors disabled:opacity-60"
               >
                 {exporting ? <Loader2 size={17} className="animate-spin" /> : <Download size={17} />}
                 Download my data
@@ -98,7 +98,7 @@ export default function TrialExpired() {
           <button
             type="button"
             onClick={logout}
-            className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 text-[14px] font-semibold text-[#667085] hover:text-[#101828] transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-[13px] font-[700] text-[#8F6F50] hover:text-[#3B2A1A] transition-colors"
           >
             <LogOut size={16} /> Log out
           </button>

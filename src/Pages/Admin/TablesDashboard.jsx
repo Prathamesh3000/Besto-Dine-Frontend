@@ -1182,24 +1182,24 @@ const TablesDashboard = () => {
     <>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
         <div>
-          <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">Tables & QR Management</h1>
-          <p className="font-manrope font-[600] text-[16px] leading-[22px] text-[#645E66] mt-1">Manage table setup and QR access</p>
+          <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#3B2A1A]">Tables & QR Management</h1>
+          <p className="font-manrope font-[600] text-[13px] leading-[20px] text-[#8F6F50] mt-1">Manage table setup and QR access</p>
         </div>
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => { setSelectedQRTable(null); setShowQRModal(true) }} className="flex items-center gap-2 px-4 py-2.5 text-[#FE8301] font-[600] border border-[#FE8301] rounded-[10px] hover:bg-orange-50 transition-colors font-manrope text-[14px]">
-            <Download size={18} />
+          <button type="button" onClick={() => { setSelectedQRTable(null); setShowQRModal(true) }} className="flex items-center gap-2 px-4 py-2 bg-white text-[#D96C00] text-[13px] font-[700] border border-[#D96C00] rounded-full hover:bg-[#FAF5F0] transition-colors">
+            <Download size={16} />
             Download All QR
           </button>
-          <button type="button" onClick={() => setShowAddAreaModal(true)} className="flex items-center gap-2 px-4 py-2.5 text-[#FE8301] font-[600] border border-[#FE8301] rounded-[10px] hover:bg-orange-50 transition-colors font-manrope text-[14px]">
-            <Plus size={18} />
+          <button type="button" onClick={() => setShowAddAreaModal(true)} className="flex items-center gap-2 px-4 py-2 bg-white text-[#D96C00] text-[13px] font-[700] border border-[#D96C00] rounded-full hover:bg-[#FAF5F0] transition-colors">
+            <Plus size={16} />
             Add Area
           </button>
-          <button type="button" onClick={() => setShowBulkAddTablesModal(true)} className="flex items-center gap-2 px-4 py-2.5 text-[#FE8301] font-[600] border border-[#FE8301] rounded-[10px] hover:bg-orange-50 transition-colors font-manrope text-[14px]" title="Download starter template, fill it, upload to create many tables at once">
-            <Upload size={18} />
+          <button type="button" onClick={() => setShowBulkAddTablesModal(true)} className="flex items-center gap-2 px-4 py-2 bg-white text-[#D96C00] text-[13px] font-[700] border border-[#D96C00] rounded-full hover:bg-[#FAF5F0] transition-colors" title="Download starter template, fill it, upload to create many tables at once">
+            <Upload size={16} />
             Bulk Add
           </button>
-          <button type="button" onClick={() => setShowAddTableModal(true)} className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white font-[600] rounded-[10px] hover:bg-[#DC6803] shadow-md shadow-orange-500/20 transition-all font-manrope text-[14px]">
-            <Plus size={18} />
+          <button type="button" onClick={() => setShowAddTableModal(true)} className="flex items-center gap-2 px-5 py-2 bg-[#FE8301] text-white text-[13px] font-[700] rounded-full hover:bg-[#D96C00] transition-colors">
+            <Plus size={16} />
             Add Table
           </button>
         </div>
@@ -1211,12 +1211,12 @@ const TablesDashboard = () => {
           <button
             key={filter._id || filter.name}
             onClick={() => setManagementAreaFilter(filter.name)}
-            className={`h-[36px] px-4 py-2 rounded-[50px] text-[14px] leading-[20px] font-manrope font-[600] border-[1.5px] transition-all whitespace-nowrap
+            className={`h-[34px] px-4 rounded-full text-[13px] font-manrope font-[700] border transition-all whitespace-nowrap
             ${managementAreaFilter === filter.name
-              ? 'bg-white text-[#702083] border-[#702083] shadow-[0px_2px_8px_0px_#00000029]'
+              ? 'bg-white text-[#D96C00] border-[#D96C00]'
               : !(filter.isActive ?? true)
-                ? 'bg-[#F9FAFB] text-[#98A2B3] border-[#F2F4F7] hover:bg-[#F2F4F7]'
-                : 'bg-white text-[#344054] border-[#D0D5DD] hover:bg-gray-50'
+                ? 'bg-white text-[#D0D5DD] border-transparent hover:text-[#8F6F50]'
+                : 'bg-white text-[#8F6F50] border-transparent hover:text-[#3B2A1A]'
             }`}
           >
             {filter.name}
@@ -1224,49 +1224,71 @@ const TablesDashboard = () => {
         ))}
       </div>
 
-      {/* Table List */}
-      <div className="bg-white rounded-[12px] border border-[#EAECF0] overflow-hidden overflow-x-auto shadow-sm">
-        <div className="min-w-[800px]">
-          <div className="grid grid-cols-[1fr_1fr_1fr_1fr_1.5fr] gap-4 px-6 py-3 bg-[#F9FAFB] border-b border-[#EAECF0] text-[12px] leading-[18px] font-[600] text-[#667085] font-manrope">
-            <span>Table No.</span>
-            <span>Area</span>
-            <span>Table Capacity</span>
-            <span>Status</span>
-            <span className="text-right">Action</span>
-          </div>
-
-          {tablesList.length === 0 ? (
-            <div className="px-6 py-12 text-center text-gray-400 text-[14px] font-[500]">No tables found</div>
-          ) : tablesList.map((table) => (
-            <div
-              key={table._id}
-              className={`grid grid-cols-[1fr_1fr_1fr_1fr_1.5fr] gap-4 px-6 py-4 border-b border-[#EAECF0] items-center transition-colors last:border-none ${table.status === 'disabled' ? 'bg-[#F9FAFB]' : 'hover:bg-[#F9FAFB]'}`}
-            >
-              <span className={`text-[14px] leading-[20px] font-[600] font-manrope ${table.status === 'disabled' ? 'text-[#98A2B3]' : 'text-[#101828]'}`}>{table.name}</span>
-              <span className={`text-[14px] leading-[20px] font-[600] font-manrope ${table.status === 'disabled' ? 'text-[#98A2B3]' : 'text-[#101828]'}`}>{table.area?.name || '—'}</span>
-              <span className={`text-[14px] leading-[20px] font-[600] font-manrope ${table.status === 'disabled' ? 'text-[#98A2B3]' : 'text-[#101828]'}`}>{table.capacity} Person</span>
-              <span className={`text-[12px] leading-[18px] font-[500] px-2.5 py-0.5 rounded-full w-fit font-manrope ${statusBadgeStyle(table.status)}`}>
-                {statusLabel(table.status)}
-              </span>
-              <div className="flex items-center justify-end gap-4">
-                <button onClick={(e) => { e.stopPropagation(); setSelectedQRTable(table); setShowQRModal(true) }} className={`transition-colors ${table.status === 'disabled' ? 'text-[#D0D5DD]' : 'text-gray-400 hover:text-[#FE8301]'}`} title={`QR: ${table.name}`} disabled={!table.isAreaActive}>
-                  <QrCode size={20} />
-                </button>
-                <button onClick={() => { setTableToEdit(table); setShowAddTableModal(true) }} className={`transition-colors ${table.status === 'disabled' ? 'text-[#D0D5DD]' : 'text-gray-400 hover:text-[#FE8301]'}`} disabled={!table.isAreaActive}>
-                  <Edit2 size={20} />
-                </button>
-                <button onClick={() => setTableToDelete(table)} className={`transition-colors ${table.status === 'disabled' ? 'text-[#D0D5DD]' : 'text-gray-400 hover:text-red-500'}`}>
-                  <Trash2 size={20} />
-                </button>
-                <button onClick={() => toggleTableStatus(table)} disabled={!table.isAreaActive} className={`relative inline-flex items-center ${!table.isAreaActive ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
-                  <input type="checkbox" className="sr-only peer" checked={table.status !== 'disabled'} readOnly />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#12B76A]"></div>
-                </button>
-              </div>
+      {/* Table cards, grouped by area */}
+      {tablesList.length === 0 ? (
+        <div className="bg-white rounded-[24px] border border-dashed border-[#E5E0D8] px-6 py-14 text-center text-[#8F6F50] text-[14px] font-[600] font-manrope">No tables found</div>
+      ) : (
+        Object.entries(tablesList.reduce((acc, t) => {
+          const k = t.area?.name || 'No area'
+          ;(acc[k] = acc[k] || []).push(t)
+          return acc
+        }, {})).map(([areaName, group]) => (
+          <section key={areaName} className="mb-6">
+            <div className="flex items-center gap-3 mb-3">
+              <h2 className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] font-manrope">{areaName}</h2>
+              <span className="text-[11px] font-[700] text-[#8F6F50] font-manrope">{group.length} {group.length === 1 ? 'table' : 'tables'}</span>
+              <div className="flex-1 border-t border-dashed border-[#E5E0D8]" />
             </div>
-          ))}
-        </div>
-      </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3">
+              {group.map((table) => {
+                const disabled = table.status === 'disabled'
+                const rule = { free: '#12B76A', occupied: '#FE8301', reserved: '#2E90FA', merged: '#3B2A1A', alert: '#F04438' }[table.status] || '#D0D5DD'
+                const seats = Math.max(0, Math.min(Number(table.capacity) || 0, 8))
+                const iconBtn = `w-8 h-8 flex items-center justify-center rounded-full border border-[#E5E0D8] transition-colors ${disabled ? 'text-[#D0D5DD]' : 'text-[#8F6F50]'}`
+                return (
+                  <div
+                    key={table._id}
+                    className={`bg-white rounded-[24px] border border-[#E5E0D8] p-4 flex flex-col transition-transform hover:-translate-y-0.5 ${disabled ? 'opacity-60' : ''}`}
+                    style={{ borderTopWidth: 4, borderTopColor: rule }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-[20px] leading-[24px] font-[800] text-[#3B2A1A] font-manrope truncate">{table.name}</p>
+                      <span className={`text-[10px] leading-[16px] font-[700] px-2 py-0.5 rounded-full border whitespace-nowrap font-manrope ${statusBadgeStyle(table.status)}`}>
+                        {statusLabel(table.status)}
+                      </span>
+                    </div>
+                    {/* seats drawn as dots around the table */}
+                    <div className="flex flex-wrap items-center gap-1 mt-3 min-h-[12px]">
+                      {Array.from({ length: seats }).map((_, i) => (
+                        <span key={i} className="w-2.5 h-2.5 rounded-full border border-[#D96C00] bg-white" />
+                      ))}
+                      {Number(table.capacity) > 8 && <span className="text-[11px] font-[700] text-[#8F6F50] ml-1">+{Number(table.capacity) - 8}</span>}
+                    </div>
+                    <p className="text-[12px] font-[600] text-[#8F6F50] font-manrope mt-1.5">Seats {table.capacity}</p>
+                    <div className="flex items-center justify-between gap-1 mt-3 pt-3 border-t border-dashed border-[#E5E0D8]">
+                      <div className="flex items-center gap-1">
+                        <button onClick={(e) => { e.stopPropagation(); setSelectedQRTable(table); setShowQRModal(true) }} className={`${iconBtn} hover:border-[#D96C00] hover:text-[#D96C00]`} title={`QR: ${table.name}`} disabled={!table.isAreaActive}>
+                          <QrCode size={15} />
+                        </button>
+                        <button onClick={() => { setTableToEdit(table); setShowAddTableModal(true) }} className={`${iconBtn} hover:border-[#D96C00] hover:text-[#D96C00]`} title="Edit" disabled={!table.isAreaActive}>
+                          <Edit2 size={15} />
+                        </button>
+                        <button onClick={() => setTableToDelete(table)} className={`${iconBtn} hover:border-[#F04438] hover:text-[#F04438]`} title="Delete">
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                      <button onClick={() => toggleTableStatus(table)} disabled={!table.isAreaActive} title={disabled ? 'Enable table' : 'Disable table'} className={`relative inline-flex items-center ${!table.isAreaActive ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
+                        <input type="checkbox" className="sr-only peer" checked={!disabled} readOnly />
+                        <div className="w-9 h-5 bg-[#D0D5DD] rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#12B76A]"></div>
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        ))
+      )}
     </>
   )
 
@@ -2134,12 +2156,12 @@ const TablesDashboard = () => {
     <div className="h-full flex flex-col">
       {/* Tabs */}
       <div className="mb-4">
-        <div className="flex items-center gap-1 bg-white p-1 rounded-[12px] border border-gray-200 w-fit shadow-sm">
+        <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-[#E5E0D8] w-fit">
           {[{ key: 'live-feed', label: 'Live Feed' }, { key: 'management', label: 'Tables & QR Management' }].map(tab => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-6 py-2 rounded-[12px] transition-all text-[14px] leading-[20px] tracking-normal font-manrope font-[600] ${activeTab === tab.key ? 'bg-[#FE8301] text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+              className={`px-5 py-1.5 rounded-full border transition-all text-[13px] font-manrope font-[700] ${activeTab === tab.key ? 'bg-white text-[#D96C00] border-[#D96C00]' : 'border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
             >
               {tab.label}
             </button>

@@ -21,6 +21,8 @@ export default function useRedeemFlow({ onRedeemed } = {}) {
     const [note, setNote] = useState('')
     const [guestErr, setGuestErr] = useState('')
     const [confirming, setConfirming] = useState(false)
+    const [last4, setLast4State] = useState('')
+    const [last4Err, setLast4Err] = useState('')
     const [redeeming, setRedeeming] = useState(false)
     const [done, setDone] = useState(null)
     const inputRef = useRef(null)
@@ -36,7 +38,7 @@ export default function useRedeemFlow({ onRedeemed } = {}) {
     }, [blockedUntil])
     const blocked = blockedUntil > now
 
-    const resetCard = () => { setVoucher(null); setDone(null); setGuests(''); setNote(''); setGuestErr(''); setConfirming(false) }
+    const resetCard = () => { setVoucher(null); setDone(null); setGuests(''); setNote(''); setGuestErr(''); setConfirming(false); setLast4State(''); setLast4Err('') }
     const defaultGuests = (v) => String(v?.offer?.terms?.minGuests > 1 ? v.offer.terms.minGuests : 1)
 
     const lookup = async () => {
@@ -65,19 +67,24 @@ export default function useRedeemFlow({ onRedeemed } = {}) {
         if (n < minGuests) return `This offer needs at least ${minGuests} guests.`
         return ''
     }
-    const askConfirm = () => { const m = validate(); setGuestErr(m); setError(''); if (!m) setConfirming(true) }
+    // The offer belongs to one customer: the counter asks them for the last 4 digits of their mobile.
+    const needLast4 = voucher?.customer?.lastDigitsRequired !== false
+    const validateLast4 = () => (needLast4 && !/^\d{4}$/.test(last4) ? 'Ask the customer for the last 4 digits of their mobile number.' : '')
+    const setLast4 = (value) => { setLast4State(String(value || '').replace(/\D/g, '').slice(0, 4)); setLast4Err(''); setConfirming(false) }
+    const askConfirm = () => { const m = validate(); const m4 = validateLast4(); setGuestErr(m); setLast4Err(m4); setError(''); if (!m && !m4) setConfirming(true) }
     const changeGuests = (value) => { setGuests(value); setGuestErr(''); setConfirming(false) }
 
     const redeem = async () => {
         setRedeeming(true); setError('')
         try {
-            const res = await followupAPI.redeemVoucher(voucher.id, { guests: Number(guests), note: note.trim() })
+            const res = await followupAPI.redeemVoucher(voucher.id, { guests: Number(guests), note: note.trim(), ...(needLast4 ? { phoneLast4: last4 } : {}) })
             setDone({ ...(res.data?.voucher || voucher), guests: Number(guests) })
             setConfirming(false)
             onRedeemedRef.current?.()
         } catch (err) {
             const d = err?.response?.data
             setConfirming(false)
+            if (d?.code === 'PHONE_MISMATCH' || d?.code === 'PHONE_CHECK_REQUIRED' || d?.code === 'INVALID_PHONE_CHECK') setLast4Err(errorMessage(err))
             if (d?.code === 'ALREADY_REDEEMED') {
                 setVoucher(v => ({ ...v, state: 'redeemed', canRedeem: false, redeemedAt: d.redeemedAt || v.redeemedAt, redeemedBy: d.redeemedBy || v.redeemedBy, refusal: { code: 'ALREADY_REDEEMED', message: d.message || errorMessage(err) } }))
                 onRedeemedRef.current?.()
@@ -99,6 +106,7 @@ export default function useRedeemFlow({ onRedeemed } = {}) {
     return {
         input, setInput, voucher, looking, error, setError, blocked, blockedUntil, now,
         guests, changeGuests, note, setNote, guestErr, confirming, setConfirming, redeeming, done,
+        last4, setLast4, last4Err, needLast4,
         inputRef, minGuests, redeemable, lookup, askConfirm, redeem, onKey, lookAnother, applyVoucher,
     }
 }

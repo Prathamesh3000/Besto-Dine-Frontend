@@ -4,18 +4,19 @@ import { toast } from 'react-hot-toast'
 import { useAuth } from '../../Context/AuthContext'
 import AccountsTabs from './components/AccountsTabs'
 import { cashClosingAPI, expenseAPI, money, errMsg, todayYmd, cashVariance } from '../../utils/accountsApi'
+import PageHeader from './components/PageHeader'
 
-const inputCls = 'w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[14px] focus:outline-none focus:border-orange-500'
-const labelCls = 'block text-[12px] font-semibold text-gray-600 mb-1'
-const btnCls = 'px-4 py-2 rounded-lg text-[14px] font-semibold bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-50'
+const inputCls = 'w-full px-4 py-2 bg-white border border-[#E5E0D8] rounded-full text-[13px] text-[#3B2A1A] focus:outline-none focus:border-[#D96C00]'
+const labelCls = 'block text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] mb-1'
+const btnCls = 'px-4 py-2 rounded-full text-[13px] font-[700] bg-[#FE8301] text-white hover:bg-[#D96C00] disabled:opacity-50'
 
-const varianceCls = (v) => (v === null || v === undefined ? 'text-gray-500' : v === 0 ? 'text-green-600' : 'text-red-600')
+const varianceCls = (v) => (v === null || v === undefined ? 'text-[#8F6F50]' : v === 0 ? 'text-[#12B76A]' : 'text-[#F04438]')
 
 function Stat({ label, value, testId }) {
     return (
-        <div className="bg-white border border-gray-200 rounded-xl p-3">
-            <div className="text-[12px] text-gray-500">{label}</div>
-            <div className="text-[18px] font-bold text-[#1A181B]" data-testid={testId}>{value}</div>
+        <div className="bg-white border border-[#E5E0D8] rounded-[24px] p-4">
+            <div className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50]">{label}</div>
+            <div className="text-[20px] font-[800] text-[#3B2A1A]" data-testid={testId}>{value}</div>
         </div>
     )
 }
@@ -60,9 +61,8 @@ export default function CashClosing() {
     const liveVariance = cashVariance(expected, counted)
 
     return (
-        <div className="max-w-[1100px] mx-auto px-4 md:px-6 py-6 font-manrope">
-            <h1 className="text-[22px] font-bold text-[#1A181B]">Accounts</h1>
-            <p className="text-[13px] text-gray-500 mb-4">Daily cash drawer: what you should have, what you counted, and the difference.</p>
+        <div className="w-full py-1 font-manrope">
+            <PageHeader title="Cash & books" subtitle="Daily cash drawer: what you should have, what you counted, and the difference." />
             <AccountsTabs />
 
             <div className="flex flex-wrap items-end gap-3 mb-4">
@@ -70,10 +70,10 @@ export default function CashClosing() {
                     <label className={labelCls} htmlFor="cc-date">Business date</label>
                     <input id="cc-date" type="date" className={inputCls} value={date} max={todayYmd()} onChange={e => setDate(e.target.value)} />
                 </div>
-                {p && <span className="px-3 py-1 rounded-full text-[12px] font-bold bg-gray-100 text-gray-700" data-testid="cc-status">{p.status === 'none' ? 'Not opened' : p.status}</span>}
+                {p && <span className="px-3 py-1 rounded-full text-[11px] font-[700] bg-white border border-[#D0D5DD] text-[#8F6F50]" data-testid="cc-status">{p.status === 'none' ? 'Not opened' : p.status}</span>}
             </div>
 
-            {preview.isError && <div className="text-red-600 text-[13px] mb-3">Could not load the day.</div>}
+            {preview.isError && <div className="text-[#F04438] text-[13px] mb-3">Could not load the day.</div>}
 
             {p && (
                 <>
@@ -86,11 +86,11 @@ export default function CashClosing() {
                     </div>
 
                     {p.status === 'closed' ? (
-                        <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4">
+                        <div className="bg-white border border-[#E5E0D8] rounded-[24px] p-4 mb-4">
                             <div className="text-[14px]">Counted <b>{money(p.closing.countedCash)}</b> - variance{' '}
                                 <b className={varianceCls(p.closing.variance)} data-testid="cc-variance">{money(p.closing.variance)}</b>
                             </div>
-                            {p.closing.notes && <div className="text-[13px] text-gray-500 mt-1">{p.closing.notes}</div>}
+                            {p.closing.notes && <div className="text-[13px] text-[#8F6F50] mt-1">{p.closing.notes}</div>}
                             {isAdmin && (
                                 <form className="mt-4 grid md:grid-cols-3 gap-3 items-end" onSubmit={e => {
                                     e.preventDefault()
@@ -105,7 +105,7 @@ export default function CashClosing() {
                             )}
                         </div>
                     ) : (
-                        <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4 grid md:grid-cols-4 gap-3 items-end">
+                        <div className="bg-white border border-[#E5E0D8] rounded-[24px] p-4 mb-4 grid md:grid-cols-4 gap-3 items-end">
                             {p.status === 'none' && (
                                 <div><label className={labelCls} htmlFor="cc-opening-in">Opening cash</label>
                                     <input id="cc-opening-in" type="number" min="0" step="0.01" className={inputCls} value={opening} onChange={e => setOpening(e.target.value)} placeholder="0" /></div>
@@ -116,7 +116,7 @@ export default function CashClosing() {
                                 <input id="cc-notes" className={inputCls} value={notes} onChange={e => setNotes(e.target.value)} maxLength={500} /></div>
                             <div className="flex gap-2">
                                 {p.status === 'none' && (
-                                    <button type="button" className={`${btnCls} !bg-gray-700`} disabled={busy}
+                                    <button type="button" className={`${btnCls} !bg-white !text-[#D96C00] border border-[#D96C00] hover:!bg-white`} disabled={busy}
                                         onClick={() => run(() => cashClosingAPI.open({ businessDate: date, ...(opening !== '' ? { openingCash: Number(opening) } : {}) }), 'Day opened')}>Open day</button>
                                 )}
                                 <button type="button" className={btnCls} disabled={busy || counted === ''}
@@ -132,7 +132,7 @@ export default function CashClosing() {
                 </>
             )}
 
-            <h2 className="text-[16px] font-bold mt-6 mb-2">Pay-outs and expenses for {date}</h2>
+            <h2 className="text-[15px] font-[700] text-[#3B2A1A] mt-6 mb-2">Pay-outs and expenses for {date}</h2>
             <form className="grid md:grid-cols-5 gap-3 items-end mb-3" onSubmit={e => {
                 e.preventDefault()
                 run(async () => {
@@ -153,26 +153,26 @@ export default function CashClosing() {
                 <button className={btnCls} disabled={busy}>Add expense</button>
             </form>
             <ul className="text-[13px] mb-6">
-                {(expenses.data || []).map(x => <li key={x._id} className="py-1 border-b border-gray-100">{x.category} - {money(x.amount)} ({x.method}){x.note ? ` - ${x.note}` : ''}</li>)}
-                {expenses.data?.length === 0 && <li className="text-gray-400">No expenses recorded for this day.</li>}
+                {(expenses.data || []).map(x => <li key={x._id} className="py-1 border-b border-[#EFE9E0]">{x.category} - {money(x.amount)} ({x.method}){x.note ? ` - ${x.note}` : ''}</li>)}
+                {expenses.data?.length === 0 && <li className="text-[#8F6F50]">No expenses recorded for this day.</li>}
             </ul>
 
-            <h2 className="text-[16px] font-bold mb-2">History</h2>
-            <div className="overflow-x-auto bg-white border border-gray-200 rounded-xl">
+            <h2 className="text-[15px] font-[700] text-[#3B2A1A] mb-2">History</h2>
+            <div className="overflow-x-auto bg-white border border-[#E5E0D8] rounded-[24px]">
                 <table className="w-full text-[13px]">
-                    <thead><tr className="text-left text-gray-500 border-b"><th className="p-2">Date</th><th className="p-2">Status</th><th className="p-2 text-right">Expected</th><th className="p-2 text-right">Counted</th><th className="p-2 text-right">Variance</th><th className="p-2">Edits</th></tr></thead>
+                    <thead><tr className="text-left text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] border-b border-dashed border-[#E5E0D8]"><th className="p-2">Date</th><th className="p-2">Status</th><th className="p-2 text-right">Expected</th><th className="p-2 text-right">Counted</th><th className="p-2 text-right">Variance</th><th className="p-2">Edits</th></tr></thead>
                     <tbody>
                         {(history.data || []).map(c => (
-                            <tr key={c._id} className="border-b border-gray-100" data-testid="cc-history-row">
+                            <tr key={c._id} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301]" data-testid="cc-history-row">
                                 <td className="p-2">{c.businessDate}</td>
                                 <td className="p-2">{c.status}</td>
                                 <td className="p-2 text-right">{money(c.expectedCash)}</td>
                                 <td className="p-2 text-right">{c.countedCash === null ? '-' : money(c.countedCash)}</td>
-                                <td className={`p-2 text-right font-semibold ${varianceCls(c.variance)}`}>{c.variance === null ? '-' : money(c.variance)}</td>
+                                <td className={`p-2 text-right font-[700] ${varianceCls(c.variance)}`}>{c.variance === null ? '-' : money(c.variance)}</td>
                                 <td className="p-2">{c.edits?.length ? `${c.edits.length} (last: ${c.edits[c.edits.length - 1].reason})` : ''}</td>
                             </tr>
                         ))}
-                        {history.data?.length === 0 && <tr><td colSpan={6} className="p-4 text-center text-gray-400">No closings yet.</td></tr>}
+                        {history.data?.length === 0 && <tr><td colSpan={6} className="p-4 text-center text-[#8F6F50]">No closings yet.</td></tr>}
                     </tbody>
                 </table>
             </div>

@@ -52,29 +52,29 @@ export default function AddCustomerModal({ onClose, onSaved }) {
         } finally { setSaving(false) }
     }
 
-    const input = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-[14px]'
+    const input = 'w-full border border-[#E5E0D8] rounded-lg px-3 py-2 text-[14px]'
     return (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Add customer">
             <form onSubmit={submit} className="bg-white rounded-2xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-[17px] font-bold text-[#1A181B]">Add customer</h2>
+                    <h2 className="text-[17px] font-bold text-[#3B2A1A]">Add customer</h2>
                     <button type="button" aria-label="Close" onClick={onClose}><X size={18} /></button>
                 </div>
-                <label className="block text-[12px] font-semibold text-gray-600">Name
+                <label className="block text-[12px] font-semibold text-[#8F6F50]">Name
                     <input className={input} value={name} onChange={e => setName(e.target.value)} />
                     {errors.name && <span className="text-red-600 text-[12px] font-normal">{errors.name}</span>}
                 </label>
-                <label className="block text-[12px] font-semibold text-gray-600">Mobile number
+                <label className="block text-[12px] font-semibold text-[#8F6F50]">Mobile number
                     <input className={input} type="tel" inputMode="numeric" placeholder="10-digit mobile" value={phone}
                         onChange={e => setPhone(sanitizeMobileInput(e.target.value))} />
                     {errors.phone && <span className="text-red-600 text-[12px] font-normal">{errors.phone}</span>}
                 </label>
-                <div className="rounded-lg bg-gray-50 border border-gray-100 p-3">
+                <div className="rounded-lg bg-white border border-[#EFE9E0] p-3">
                     <label className="flex items-start gap-2 text-[13px] text-gray-800">
                         <input type="checkbox" className="mt-0.5" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
                         <span>Customer agreed to receive offers on WhatsApp and SMS</span>
                     </label>
-                    {consentText && <p className="text-[12px] text-gray-500 mt-2" data-testid="consent-text">{consentText}</p>}
+                    {consentText && <p className="text-[12px] text-[#8F6F50] mt-2" data-testid="consent-text">{consentText}</p>}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -86,11 +86,11 @@ export default function AddCustomerModal({ onClose, onSaved }) {
                         {errors.anniversary && <span className="text-red-600 text-[12px]">{errors.anniversary}</span>}
                     </div>
                 </div>
-                <p className="text-[11px] text-gray-400">Optional. Dates are saved only when the customer agreed. No year is stored.</p>
+                <p className="text-[11px] text-[#8F6F50]">Optional. Dates are saved only when the customer agreed. No year is stored.</p>
                 {errors.form && <p className="text-red-600 text-[13px]" role="alert">{errors.form}</p>}
                 <div className="flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="px-4 py-2 text-[13px] rounded-lg border border-gray-200">Cancel</button>
-                    <button type="submit" disabled={saving} className="px-4 py-2 text-[13px] rounded-lg bg-[#1A181B] text-white disabled:opacity-50">
+                    <button type="button" onClick={onClose} className="px-4 py-2 text-[13px] rounded-lg border border-[#E5E0D8]">Cancel</button>
+                    <button type="submit" disabled={saving} className="px-4 py-2 text-[13px] rounded-lg bg-[#FE8301] text-white disabled:opacity-50">
                         {saving ? 'Saving...' : 'Add customer'}
                     </button>
                 </div>

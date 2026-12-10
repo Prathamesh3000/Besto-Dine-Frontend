@@ -17,6 +17,7 @@ import {
   usePastOrdersPage,
 } from '../../hooks/queries/adminQueries'
 import { SkeletonRows } from '../../Components/Common/Skeleton'
+import PageHeader from './components/PageHeader'
 
 // Format createdAt into a readable time string (e.g. "2:35 PM")
 const formatOrderTime = (order) => {
@@ -85,31 +86,28 @@ const PAST_DATE_OPTIONS = [
 const DINE_IN_FILTERS = ['All', 'Awaiting payment', 'New', 'Preparing', 'Ready', 'Served', 'Cancelled']
 
 const statusStyles = {
-  'awaiting-payment': 'bg-amber-50 text-amber-700 border-amber-200',
-  new: 'bg-blue-50 text-blue-600 border-blue-200',
-  preparing: 'bg-orange-50 text-orange-600 border-orange-200',
-  ready: 'bg-green-50 text-green-600 border-green-200',
-  served: 'bg-gray-100 text-gray-600 border-gray-200',
-  cancelled: 'bg-red-50 text-red-600 border-red-200',
+  'awaiting-payment': 'text-amber-700 border-amber-200',
+  new: 'text-blue-600 border-blue-200',
+  preparing: 'text-orange-600 border-orange-200',
+  ready: 'text-green-600 border-green-200',
+  served: 'text-gray-600 border-gray-200',
+  cancelled: 'text-red-600 border-red-200',
 }
 
-const cardBorderStyles = {
-  'awaiting-payment': 'border-amber-300',
-  new: 'border-blue-200',
-  preparing: 'border-orange-300',
-  ready: 'border-green-200',
-  served: 'border-gray-200',
-  cancelled: 'border-red-200',
+// Colour of the rule across the top of every order card.
+const STATUS_RULE = {
+  'awaiting-payment': '#E5A100', new: '#2E90FA', preparing: '#FE8301',
+  ready: '#12B76A', served: '#D0D5DD', cancelled: '#F04438',
 }
 
 // ─── Takeaway-specific badge styles (outlined pills) ───────────────────────
 const takeawayBadgeStyles = {
-  'awaiting-payment': 'bg-[#FFFBEB] text-[#B45309] border border-[#F59E0B]',
-  new: 'bg-[#EBF4FF] text-[#1D72E8] border border-[#1D72E8]',
-  preparing: 'bg-[#FFF4EB] text-[#FE8301] border border-[#FE8301]',
-  ready: 'bg-[#EDFBF3] text-[#1DB954] border border-[#1DB954]',
-  served: 'bg-[#F3F4F6] text-[#6B7280] border border-[#9CA3AF]',
-  cancelled: 'bg-[#FFF0EF] text-[#FF3B30] border border-[#FF3B30]',
+  'awaiting-payment': 'text-[#B45309] border border-[#F59E0B]',
+  new: 'text-[#1D72E8] border border-[#1D72E8]',
+  preparing: 'text-[#FE8301] border border-[#FE8301]',
+  ready: 'text-[#1DB954] border border-[#1DB954]',
+  served: 'text-[#6B7280] border border-[#9CA3AF]',
+  cancelled: 'text-[#FF3B30] border border-[#FF3B30]',
 }
 
 // Pay-first hold: the order exists but the kitchen can't see it until
@@ -219,7 +217,7 @@ const getPaginationRange = (currentPage, totalPages) => {
 
 // ─── Takeaway Card ──────────────────────────────────────────────────────────
 const TakeawayCard = ({ order, onView, onSettled }) => (
-  <div className="bg-white rounded-2xl p-4 flex flex-col shadow-[0px_2px_8px_0px_#00000014]">
+  <div className="bg-white rounded-[24px] p-5 flex flex-col border border-[#E5E0D8] hover:-translate-y-0.5 transition-transform" style={{ borderTopWidth: 4, borderTopColor: STATUS_RULE[order.status] || '#D0D5DD' }}>
     {/* Source pill row removed 2026-05-20 — the QR Scan / STAFF / kiosk
         ribbon at the top of each card was noisy and overlapped the
         type badge below (Takeaway / Dine-In). The order detail drawer
@@ -232,7 +230,7 @@ const TakeawayCard = ({ order, onView, onSettled }) => (
     {/* Header */}
     <div className="flex items-start justify-between mb-3">
       <div>
-        <p className="text-[16px] font-bold text-[#1A181B] font-manrope leading-[22px]">
+        <p className="font-manrope text-[16px] leading-[22px] font-[800] text-[#3B2A1A]">
           {order.user || 'Guest'}
           {order.isRegistered && <span className="inline-block ml-1 text-orange-400 text-[14px]">★</span>}
         </p>
@@ -240,7 +238,7 @@ const TakeawayCard = ({ order, onView, onSettled }) => (
           <span>{order.id}</span>
           {order.source === 'kiosk' && (
             <span
-              className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider bg-[#FFF4E5] text-[#FE8301] border border-[#FFE0B8]"
+              className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider text-[#FE8301] border border-[#FE8301]"
               title="Placed at self-service kiosk"
             >
               KIOSK
@@ -248,7 +246,7 @@ const TakeawayCard = ({ order, onView, onSettled }) => (
           )}
           {order.delivery?.requested && (
             <span
-              className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider bg-[#E7F8EC] text-[#16A34A] border border-[#BBF7D0]"
+              className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider text-[#16A34A] border border-[#16A34A]"
               title="Home delivery order"
             >
               🛵 DELIVERY
@@ -272,8 +270,8 @@ const TakeawayCard = ({ order, onView, onSettled }) => (
     </div>
 
     {/* Items section */}
-    <div className="bg-[#F8F9FA] rounded-xl px-4 py-3 flex-1 mb-3">
-      <p className="text-[14px] font-bold text-[#1A181B] font-manrope mb-2">
+    <div className="border-y border-dashed border-[#E5E0D8] py-3 flex-1 mb-3">
+      <p className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] font-manrope mb-2">
         Total Items ({order.items.length.toString().padStart(2, '0')})
       </p>
       {order.items.slice(0, 2).map((item, idx) => (
@@ -293,11 +291,11 @@ const TakeawayCard = ({ order, onView, onSettled }) => (
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-1">
         <span className="text-[14px] font-medium text-[#6B7280] font-manrope">Total</span>
-        <span className="text-[15px] font-bold text-[#1A181B] font-manrope">₹{order.total}</span>
+        <span className="font-manrope text-[18px] leading-[24px] font-[800] text-[#3B2A1A]">₹{order.total}</span>
       </div>
       <button
         onClick={(e) => { e.stopPropagation(); onView(order) }}
-        className="bg-[#F2F2F2] hover:bg-[#E5E5E5] text-[#5C5C5C] w-[32px] h-[32px] flex items-center justify-center rounded-[8px] transition-colors"
+        className="border border-[#E5E0D8] hover:border-[#3B2A1A] text-[#3B2A1A] w-[38px] h-[38px] flex items-center justify-center rounded-full transition-colors"
       >
         <Eye size={18} />
       </button>
@@ -846,25 +844,25 @@ const OrdersDashboard = () => {
     return (
       <div className="h-full flex flex-col">
         {/* Title */}
-        <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B] mb-4">Order Management</h1>
+        <PageHeader title="Order Management" subtitle="Run live orders and review past ones." />
 
         {/* Tab row + Add Order button */}
         <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-1 bg-white p-1 rounded-[12px] border border-gray-200 w-fit shadow-sm">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-[#E5E0D8] w-fit">
             <button
               onClick={() => setActiveTab('live')}
-              className="px-6 py-2 rounded-[12px] text-[14px] font-manrope font-semibold text-[#645E66] hover:bg-gray-50 cursor-pointer"
+              className="px-6 py-2 rounded-full border border-transparent text-[14px] font-manrope font-[600] text-[#8F6F50] hover:text-[#3B2A1A] cursor-pointer"
             >
               Dine In
             </button>
             <button
-              className="px-6 py-2 rounded-[12px] bg-[#FE8301] text-white text-[14px] font-manrope font-semibold shadow-sm cursor-pointer"
+              className="px-6 py-2 rounded-full border border-[#D96C00] text-[#D96C00] text-[14px] font-manrope font-[700] cursor-pointer"
             >
               Takeaway
             </button>
             <button
               onClick={() => setActiveTab('past')}
-              className="px-6 py-2 rounded-[12px] text-[14px] font-manrope font-semibold text-[#645E66] hover:bg-gray-50 cursor-pointer"
+              className="px-6 py-2 rounded-full border border-transparent text-[14px] font-manrope font-[600] text-[#8F6F50] hover:text-[#3B2A1A] cursor-pointer"
             >
               Past Orders
             </button>
@@ -873,7 +871,7 @@ const OrdersDashboard = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowAddTakeawayModal(true)}
-              className="flex items-center gap-2 bg-[#FE8301] hover:bg-[#e07400] text-white px-5 py-[9px] rounded-[12px] text-[14px] font-manrope font-semibold transition-colors shadow-sm"
+              className="flex items-center gap-2 bg-[#FE8301] hover:bg-[#e07400] text-white px-5 py-[9px] rounded-full text-[14px] font-manrope font-[700] transition-colors"
             >
               <Plus size={18} strokeWidth={2.5} />
               Add Order
@@ -882,11 +880,11 @@ const OrdersDashboard = () => {
         </div>
 
         {/* ── Stat Cards ── (mb tightened to match Dine In) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-          {statCards.map((card) => (
-            <div key={card.label} className="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
-              <p className="text-[14px] leading-[20px] font-[600] font-manrope text-gray-500 mb-1">{card.label}</p>
-              <p className={`text-[20px] leading-[26px] font-[700] font-manrope ${card.color}`}>{card.value}</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 mb-4 bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden">
+          {statCards.map((card, i) => (
+            <div key={card.label} className={`p-5 border-[#E5E0D8] ${i > 0 ? 'lg:border-l' : ''} ${i % 2 === 1 ? 'border-l lg:border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''}`}>
+              <p className="text-[12px] font-[700] font-manrope text-[#8F6F50]">{card.label}</p>
+              <p className="font-manrope text-[20px] leading-[26px] font-[800] text-[#3B2A1A] mt-1 tabular-nums">{card.value}</p>
             </div>
           ))}
         </div>
@@ -905,8 +903,8 @@ const OrdersDashboard = () => {
                 key={filter.name}
                 onClick={() => setTakeawayStatus(filter.name)}
                 className={`px-4 py-2 rounded-full border transition-all text-[14px] leading-[20px] tracking-normal font-manrope font-[600] ${takeawayStatus === filter.name
-                  ? 'bg-white text-[#702083] border-[#702083] border-[1.5px] shadow-[0px_2px_8px_0px_#00000029]'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                  ? 'bg-white text-[#3B2A1A] border-[#3B2A1A] border-[1.5px]'
+                  : 'bg-white text-[#8F6F50] border-[#E5E0D8] hover:border-[#8F6F50]'
                   }`}
               >
                 {(filter.label || filter.name)} ({filter.count})
@@ -925,24 +923,24 @@ const OrdersDashboard = () => {
               placeholder="Search by customer name, table number"
               value={takeawaySearch}
               onChange={e => setTakeawaySearch(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-orange-500 font-manrope font-medium text-[14px] leading-[20px] focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-gray-400"
+              className="w-full pl-12 pr-4 py-3 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#3B2A1A] font-manrope font-medium text-[14px] leading-[20px] transition-all placeholder:text-gray-400"
             />
           </div>
-          <button className="w-9 h-9 flex items-center justify-center bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors flex-shrink-0">
+          <button className="w-10 h-10 flex items-center justify-center bg-[#FE8301] text-white rounded-full hover:bg-[#e07400] transition-colors flex-shrink-0">
             <Search size={18} />
           </button>
 
           {/* Grid / List Toggle */}
-          <div className="flex bg-white border border-gray-100 rounded-lg p-1 gap-1 flex-shrink-0">
+          <div className="flex bg-white border border-[#E5E0D8] rounded-full p-1 gap-1 flex-shrink-0">
             <button
               onClick={() => setTakeawayViewMode('grid')}
-              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-all ${takeawayViewMode === 'grid' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+              className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${takeawayViewMode === 'grid' ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
             >
               <LayoutGrid size={18} />
             </button>
             <button
               onClick={() => setTakeawayViewMode('list')}
-              className={`w-9 h-9 flex items-center justify-center rounded-lg transition-all ${takeawayViewMode === 'list' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+              className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${takeawayViewMode === 'list' ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
             >
               <List size={18} />
             </button>
@@ -962,9 +960,9 @@ const OrdersDashboard = () => {
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-x-auto">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[#F8F9FA] text-xs uppercase text-gray-500 font-[600] border-b border-gray-200">
+                <thead className="text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-[#E5E0D8]">
                   <tr>
                     <th className="px-6 py-4">Sr. No.</th>
                     <th className="px-6 py-4">Order ID</th>
@@ -978,13 +976,13 @@ const OrdersDashboard = () => {
                 </thead>
                 <tbody className="text-sm text-gray-700">
                   {filteredTakeaway.map((order, index) => (
-                    <tr key={order._id || order.id || order.orderId} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    <tr key={order._id || order.id || order.orderId} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] transition-shadow">
                       <td className="px-6 py-4 font-[600] text-gray-900">{(takeawayStartIndex + index + 1).toString().padStart(2, '0')}</td>
                       <td className="px-6 py-4 font-[600] text-gray-500 text-xs">
                         <span className="inline-flex items-center gap-1.5">
                           <span>{order.id}</span>
                           {order.source === 'kiosk' && (
-                            <span className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider bg-[#FFF4E5] text-[#FE8301] border border-[#FFE0B8]" title="Placed at self-service kiosk">KIOSK</span>
+                            <span className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider text-[#FE8301] border border-[#FE8301]" title="Placed at self-service kiosk">KIOSK</span>
                           )}
                         </span>
                       </td>
@@ -1018,12 +1016,12 @@ const OrdersDashboard = () => {
 
         {/* Pagination — takeaway tab uses filteredAll so the numbers
             track the filtered set, not the full dbOrders cache. */}
-        <div className="flex items-center justify-center gap-5 py-4 border-t border-gray-100 font-manrope flex-wrap">
+        <div className="flex items-center justify-center gap-5 py-4 border-t border-[#E5E0D8] font-manrope flex-wrap">
           <div className="flex items-center gap-1">
             <button
               disabled={currentPage === 1}
               onClick={() => takeawayHandlePageChange(currentPage - 1)}
-              className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#F3F4F6] text-gray-500 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft size={16} />
             </button>
@@ -1034,7 +1032,7 @@ const OrdersDashboard = () => {
                 <button
                   key={page}
                   onClick={() => takeawayHandlePageChange(page)}
-                  className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-semibold transition-colors ${currentPage === page ? 'bg-[#FFDBB1] text-[#1A181B]' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                  className={`w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold transition-colors ${currentPage === page ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
                 >
                   {page}
                 </button>
@@ -1043,7 +1041,7 @@ const OrdersDashboard = () => {
             <button
               disabled={currentPage === takeawayTotalPages || takeawayTotalPages === 0}
               onClick={() => takeawayHandlePageChange(currentPage + 1)}
-              className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#F3F4F6] text-gray-500 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight size={16} />
             </button>
@@ -1109,26 +1107,26 @@ const OrdersDashboard = () => {
   return (
     <div className="h-full flex flex-col">
       {/* Title */}
-      <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B] mb-4">Order Management</h1>
+      <PageHeader title="Order Management" subtitle="Run live orders and review past ones." />
 
       {/* Tabs */}
       <div className="mb-4">
-        <div className="flex items-center gap-1 bg-white p-1 rounded-[12px] border border-gray-200 w-fit shadow-sm">
+        <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-[#E5E0D8] w-fit">
           <button
             onClick={() => setActiveTab('live')}
-            className={`px-6 py-2 rounded-[12px] transition-all text-[14px] leading-[20px] tracking-normal font-manrope font-[600] cursor-pointer ${activeTab === 'live' ? 'bg-[#FE8301] text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+            className={`px-6 py-2 rounded-full transition-all text-[14px] leading-[20px] tracking-normal font-manrope font-[600] cursor-pointer ${activeTab === 'live' ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
           >
             Dine In
           </button>
           <button
             onClick={() => setActiveTab('takeaway')}
-            className="px-6 py-2 rounded-[12px] text-[14px] leading-[20px] tracking-normal font-manrope font-[600] cursor-pointer text-[#645E66] hover:bg-gray-50"
+            className="px-6 py-2 rounded-full border border-transparent text-[14px] leading-[20px] tracking-normal font-manrope font-[600] cursor-pointer text-[#8F6F50] hover:text-[#3B2A1A]"
           >
             Takeaway
           </button>
           <button
             onClick={() => setActiveTab('past')}
-            className={`px-6 py-2 rounded-[12px] transition-all text-[14px] leading-[20px] tracking-normal font-manrope font-[600] cursor-pointer ${activeTab === 'past' ? 'bg-[#FE8301] text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+            className={`px-6 py-2 rounded-full transition-all text-[14px] leading-[20px] tracking-normal font-manrope font-[600] cursor-pointer ${activeTab === 'past' ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
           >
             Past Orders
           </button>
@@ -1138,14 +1136,14 @@ const OrdersDashboard = () => {
       {/* Stats Cards — tightened bottom margin (mb-4 → mb-3) so the
           pill row and search bar sit closer to the cards. User request:
           "reduce space between cards and search bar". */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-        {currentStats.map((stat) => (
-          <div key={stat.label} className="bg-white rounded-xl border border-gray-100 p-4">
-            <p className="text-[14px] leading-[20px] tracking-normal font-manrope font-[600] text-gray-500 mb-1">{stat.label}</p>
-            <p className={`text-[20px] leading-[26px] tracking-normal font-manrope font-[600] ${stat.color}`}>{stat.value}</p>
-          </div>
-        ))}
-      </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 mb-4 bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden">
+          {currentStats.map((stat, i) => (
+            <div key={stat.label} className={`p-5 border-[#E5E0D8] ${i > 0 ? 'lg:border-l' : ''} ${i % 2 === 1 ? 'border-l lg:border-l' : ''} ${i > 1 ? 'border-t lg:border-t-0' : ''}`}>
+              <p className="text-[12px] font-[700] font-manrope text-[#8F6F50]">{stat.label}</p>
+              <p className="font-manrope text-[20px] leading-[26px] font-[800] text-[#3B2A1A] mt-1 tabular-nums">{stat.value}</p>
+            </div>
+          ))}
+        </div>
 
       {/* Filter Pills (Live only). Dropped the extra pb-2 — the pills
           have intrinsic height; the extra bottom-padding was doubling
@@ -1157,8 +1155,8 @@ const OrdersDashboard = () => {
               key={filter.name}
               onClick={() => setActiveFilter(filter.name)}
               className={`px-4 py-2 rounded-full border transition-all text-[14px] leading-[20px] tracking-normal font-manrope font-[600] ${activeFilter === filter.name
-                ? 'bg-white text-[#702083] border-[#702083] border-[1.5px] shadow-[0px_2px_8px_0px_#00000029]'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                ? 'bg-white text-[#3B2A1A] border-[#3B2A1A] border-[1.5px]'
+                : 'bg-white text-[#8F6F50] border-[#E5E0D8] hover:border-[#8F6F50]'
                 }`}
             >
               {filter.name} ({filter.count})
@@ -1203,17 +1201,17 @@ const OrdersDashboard = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={tokenMode && activeTab === 'live' ? 'Search by customer name, order ID, token' : 'Search by customer name, order ID'}
-            className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-orange-500 font-inter font-medium text-[14px] leading-[20px] tracking-normal focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-gray-400"
+            className="w-full pl-12 pr-4 py-3 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#3B2A1A] font-inter font-medium text-[14px] leading-[20px] tracking-normal transition-all placeholder:text-gray-400"
           />
         </div>
-        <button className="w-9 h-9 flex items-center justify-center bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors">
+        <button className="w-10 h-10 flex items-center justify-center bg-[#FE8301] text-white rounded-full hover:bg-[#e07400] transition-colors">
           <Search size={20} />
         </button>
         {tokenMode && activeTab === 'live' && (
           <button
             type="button"
             onClick={() => setShowAddTokenModal(true)}
-            className="flex items-center gap-2 bg-[#FE8301] hover:bg-[#e07400] text-white px-5 py-[9px] rounded-[12px] text-[14px] font-manrope font-semibold transition-colors shadow-sm whitespace-nowrap"
+            className="flex items-center gap-2 bg-[#FE8301] hover:bg-[#e07400] text-white px-5 py-[9px] rounded-full text-[14px] font-manrope font-[700] transition-colors whitespace-nowrap"
           >
             <Plus size={18} strokeWidth={2.5} />
             New token order
@@ -1226,13 +1224,13 @@ const OrdersDashboard = () => {
             <div className="relative" ref={statusDdRef}>
               <button
                 onClick={() => { setShowPastStatusDd(!showPastStatusDd); setShowPastDateDd(false) }}
-                className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-[14px] font-[600] font-manrope text-gray-600 min-w-[120px] hover:border-gray-300 transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#E5E0D8] rounded-full text-[14px] font-[600] font-manrope text-gray-600 min-w-[120px] hover:border-gray-300 transition-all"
               >
                 {PAST_STATUS_OPTIONS.find(o => o.value === pastStatus)?.label || 'Status'}
                 <svg className={`ml-auto w-3 h-3 text-gray-400 transition-transform ${showPastStatusDd ? 'rotate-180' : ''}`} viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
               {showPastStatusDd && (
-                <div className="absolute top-full right-0 mt-2 w-[160px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 overflow-hidden">
+                <div className="absolute top-full right-0 mt-2 w-[160px] bg-white rounded-2xl border border-[#E5E0D8] z-20 overflow-hidden">
                   {PAST_STATUS_OPTIONS.map((opt, idx, arr) => (
                     <div key={opt.label}>
                       <button
@@ -1253,13 +1251,13 @@ const OrdersDashboard = () => {
             <div className="relative" ref={dateDdRef}>
               <button
                 onClick={() => { setShowPastDateDd(!showPastDateDd); setShowPastStatusDd(false) }}
-                className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-[14px] font-[600] font-manrope text-gray-600 min-w-[140px] hover:border-gray-300 transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#E5E0D8] rounded-full text-[14px] font-[600] font-manrope text-gray-600 min-w-[140px] hover:border-gray-300 transition-all"
               >
                 {PAST_DATE_OPTIONS.find(o => o.value === pastDate)?.label || 'Select Date'}
                 <svg className={`ml-auto w-3 h-3 text-gray-400 transition-transform ${showPastDateDd ? 'rotate-180' : ''}`} viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
               {showPastDateDd && (
-                <div className="absolute top-full right-0 mt-2 w-[160px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 overflow-hidden">
+                <div className="absolute top-full right-0 mt-2 w-[160px] bg-white rounded-2xl border border-[#E5E0D8] z-20 overflow-hidden">
                   {PAST_DATE_OPTIONS.map((opt, idx, arr) => (
                     <div key={opt.label}>
                       <button
@@ -1278,16 +1276,16 @@ const OrdersDashboard = () => {
           </>
         )}
 
-        <div className="flex bg-white border border-gray-100 rounded-lg p-1 gap-1">
+        <div className="flex bg-white border border-[#E5E0D8] rounded-full p-1 gap-1">
           <button
             onClick={() => setViewMode('grid')}
-            className={`w-9 h-9 flex items-center justify-center rounded-lg transition-all ${viewMode === 'grid' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+            className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${viewMode === 'grid' ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
           >
             <LayoutGrid size={20} />
           </button>
           <button
             onClick={() => setViewMode('list')}
-            className={`w-9 h-9 flex items-center justify-center rounded-lg transition-all ${viewMode === 'list' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+            className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${viewMode === 'list' ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
           >
             <List size={20} />
           </button>
@@ -1316,9 +1314,9 @@ const OrdersDashboard = () => {
             {activeTab === 'past' ? 'No past orders match these filters.' : 'No orders found.'}
           </div>
         ) : viewMode === 'list' ? (
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-x-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-[#F8F9FA] text-xs uppercase text-gray-500 font-[600] border-b border-gray-200">
+              <thead className="text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-[#E5E0D8]">
                 <tr>
                   <th className="px-6 py-4">Sr. No.</th>
                   <th className="px-6 py-4">Table &amp; Order ID</th>
@@ -1332,7 +1330,7 @@ const OrdersDashboard = () => {
               </thead>
               <tbody className="text-sm text-gray-700">
                 {paginatedOrders.map((order, index) => (
-                  <tr key={order._id || order.id || order.orderId} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                  <tr key={order._id || order.id || order.orderId} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] transition-shadow">
                     <td className="px-6 py-4 font-[600] text-gray-900">{(startIndex + index + 1).toString().padStart(2, '0')}</td>
                     <td className="px-6 py-4">
                       <div className="flex flex-col">
@@ -1351,7 +1349,7 @@ const OrdersDashboard = () => {
                               return (
                                 <>
                                   <span>Token {order.tokenNumber}</span>
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-[700] uppercase tracking-wide border bg-[#EFF6FF] text-[#1D72E8] border-[#1D72E8]/40">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-[700] uppercase tracking-wide border text-[#1D72E8] border-[#1D72E8]/40">
                                     Dine-In
                                   </span>
                                 </>
@@ -1360,7 +1358,7 @@ const OrdersDashboard = () => {
                             const isTakeaway = !hasRealTable || order.type === 'takeaway';
                             if (isTakeaway) {
                               return (
-                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-[700] uppercase tracking-wide border bg-[#FFF4EB] text-[#FE8301] border-[#FE8301]/40">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-[700] uppercase tracking-wide border text-[#FE8301] border-[#FE8301]/40">
                                   Takeaway
                                 </span>
                               );
@@ -1374,7 +1372,7 @@ const OrdersDashboard = () => {
                                   </React.Fragment>
                                 ))}
                                 {activeTab === 'past' && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-[700] uppercase tracking-wide border bg-[#EFF6FF] text-[#1D72E8] border-[#1D72E8]/40">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-[700] uppercase tracking-wide border text-[#1D72E8] border-[#1D72E8]/40">
                                     Dine-In
                                   </span>
                                 )}
@@ -1385,7 +1383,7 @@ const OrdersDashboard = () => {
                         <span className="text-gray-400 text-xs mt-0.5 inline-flex items-center gap-1.5">
                           <span>{order.id}</span>
                           {order.source === 'kiosk' && (
-                            <span className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider bg-[#FFF4E5] text-[#FE8301] border border-[#FFE0B8]" title="Placed at self-service kiosk">KIOSK</span>
+                            <span className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider text-[#FE8301] border border-[#FE8301]" title="Placed at self-service kiosk">KIOSK</span>
                           )}
                         </span>
                       </div>
@@ -1422,7 +1420,8 @@ const OrdersDashboard = () => {
             {paginatedOrders.map((order) => (
               <div
                 key={order._id || order.id || order.orderId}
-                className={`bg-white rounded-xl p-4 flex flex-col transition-all shadow-[0px_2px_8px_0px_#00000014] border ${order.hasAlert ? 'border-[#FF3B30]' : order.status === HELD_STATUS ? cardBorderStyles[HELD_STATUS] : 'border-white'}`}
+                className={`bg-white rounded-[24px] p-5 flex flex-col transition-all border hover:-translate-y-0.5 ${order.hasAlert ? 'border-[#FF3B30]' : 'border-[#E5E0D8]'}`}
+                style={{ borderTopWidth: 4, borderTopColor: order.hasAlert ? '#FF3B30' : (STATUS_RULE[order.status] || '#D0D5DD') }}
               >
                 {/* Source pill removed 2026-05-20 — see TakeawayCard
                     comment above for context. Drawer still surfaces
@@ -1449,8 +1448,8 @@ const OrdersDashboard = () => {
                         if (order.tokenNumber && order.type !== 'takeaway') {
                           return (
                             <>
-                              <span className="text-base font-[600] text-[#4A4A4A] font-manrope">Token {order.tokenNumber}</span>
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-[700] uppercase tracking-wide border bg-[#EFF6FF] text-[#1D72E8] border-[#1D72E8]/40">
+                              <span className="font-manrope text-[16px] leading-[22px] font-[800] text-[#3B2A1A]">Token {order.tokenNumber}</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-[700] uppercase tracking-wide border text-[#1D72E8] border-[#1D72E8]/40">
                                 Dine-In
                               </span>
                             </>
@@ -1459,14 +1458,14 @@ const OrdersDashboard = () => {
                         const isTakeaway = !hasRealTable || order.type === 'takeaway';
                         if (isTakeaway) {
                           return (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-[700] uppercase tracking-wide border bg-[#FFF4EB] text-[#FE8301] border-[#FE8301]/40">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-[700] uppercase tracking-wide border text-[#FE8301] border-[#FE8301]/40">
                               Takeaway
                             </span>
                           );
                         }
                         return (
                           <>
-                            <span className="text-base font-[600] text-[#4A4A4A] font-manrope flex items-center gap-1">
+                            <span className="font-manrope text-[16px] leading-[22px] font-[800] text-[#3B2A1A] flex items-center gap-1">
                               {tableLabel.split('🌿').map((part, i, arr) => (
                                 <React.Fragment key={i}>
                                   {part.trim()}
@@ -1475,7 +1474,7 @@ const OrdersDashboard = () => {
                               ))}
                             </span>
                             {activeTab === 'past' && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-[700] uppercase tracking-wide border bg-[#EFF6FF] text-[#1D72E8] border-[#1D72E8]/40">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-[700] uppercase tracking-wide border text-[#1D72E8] border-[#1D72E8]/40">
                                 Dine-In
                               </span>
                             )}
@@ -1487,7 +1486,7 @@ const OrdersDashboard = () => {
                     <p className="text-xs font-[600] text-gray-400 inline-flex items-center gap-1.5">
                       <span>{order.id}</span>
                       {order.source === 'kiosk' && (
-                        <span className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider bg-[#FFF4E5] text-[#FE8301] border border-[#FFE0B8]" title="Placed at self-service kiosk">KIOSK</span>
+                        <span className="px-[6px] py-[1px] rounded-[4px] text-[9px] font-bold tracking-wider text-[#FE8301] border border-[#FE8301]" title="Placed at self-service kiosk">KIOSK</span>
                       )}
                     </p>
                     <div className="flex items-center gap-1 mt-1 text-xs font-[600] text-gray-500">
@@ -1510,8 +1509,8 @@ const OrdersDashboard = () => {
                 </div>
 
                 {/* Items */}
-                <div className="flex-1 bg-[#F8F9FA] rounded-[12px] p-4 mb-3">
-                  <p className="text-[16px] leading-[22px] font-[600] font-manrope text-[#1A181B] mb-3">Total Items ({order.items.length.toString().padStart(2, '0')})</p>
+                <div className="flex-1 border-y border-dashed border-[#E5E0D8] py-3 mb-3">
+                  <p className="text-[11px] uppercase tracking-wide font-[700] font-manrope text-[#8F6F50] mb-3">Total Items ({order.items.length.toString().padStart(2, '0')})</p>
                   {order.items.slice(0, 2).map((item, idx) => (
                     <div key={idx} className="flex justify-between text-sm mb-2 last:mb-0">
                       <span className="text-gray-600 font-[600]">{item.name} <span className="text-gray-400 font-[500]">x{item.quantity || 1}</span></span>
@@ -1531,7 +1530,7 @@ const OrdersDashboard = () => {
                 {/* Note */}
                 {order.note && (
                   <>
-                    <div className="bg-[#FEFCE8] border border-[#FFF085] rounded-lg px-3 py-2 mb-3 flex items-center gap-2">
+                    <div className="border border-[#E5A100] rounded-xl px-3 py-2 mb-3 flex items-center gap-2">
                       <AlertCircle size={14} className="text-yellow-600" />
                       <span className="text-xs font-[500] text-yellow-700">Note: {order.note}</span>
                     </div>
@@ -1543,11 +1542,11 @@ const OrdersDashboard = () => {
                 <div className="flex items-center justify-between mt-auto pt-2 border-t border-gray-100 border-none">
                   <div className="flex items-center gap-1">
                     <span className="text-[16px] font-[500] text-gray-500">Total</span>
-                    <span className="text-[16px] font-[700] text-gray-900">₹{order.total}</span>
+                    <span className="font-manrope text-[18px] leading-[24px] font-[800] text-[#3B2A1A]">₹{order.total}</span>
                   </div>
                   <button
                     onClick={(e) => { e.stopPropagation(); setSelectedOrder(order) }}
-                    className="bg-[#F2F2F2] hover:bg-[#E5E5E5] text-[#5C5C5C] w-[32px] h-[32px] flex items-center justify-center rounded-[8px] transition-colors"
+                    className="border border-[#E5E0D8] hover:border-[#3B2A1A] text-[#3B2A1A] w-[38px] h-[38px] flex items-center justify-center rounded-full transition-colors"
                   >
                     <Eye size={24} />
                   </button>
@@ -1560,12 +1559,12 @@ const OrdersDashboard = () => {
       </div>
 
       {/* Pagination */}
-      <div className="flex flex-col md:flex-row justify-center items-center py-4 border-t border-gray-100 gap-4 md:gap-6 font-manrope">
+      <div className="flex flex-col md:flex-row justify-center items-center py-4 border-t border-[#E5E0D8] gap-4 md:gap-6 font-manrope">
         <div className="flex items-center gap-2">
           <button
             disabled={currentPage === 1}
             onClick={() => handlePageChange(currentPage - 1)}
-            className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#EBEBEB] text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <span className="mb-0.5">‹</span>
           </button>
@@ -1577,7 +1576,7 @@ const OrdersDashboard = () => {
               <button
                 key={page}
                 onClick={() => handlePageChange(page)}
-                className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-[600] transition-colors ${currentPage === page ? 'bg-[#FFDBB1] text-[#1A181B]' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                className={`w-9 h-9 flex items-center justify-center rounded-full text-sm font-[600] transition-colors ${currentPage === page ? 'border border-[#D96C00] text-[#D96C00]' : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
               >
                 {page}
               </button>
@@ -1587,7 +1586,7 @@ const OrdersDashboard = () => {
           <button
             disabled={currentPage === totalPages || totalPages === 0}
             onClick={() => handlePageChange(currentPage + 1)}
-            className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#EBEBEB] text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <span className="mb-0.5">›</span>
           </button>

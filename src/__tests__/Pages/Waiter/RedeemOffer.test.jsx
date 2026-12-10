@@ -17,7 +17,7 @@ const setAuth = ({ role = 'waiter', perms = { followupRedeem: true }, features =
 const mkV = (over = {}) => ({
   id: 'v1', code: 'ABCD-2345', state: 'redeemable', canRedeem: true, refusal: null,
   offer: { id: 'o1', title: 'Free dessert', description: 'One dessert per table', validFrom: '2026-12-01T12:00:00Z', validTo: '2026-12-31T12:00:00Z', terms: { minGuests: 2, note: 'Dine in only' } },
-  customer: { firstName: 'Asha', phone: '+919876543210' }, redeemedAt: null, redeemedBy: null, ...over,
+  customer: { firstName: 'Asha', phone: '+919876543210', lastDigitsRequired: false }, redeemedAt: null, redeemedBy: null, ...over,
 })
 const ok = (v) => ({ data: { success: true, voucher: v } })
 const fail = (status, data) => Object.assign(new Error('x'), { response: { status, data: { success: false, ...data } } })
@@ -47,7 +47,7 @@ describe('Waiter RedeemOffer', () => {
     await screen.findByTestId('voucher-card')
     expect(followupAPI.lookupVoucher).toHaveBeenCalledWith('ABCD-2345')
     expect(screen.getByText('Free dessert')).toBeInTheDocument()
-    expect(screen.getByText('For Asha')).toBeInTheDocument()
+    expect(screen.getByTestId('customer-info')).toHaveTextContent('Asha')
     expect(screen.getByText(/minimum 2 guests, Dine in only/)).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/9876543210|\+91|phone/i)
   })

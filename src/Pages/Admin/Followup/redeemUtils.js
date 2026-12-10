@@ -31,6 +31,9 @@ export const ERROR_MESSAGES = {
     VOUCHER_VOID: 'This code was cancelled.',
     INVALID_GUESTS: 'Enter a whole number of guests between 1 and 500.',
     INVALID_NOTE: 'The note is too long. Use 120 characters or fewer.',
+    PHONE_CHECK_REQUIRED: 'Ask the customer for the last 4 digits of their mobile number.',
+    INVALID_PHONE_CHECK: 'Enter exactly 4 digits.',
+    PHONE_MISMATCH: 'Those digits do not match this customer. This offer is only for the customer it was sent to.',
 }
 export const GENERIC_ERROR = 'Something went wrong. Please try again.'
 

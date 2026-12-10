@@ -17,6 +17,7 @@ import { useAdminBranch } from '../../Context/AdminBranchContext'
 import { useAuth } from '../../Context/AuthContext'
 import useSocketEvent from '../../hooks/useSocketEvent'
 import { backendOrigin } from '../../utils/apiOrigin';
+import PageHeader from './components/PageHeader'
 
 // Prefix relative /uploads/ paths with the backend origin
 const BACKEND_URL = backendOrigin();
@@ -28,22 +29,22 @@ const resolveAvatar = (url) => {
 };
 
 const roleStyles = {
-    'Branch Admin': 'bg-[#0E7C86]/10 text-[#0E7C86] border-[#0E7C86] border-[0.5px]',
-    'Manager': 'bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A] border-[0.5px]',
-    'Chef': 'bg-[#FE8301]/10 text-[#FE8301] border-[#FE8301] border-[0.5px]',
-    'Waiter': 'bg-[#007AFF]/10 text-[#007AFF] border-[#007AFF] border-[0.5px]',
-    'Captain': 'bg-[#702083]/10 text-[#702083] border-[#702083] border-[0.5px]',
-    'Admin': 'bg-gray-100 text-gray-800 border-gray-300 border-[0.5px]'
+    'Branch Admin': 'bg-white text-[#0E7C86] border-[#0E7C86]',
+    'Manager': 'bg-white text-[#16A34A] border-[#16A34A]',
+    'Chef': 'bg-white text-[#D96C00] border-[#D96C00]',
+    'Waiter': 'bg-white text-[#2E90FA] border-[#2E90FA]',
+    'Captain': 'bg-white text-[#3B2A1A] border-[#3B2A1A]',
+    'Admin': 'bg-white text-[#8F6F50] border-[#8F6F50]'
 }
 
 const shiftStyles = {
-    'On Duty': 'px-3 py-1 rounded-[8px] bg-[#05A22C]/10 text-[#05A22C] inline-block',
-    'Off Duty': 'px-3 py-1 rounded-[8px] bg-[#F5F5F5] text-[#645E66] inline-block',
+    'On Duty': 'text-[#12B76A] inline-flex items-center gap-1.5 before:content-[""] before:w-2 before:h-2 before:rounded-full before:bg-[#12B76A]',
+    'Off Duty': 'text-[#8F6F50] inline-flex items-center gap-1.5 before:content-[""] before:w-2 before:h-2 before:rounded-full before:border before:border-[#D0D5DD]',
 }
 
 const statusStyles = {
-    'active': 'bg-[#E8FFF0] text-[#34C759] border-[#34C759]',
-    'inactive': 'bg-[#FFF3E6] text-[#FE8301] border-[#FE8301]',
+    'active': 'bg-white text-[#12B76A] border-[#12B76A]',
+    'inactive': 'bg-white text-[#D96C00] border-[#D96C00]',
 }
 
 // Collapsible section header used by the "Group by Branch" view.
@@ -51,41 +52,41 @@ const statusStyles = {
 const BranchGroupSection = ({ title, subtitle, avatarChar, accent = 'orange', count, collapsed, onToggle, children }) => {
     const accents = {
         orange: {
-            wrapper: 'border-gray-200',
-            header: 'bg-gradient-to-r from-orange-50 to-white hover:from-orange-100/70',
-            avatar: 'bg-gradient-to-br from-orange-100 to-orange-200 text-[#FE8301]',
+            wrapper: 'border-[#E5E0D8]',
+            header: 'bg-white hover:bg-[#FAF5F0]',
+            avatar: 'bg-white border border-[#D96C00] text-[#D96C00]',
         },
         slate: {
-            wrapper: 'border-dashed border-gray-300',
-            header: 'bg-gray-50 hover:bg-gray-100',
-            avatar: 'bg-gray-200 text-gray-500',
+            wrapper: 'border-dashed border-[#E5E0D8]',
+            header: 'bg-white hover:bg-[#FAF5F0]',
+            avatar: 'bg-white border border-dashed border-[#8F6F50] text-[#8F6F50]',
         },
     };
     const a = accents[accent] || accents.orange;
     return (
-        <div className={`bg-white rounded-xl border overflow-hidden ${a.wrapper}`}>
+        <div className={`bg-white rounded-[24px] border overflow-hidden ${a.wrapper}`}>
             <button
                 type="button"
                 onClick={onToggle}
-                className={`w-full px-4 py-3 flex items-center justify-between border-b border-gray-100 transition-colors ${a.header}`}
+                className={`w-full px-4 py-3 flex items-center justify-between border-b border-dashed border-[#E5E0D8] transition-colors ${a.header}`}
             >
                 <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ${a.avatar}`}>
+                    <div className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${a.avatar}`}>
                         {avatarChar || <Users size={16} />}
                     </div>
                     <div className="text-left min-w-0">
-                        <p className="font-[700] text-[14px] text-[#1A181B] font-manrope truncate">{title}</p>
+                        <p className="font-[700] text-[14px] text-[#3B2A1A] font-manrope truncate">{title}</p>
                         {subtitle && (
-                            <p className="text-[11px] text-gray-500 font-mono truncate">{subtitle}</p>
+                            <p className="text-[11px] text-[#8F6F50] font-manrope truncate">{subtitle}</p>
                         )}
                     </div>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                    <span className="px-3 py-1 bg-white border border-gray-200 text-gray-600 text-[11px] font-[700] rounded-full inline-flex items-center gap-1.5">
+                    <span className="px-3 py-1 bg-white border border-[#E5E0D8] text-[#8F6F50] text-[11px] font-[700] rounded-full inline-flex items-center gap-1.5">
                         <Users size={12} />
                         {count}
                     </span>
-                    <ChevronDown size={18} className={`text-gray-400 transition-transform duration-200 ${collapsed ? '-rotate-90' : ''}`} />
+                    <ChevronDown size={18} className={`text-[#8F6F50] transition-transform duration-200 ${collapsed ? '-rotate-90' : ''}`} />
                 </div>
             </button>
             {!collapsed && children}
@@ -428,9 +429,9 @@ const StaffDashboard = () => {
     // group). Empty subsets show a friendly placeholder row instead of an
     // empty <tbody>.
     const renderStaffTable = (rows, emptyMessage = 'No staff members match the current filters.') => (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-x-auto">
             <table className="w-full text-left border-collapse">
-                <thead className="bg-[#F8F9FA] text-[12px] text-gray-500 font-[600] border-b border-gray-200">
+                <thead className="bg-white text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-dashed border-[#E5E0D8]">
                     <tr>
                         <th className="px-4 py-4">Sr. No.</th>
                         <th className="px-4 py-4">Staff Member</th>
@@ -442,21 +443,21 @@ const StaffDashboard = () => {
                         <th className="px-4 py-4 text-center">Action</th>
                     </tr>
                 </thead>
-                <tbody className="text-[14px] text-gray-700">
+                <tbody className="text-[14px] text-[#3B2A1A]">
                     {rows.length === 0 ? (
                         <tr>
-                            <td colSpan={8} className="px-4 py-10 text-center text-[13px] text-gray-400 font-medium">
+                            <td colSpan={8} className="px-4 py-10 text-center text-[13px] text-[#8F6F50] font-medium">
                                 {emptyMessage}
                             </td>
                         </tr>
                     ) : rows.map((member, index) => {
                         const isActive = member.status?.toLowerCase() === 'active';
                         const currentStatusDisplay = isActive ? 'Active' : 'Inactive';
-                        const statusStyleClass = statusStyles[member.status] || (isActive ? 'text-[#34C759] border-[#34C759] bg-[#34C759]/10' : 'text-[#FF3B30] border-[#FF3B30] bg-[#FF3B30]/10');
+                        const statusStyleClass = statusStyles[member.status] || (isActive ? 'text-[#12B76A] border-[#12B76A] bg-white' : 'text-[#F04438] border-[#F04438] bg-white');
 
                         return (
-                            <tr key={member._id || index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                                <td className="px-4 py-4 font-[600] text-gray-400">
+                            <tr key={member._id || index} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] transition-shadow">
+                                <td className="px-4 py-4 font-[600] text-[#8F6F50]">
                                     {String(index + 1).padStart(2, '0')}
                                 </td>
                                 <td className="px-4 py-4">
@@ -466,18 +467,18 @@ const StaffDashboard = () => {
                                                 src={resolveAvatar(member.avatar)}
                                                 alt={member.name}
                                                 onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
-                                                className="w-10 h-10 rounded-full object-cover"
+                                                className="w-10 h-10 rounded-full object-cover border border-[#E5E0D8]"
                                             />
                                         ) : null}
                                         <div
-                                            className="w-10 h-10 rounded-full flex items-center justify-center bg-[#FFF3E6] text-[#FE8301] text-[14px] font-[700] flex-shrink-0"
+                                            className="w-10 h-10 rounded-full flex items-center justify-center bg-white border border-dashed border-[#D96C00] text-[#D96C00] text-[14px] font-[700] flex-shrink-0"
                                             style={resolveAvatar(member.avatar) ? { display: 'none' } : {}}
                                         >
                                             {(member.name || 'S').split(' ').slice(0, 2).map(w => w[0]?.toUpperCase()).join('')}
                                         </div>
                                         <div>
-                                            <p className="font-[600] text-[#1A181B]">{member.name}</p>
-                                            {member.staffId && <p className="text-[12px] text-gray-400">{member.staffId}</p>}
+                                            <p className="font-[700] text-[#3B2A1A]">{member.name}</p>
+                                            {member.staffId && <p className="text-[12px] text-[#8F6F50]">{member.staffId}</p>}
                                         </div>
                                     </div>
                                 </td>
@@ -486,8 +487,8 @@ const StaffDashboard = () => {
                                         {member.role}
                                     </span>
                                 </td>
-                                <td className="px-4 py-4 text-gray-500 font-[500]">{member.email}</td>
-                                <td className="px-4 py-4 text-gray-500 font-[500]">{member.phone}</td>
+                                <td className="px-4 py-4 text-[#8F6F50] font-[500]">{member.email}</td>
+                                <td className="px-4 py-4 text-[#8F6F50] font-[500]">{member.phone}</td>
                                 <td className="px-4 py-4">
                                     <div className="flex flex-col gap-1">
                                         <span className={`font-[600] ${shiftStyles[member.shift]}`}>
@@ -499,7 +500,7 @@ const StaffDashboard = () => {
                                         {member.activeShift?.isDangling && (
                                             <span
                                                 title={`Active for ${Math.floor(member.activeShift.durationHours)}h — likely a forgotten clock-out`}
-                                                className="px-2 py-0.5 rounded-md bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold inline-flex items-center gap-1 self-start"
+                                                className="px-2 py-0.5 rounded-full bg-white text-[#F04438] border border-[#F04438] text-[10px] font-bold inline-flex items-center gap-1 self-start"
                                             >
                                                 ⚠ Dangling {Math.floor(member.activeShift.durationHours)}h
                                             </span>
@@ -517,26 +518,26 @@ const StaffDashboard = () => {
                                             onClick={() => handleToggleClick(member, isActive)}
                                             disabled={!canManageMember(member)}
                                             title={canManageMember(member) ? undefined : ROLE_LOCK_MSG}
-                                            className={`relative w-10 h-6 rounded-full transition-colors ${isActive ? 'bg-[#34C759]' : 'bg-gray-300'} ${canManageMember(member) ? '' : 'opacity-50 cursor-not-allowed'}`}
+                                            className={`relative w-10 h-6 rounded-full transition-colors ${isActive ? 'bg-[#12B76A]' : 'bg-[#D0D5DD]'} ${canManageMember(member) ? '' : 'opacity-50 cursor-not-allowed'}`}
                                         >
                                             <span
-                                                className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${isActive ? 'left-5' : 'left-1'}`}
+                                                className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${isActive ? 'left-5' : 'left-1'}`}
                                             />
                                         </button>
                                         <button
                                             onClick={() => handleEditStaff(member)}
                                             disabled={!canManageMember(member)}
-                                            className={`p-2 rounded-lg transition-colors ${canManageMember(member) ? 'text-gray-400 hover:text-orange-500 hover:bg-orange-50' : 'text-gray-300 cursor-not-allowed'}`}
+                                            className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors ${canManageMember(member) ? 'border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00]' : 'border-[#EFE9E0] text-[#D0D5DD] cursor-not-allowed'}`}
                                             title={canManageMember(member) ? 'Edit' : ROLE_LOCK_MSG}
                                         >
-                                            <Pencil size={24} />
+                                            <Pencil size={16} />
                                         </button>
                                         <button
                                             onClick={() => handleViewStaff(member)}
-                                            className="p-2 text-gray-400 hover:text-orange-500 transition-colors rounded-lg hover:bg-orange-50"
+                                            className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors"
                                             title="View Details"
                                         >
-                                            <Eye size={24} />
+                                            <Eye size={16} />
                                         </button>
                                         {(() => {
                                             const isAdmin = (member.rawRole || member.role || '').toLowerCase() === 'admin';
@@ -545,13 +546,13 @@ const StaffDashboard = () => {
                                                 <button
                                                     onClick={() => { if (!locked) handleDeleteClick(member); }}
                                                     disabled={locked}
-                                                    className={`p-2 rounded-lg transition-colors ${locked
-                                                        ? 'text-gray-300 cursor-not-allowed'
-                                                        : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
+                                                    className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors ${locked
+                                                        ? 'border-[#EFE9E0] text-[#D0D5DD] cursor-not-allowed'
+                                                        : 'border-[#E5E0D8] text-[#8F6F50] hover:border-[#F04438] hover:text-[#F04438]'
                                                         }`}
                                                     title={isAdmin ? 'Admin accounts cannot be deleted' : locked ? ROLE_LOCK_MSG : 'Delete Staff'}
                                                 >
-                                                    <Trash2 size={22} />
+                                                    <Trash2 size={16} />
                                                 </button>
                                             );
                                         })()}
@@ -569,13 +570,14 @@ const StaffDashboard = () => {
         <>
             <div className="h-full flex flex-col">
                 {/* Header Row */}
-                <div className="flex items-center justify-between mb-3">
-                    <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">Staff Management</h1>
-                    <div className="flex items-center gap-2">
+                <PageHeader
+                    title="Staff Management"
+                    subtitle="Your team, their roles and access."
+                    actions={(<>
                         <button
                             onClick={() => setShowBulkAddModal(true)}
                             title="Roster your team in one upload"
-                            className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#FE8301] border border-[#FE8301] rounded-xl text-[14px] font-[600] hover:bg-[#FFF3E6] transition-colors"
+                            className="flex items-center gap-2 px-4 py-2 bg-white text-[#D96C00] border border-[#D96C00] rounded-full text-[13px] font-[700] hover:bg-[#FAF5F0] transition-colors"
                         >
                             <Upload size={18} />
                             Bulk Add
@@ -585,13 +587,13 @@ const StaffDashboard = () => {
                                 setEditingStaff(null)
                                 setShowAddModal(true)
                             }}
-                            className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-xl text-[14px] font-[600] hover:bg-orange-600 transition-colors shadow-sm"
+                            className="flex items-center gap-2 px-5 py-2 bg-[#FE8301] text-white rounded-full text-[13px] font-[700] hover:bg-[#D96C00] transition-colors"
                         >
                             <Plus size={18} />
                             Add Staff
                         </button>
-                    </div>
-                </div>
+                    </>)}
+                />
 
                 {/* Role Filter Pills — All always shows; per-role pills
                     appear only when at least one staff member with that
@@ -602,9 +604,9 @@ const StaffDashboard = () => {
                             <button
                                 key={role}
                                 onClick={() => setRoleFilter(role)}
-                                className={`px-5 py-[7px] rounded-full border text-[14px] font-[600] font-manrope transition-all whitespace-nowrap ${roleFilter === role
-                                    ? 'bg-white text-[#702083] border-[#702083] border-[1.5px] shadow-[0px_2px_8px_0px_#00000029]'
-                                    : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
+                                className={`px-4 py-1.5 rounded-full border text-[13px] font-[700] font-manrope transition-all whitespace-nowrap ${roleFilter === role
+                                    ? 'bg-white text-[#D96C00] border-[#D96C00]'
+                                    : 'bg-white text-[#8F6F50] border-transparent hover:text-[#3B2A1A]'
                                     }`}
                             >
                                 {role}
@@ -616,9 +618,9 @@ const StaffDashboard = () => {
                             <button
                                 onClick={() => setGroupByBranch(g => !g)}
                                 title={groupByBranch ? 'Switch back to flat list' : 'Group staff by their assigned branch'}
-                                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-[14px] font-[600] font-manrope transition-colors whitespace-nowrap border ${groupByBranch
-                                    ? 'bg-[#702083] text-white border-[#702083] shadow-sm'
-                                    : 'bg-white text-[#702083] border-[#702083] hover:bg-[#702083]/5'
+                                className={`flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-[700] font-manrope transition-colors whitespace-nowrap border ${groupByBranch
+                                    ? 'bg-white text-[#D96C00] border-[#D96C00]'
+                                    : 'bg-white text-[#8F6F50] border-[#E5E0D8] hover:text-[#3B2A1A]'
                                     }`}
                             >
                                 <Building2 size={16} />
@@ -628,9 +630,9 @@ const StaffDashboard = () => {
                         {(roleFilter === 'Waiter' || roleFilter === 'Captain') && (
                             <button
                                 onClick={() => setShowTipSettlement(!showTipSettlement)}
-                                className={`px-6 py-2.5 rounded-full text-[14px] font-[600] font-manrope transition-colors shadow-sm whitespace-nowrap ${showTipSettlement
-                                    ? 'bg-white text-[#702083] border border-[#702083]'
-                                    : 'bg-[#702083] text-white hover:bg-[#5a1868]'
+                                className={`px-5 py-2 rounded-full text-[13px] font-[700] font-manrope transition-colors whitespace-nowrap ${showTipSettlement
+                                    ? 'bg-white text-[#D96C00] border border-[#D96C00]'
+                                    : 'bg-[#FE8301] text-white hover:bg-[#D96C00]'
                                     }`}
                             >
                                 {showTipSettlement ? '← Back to Staff' : 'Tip Settlement'}
@@ -649,19 +651,19 @@ const StaffDashboard = () => {
                     <>
 
                         {/* Search & Filters Row */}
-                        <div className="flex flex-wrap items-center gap-3 mb-6 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                        <div className="flex flex-wrap items-center gap-3 mb-5 bg-white p-3 rounded-[24px] border border-[#E5E0D8]">
                             <div className="flex-1 relative">
-                                <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8F6F50]" />
                                 <input
                                     type="text"
                                     placeholder={roleFilter === 'Waiter' ? 'Search by waiter name' : roleFilter === 'Branch Admin' ? 'Search by branch admin name' : roleFilter === 'Manager' ? 'Search by manager name' : roleFilter === 'Chef' ? 'Search by chef name' : roleFilter === 'Captain' ? 'Search by captain name' : 'Search by staff name'}
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-orange-500 font-inter font-medium text-[14px] leading-[20px] focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-gray-400"
+                                    className="w-full pl-11 pr-4 py-2.5 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#D96C00] font-manrope font-medium text-[14px] leading-[20px] text-[#3B2A1A] transition-all placeholder:text-[#8F6F50]"
                                 />
                             </div>
-                            <button className="w-10 h-10 flex items-center justify-center bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors">
-                                <Search size={20} />
+                            <button className="w-10 h-10 flex items-center justify-center bg-white border border-[#D96C00] text-[#D96C00] rounded-full hover:bg-[#FAF5F0] transition-colors">
+                                <Search size={16} />
                             </button>
 
                             {/* Role & Status dropdowns — hidden when Waiter is selected */}
@@ -674,13 +676,13 @@ const StaffDashboard = () => {
                                                 setShowRoleDropdown(!showRoleDropdown);
                                                 setShowStatusDropdown(false);
                                             }}
-                                            className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-500 font-manrope transition-all min-w-[130px] ${showRoleDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                                            className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-[13px] font-[600] text-[#8F6F50] font-manrope transition-all min-w-[130px] ${showRoleDropdown ? 'border-[#D96C00]' : 'border-[#E5E0D8]'}`}
                                         >
                                             {selectedRole}
-                                            <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ml-auto ${showRoleDropdown ? 'rotate-180' : ''}`} />
+                                            <ChevronDown size={16} className={`text-[#8F6F50] transition-transform duration-200 ml-auto ${showRoleDropdown ? 'rotate-180' : ''}`} />
                                         </button>
                                         {showRoleDropdown && (
-                                            <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+                                            <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-[20px] border border-[#E5E0D8] z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
                                                 {(['Select Role', ...visiblePillRoles]).map((role, index, arr) => (
                                                     <div key={role}>
                                                         <button
@@ -688,11 +690,11 @@ const StaffDashboard = () => {
                                                                 setSelectedRole(role)
                                                                 setShowRoleDropdown(false)
                                                             }}
-                                                            className={`w-full text-left px-5 py-2.5 text-sm font-medium text-gray-600 font-manrope transition-colors ${selectedRole === role ? 'bg-[#FE8301] !text-white' : 'text-gray-600 hover:bg-[#FE8301] hover:!text-white'}`}
+                                                            className={`w-full text-left px-5 py-2.5 text-[13px] font-[600] font-manrope transition-colors ${selectedRole === role ? 'text-[#D96C00]' : 'text-[#8F6F50] hover:text-[#3B2A1A] hover:shadow-[inset_3px_0_0_#FE8301]'}`}
                                                         >
                                                             {role}
                                                         </button>
-                                                        {index < arr.length - 1 && <div className="h-[1px] bg-gray-100 mx-4 my-1"></div>}
+                                                        {index < arr.length - 1 && <div className="border-t border-dashed border-[#E5E0D8] mx-4 my-1"></div>}
                                                     </div>
                                                 ))}
                                             </div>
@@ -706,13 +708,13 @@ const StaffDashboard = () => {
                                                 setShowStatusDropdown(!showStatusDropdown);
                                                 setShowRoleDropdown(false);
                                             }}
-                                            className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-500 font-manrope transition-all min-w-[130px] ${showStatusDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                                            className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-[13px] font-[600] text-[#8F6F50] font-manrope transition-all min-w-[130px] ${showStatusDropdown ? 'border-[#D96C00]' : 'border-[#E5E0D8]'}`}
                                         >
                                             {selectedStatus}
-                                            <ChevronDown size={16} className={`text-gray-400 transition-transform duration-200 ml-auto ${showStatusDropdown ? 'rotate-180' : ''}`} />
+                                            <ChevronDown size={16} className={`text-[#8F6F50] transition-transform duration-200 ml-auto ${showStatusDropdown ? 'rotate-180' : ''}`} />
                                         </button>
                                         {showStatusDropdown && (
-                                            <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+                                            <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-[20px] border border-[#E5E0D8] z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
                                                 {['Select Status', 'Active', 'Inactive'].map((status, index) => (
                                                     <div key={status}>
                                                         <button
@@ -720,11 +722,11 @@ const StaffDashboard = () => {
                                                                 setSelectedStatus(status)
                                                                 setShowStatusDropdown(false)
                                                             }}
-                                                            className={`w-full text-left px-5 py-2.5 text-sm font-medium text-gray-600 font-manrope transition-colors ${selectedStatus === status ? 'bg-[#FE8301] !text-white' : 'text-gray-600 hover:bg-[#FE8301] hover:!text-white'}`}
+                                                            className={`w-full text-left px-5 py-2.5 text-[13px] font-[600] font-manrope transition-colors ${selectedStatus === status ? 'text-[#D96C00]' : 'text-[#8F6F50] hover:text-[#3B2A1A] hover:shadow-[inset_3px_0_0_#FE8301]'}`}
                                                         >
                                                             {status}
                                                         </button>
-                                                        {index < 2 && <div className="h-[1px] bg-gray-100 mx-4 my-1"></div>}
+                                                        {index < 2 && <div className="border-t border-dashed border-[#E5E0D8] mx-4 my-1"></div>}
                                                     </div>
                                                 ))}
                                             </div>

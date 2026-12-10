@@ -66,29 +66,29 @@ export default function TemplateEditor({ template, title, help, onSaved }) {
     }
 
     return (
-        <section className="border border-gray-200 rounded-xl p-4 bg-white space-y-3" aria-label={title}>
+        <section className="border border-[#E5E0D8] rounded-[20px] p-4 bg-white space-y-3" aria-label={title}>
             <div className="flex items-center justify-between">
-                <h3 className="text-[14px] font-bold text-[#1A181B]">{title}</h3>
-                {isDefault && <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Default</span>}
+                <h3 className="text-[14px] font-bold text-[#3B2A1A]">{title}</h3>
+                {isDefault && <span className="text-[11px] px-2 py-0.5 rounded-full bg-white text-[#8F6F50] border border-[#D0D5DD]">Default</span>}
             </div>
-            <p className="text-[12px] text-gray-500">{help}</p>
+            <p className="text-[12px] text-[#8F6F50]">{help}</p>
             <textarea ref={ta} aria-label={`${title} text`} rows={6} value={body} onChange={e => setBody(e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-[13px] font-mono" />
+                className="w-full border border-[#E5E0D8] rounded-lg px-3 py-2 text-[13px] font-mono" />
             <div className="flex flex-wrap gap-2 items-center">
-                <span className="text-[12px] text-gray-500">Insert:</span>
+                <span className="text-[12px] text-[#8F6F50]">Insert:</span>
                 {allowed.map(p => (
                     <button key={p} type="button" onClick={() => insert(p)} aria-label={`Insert ${p}`}
                         className="px-2 py-0.5 text-[12px] rounded-full bg-gray-100 text-gray-800 hover:bg-gray-200">{`{${p}}`}</button>
                 ))}
             </div>
             <div>
-                <p className="text-[12px] font-semibold text-gray-600">Preview</p>
+                <p className="text-[12px] font-semibold text-[#8F6F50]">Preview</p>
                 <pre className="whitespace-pre-wrap text-[13px] bg-green-50 border border-green-100 rounded-lg p-3 min-h-[3rem]" data-testid={`preview-${key}`}>{preview}</pre>
             </div>
             {error && <p className="text-red-600 text-[13px]" role="alert">{error}</p>}
             <div className="flex gap-2 justify-end">
-                <button type="button" onClick={reset} disabled={busy} className="px-3 py-1.5 text-[12px] rounded-lg border border-gray-200 disabled:opacity-50">Reset to default</button>
-                <button type="button" onClick={save} disabled={busy || body === saved} className="px-3 py-1.5 text-[12px] rounded-lg bg-[#1A181B] text-white disabled:opacity-50">Save message</button>
+                <button type="button" onClick={reset} disabled={busy} className="px-3 py-1.5 text-[12px] rounded-lg border border-[#E5E0D8] disabled:opacity-50">Reset to default</button>
+                <button type="button" onClick={save} disabled={busy || body === saved} className="px-3 py-1.5 text-[12px] rounded-lg bg-[#FE8301] text-white disabled:opacity-50">Save message</button>
             </div>
         </section>
     )

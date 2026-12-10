@@ -7,6 +7,7 @@ import { refundKeys } from '../../utils/idempotency'
 import RefundModal from './components/RefundModal'
 import { SkeletonRows } from '../../Components/Common/Skeleton'
 import { useAdminBranch } from '../../Context/AdminBranchContext'
+import PageHeader from './components/PageHeader'
 
 // ─── Tiny presentational helpers ─────────────────────────────────────────────
 
@@ -17,24 +18,24 @@ const StatusPill = ({ order }) => {
     let label, tone, icon
     if (order.paymentStatus === 'Refunded' || (back > 0 && back >= paid)) {
         label = 'Refunded'
-        tone  = 'bg-[#E5FFEB] text-[#2E7D32] border-[#BBF2C2]'
+        tone  = 'bg-white text-[#12B76A] border-[#12B76A]'
         icon  = <CheckCircle2 size={12} />
     } else if (back > 0) {
         label = 'Partial'
-        tone  = 'bg-[#FFF3E6] text-[#B45309] border-[#FFE3BE]'
+        tone  = 'bg-white text-[#D96C00] border-[#D96C00]'
         icon  = <AlertCircle size={12} />
     } else if (order.status === 'cancelled' && paid > 0) {
         label = 'Pending Manual'
-        tone  = 'bg-[#FFF8E1] text-[#92400E] border-[#FDE68A]'
+        tone  = 'bg-white text-[#E5A100] border-[#E5A100]'
         icon  = <Clock size={12} />
     } else {
         label = '—'
-        tone  = 'bg-gray-100 text-gray-500 border-gray-200'
+        tone  = 'bg-white text-[#8F6F50] border-[#D0D5DD]'
         icon  = null
     }
 
     return (
-        <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${tone}`}>
+        <span className={`inline-flex items-center gap-1 text-[11px] font-[700] px-2.5 py-0.5 rounded-full border ${tone}`}>
             {icon}{label}
         </span>
     )
@@ -43,21 +44,21 @@ const StatusPill = ({ order }) => {
 const ModeBadge = ({ method, hasRazorpayId }) => {
     const m = (method || '').toLowerCase()
     if (m === 'online' && hasRazorpayId) {
-        return <span className="text-[11px] text-[#1F78FF]">Razorpay</span>
+        return <span className="text-[11px] text-[#2E90FA]">Razorpay</span>
     }
-    if (m === 'wallet') return <span className="text-[11px] text-[#7C3AED]">Wallet</span>
-    if (m === 'cash')   return <span className="text-[11px] text-[#B45309]">Counter (cash)</span>
-    return <span className="text-[11px] text-[#8D848F]">{method || '—'}</span>
+    if (m === 'wallet') return <span className="text-[11px] text-[#D96C00]">Wallet</span>
+    if (m === 'cash')   return <span className="text-[11px] text-[#12B76A]">Counter (cash)</span>
+    return <span className="text-[11px] text-[#8F6F50]">{method || '—'}</span>
 }
 
-const StatCard = ({ label, amount, count, accent = 'text-[#1A181B]' }) => (
-    <div className="bg-white rounded-2xl border border-[#F0F0F0] px-4 py-3 shadow-sm">
-        <p className="text-[12px] text-[#645E66] font-varela">{label}</p>
-        <p className={`text-[22px] font-nunito font-bold tabular-nums ${accent}`}>
+const StatCard = ({ label, amount, count, accent = 'text-[#3B2A1A]' }) => (
+    <div className="px-5 py-4 lg:border-l first:lg:border-l-0 border-[#EFE9E0]">
+        <p className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50]">{label}</p>
+        <p className={`text-[22px] font-manrope font-[800] tabular-nums ${accent}`}>
             ₹{Number(amount || 0).toFixed(0)}
         </p>
         {count != null && (
-            <p className="text-[11px] text-[#8D848F] mt-0.5">{count} refund{count === 1 ? '' : 's'}</p>
+            <p className="text-[11px] text-[#8F6F50] mt-0.5">{count} refund{count === 1 ? '' : 's'}</p>
         )}
     </div>
 )
@@ -224,28 +225,26 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
             {/* Header — hidden when embedded (parent Payments page owns
                 the outer title and the Payments/Refunds section toggle). */}
             {!embedded && (
-                <div className="flex items-center justify-between mb-4">
-                    <div>
-                        <h1 className="text-[22px] md:text-[26px] font-bold font-nunito text-[#1A181B]">Refunds</h1>
-                        <p className="text-[13px] text-[#645E66] font-varela mt-0.5">
-                            Review pending refund requests and track all refund activity.
-                        </p>
-                    </div>
-                    <button
-                        onClick={() => (view === 'requests' ? refetchRequests() : fetchData())}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E5EA] bg-white text-[13px] font-semibold font-nunito hover:bg-gray-50 active:scale-95 transition-all"
-                    >
-                        <RefreshCw size={14} className={(view === 'requests' ? requestsLoading : loading) ? 'animate-spin' : ''} />
-                        Refresh
-                    </button>
-                </div>
+                <PageHeader
+                    title="Refunds"
+                    subtitle="Review pending refund requests and track all refund activity."
+                    actions={(
+                        <button
+                            onClick={() => (view === 'requests' ? refetchRequests() : fetchData())}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#D96C00] text-[#D96C00] bg-white text-[13px] font-[700] font-manrope hover:bg-[#FAF5F0] transition-all"
+                        >
+                            <RefreshCw size={14} className={(view === 'requests' ? requestsLoading : loading) ? 'animate-spin' : ''} />
+                            Refresh
+                        </button>
+                    )}
+                />
             )}
 
             {/* Tab toggle */}
-            <div className="mb-5 flex items-center gap-1 bg-white p-1 rounded-[12px] border border-gray-200 w-fit shadow-sm">
+            <div className="mb-5 flex items-center gap-1 w-fit">
                 <button
                     onClick={() => setView('requests')}
-                    className={`px-5 py-2 rounded-[10px] text-[13px] font-nunito font-bold transition-colors ${view === 'requests' ? 'bg-[#FE8301] text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+                    className={`px-5 py-2 text-[13px] font-manrope font-[700] transition-colors ${view === 'requests' ? 'rounded-full border border-[#D96C00] text-[#D96C00] bg-white' : 'rounded-full border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
                 >
                     Pending Requests
                     {refundRequests.filter(r => r.status === 'pending').length > 0 && view !== 'requests' && (
@@ -256,7 +255,7 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
                 </button>
                 <button
                     onClick={() => setView('activity')}
-                    className={`px-5 py-2 rounded-[10px] text-[13px] font-nunito font-bold transition-colors ${view === 'activity' ? 'bg-[#FE8301] text-white shadow-sm' : 'text-[#645E66] hover:bg-gray-50'}`}
+                    className={`px-5 py-2 text-[13px] font-manrope font-[700] transition-colors ${view === 'activity' ? 'rounded-full border border-[#D96C00] text-[#D96C00] bg-white' : 'rounded-full border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'}`}
                 >
                     Refund Activity
                 </button>
@@ -264,13 +263,13 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
 
             {/* ── PENDING REQUESTS TAB ─────────────────────────────────────── */}
             {view === 'requests' && (
-                <div className="bg-white rounded-2xl border border-[#F0F0F0] shadow-sm overflow-hidden">
-                    <div className="px-4 py-3 border-b border-[#F5F5F5] flex items-center gap-3">
-                        <p className="text-[13px] font-bold font-nunito text-[#1A181B]">Customer refund requests</p>
+                <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden">
+                    <div className="px-5 py-3 border-b border-dashed border-[#E5E0D8] flex items-center gap-3">
+                        <p className="text-[13px] font-[700] font-manrope text-[#3B2A1A]">Customer refund requests</p>
                         <select
                             value={requestStatus}
                             onChange={(e) => setRequestStatus(e.target.value)}
-                            className="ml-auto px-3 py-1.5 rounded-xl border border-[#E5E5EA] text-[12px] font-varela bg-white focus:border-[#FE8301] outline-none"
+                            className="ml-auto px-4 py-1.5 rounded-full border border-[#E5E0D8] text-[12px] font-manrope text-[#3B2A1A] bg-white focus:border-[#D96C00] outline-none"
                         >
                             <option value="all">All</option>
                             <option value="pending">Pending</option>
@@ -281,54 +280,54 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
                     {requestsLoading ? (
                         <SkeletonRows count={5} className="px-4" />
                     ) : refundRequests.length === 0 ? (
-                        <div className="py-16 text-center text-[#8D848F]">
+                        <div className="py-16 text-center text-[#8F6F50]">
                             <CheckCircle2 size={22} className="mx-auto mb-2 opacity-50" />
-                            <p className="text-[13px] font-varela">No {requestStatus !== 'all' ? requestStatus : ''} refund requests.</p>
+                            <p className="text-[13px] font-manrope">No {requestStatus !== 'all' ? requestStatus : ''} refund requests.</p>
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-[13px]">
-                                <thead className="bg-[#FAFAFA] text-[#645E66] font-nunito">
+                                <thead className="bg-white font-manrope text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-dashed border-[#E5E0D8]">
                                     <tr>
-                                        <th className="text-left px-4 py-3 font-semibold">Order ID</th>
-                                        <th className="text-left px-4 py-3 font-semibold">Customer</th>
-                                        <th className="text-right px-4 py-3 font-semibold">Amount</th>
-                                        <th className="text-left px-4 py-3 font-semibold">Reason</th>
-                                        <th className="text-left px-4 py-3 font-semibold">Source</th>
-                                        <th className="text-left px-4 py-3 font-semibold">Requested</th>
-                                        <th className="text-left px-4 py-3 font-semibold">Status</th>
-                                        <th className="text-right px-4 py-3 font-semibold">Action</th>
+                                        <th className="text-left px-4 py-3 font-[700]">Order ID</th>
+                                        <th className="text-left px-4 py-3 font-[700]">Customer</th>
+                                        <th className="text-right px-4 py-3 font-[700]">Amount</th>
+                                        <th className="text-left px-4 py-3 font-[700]">Reason</th>
+                                        <th className="text-left px-4 py-3 font-[700]">Source</th>
+                                        <th className="text-left px-4 py-3 font-[700]">Requested</th>
+                                        <th className="text-left px-4 py-3 font-[700]">Status</th>
+                                        <th className="text-right px-4 py-3 font-[700]">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {refundRequests.map((rr) => (
-                                        <tr key={rr._id} className="border-t border-[#F5F5F5] hover:bg-[#FAFAFA]">
-                                            <td className="px-4 py-3 font-semibold text-[#1A181B] font-nunito">{rr.orderIdRef || '—'}</td>
-                                            <td className="px-4 py-3 text-[#1A181B] font-varela">
+                                        <tr key={rr._id} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301]">
+                                            <td className="px-4 py-3 font-[700] text-[#3B2A1A] font-manrope">{rr.orderIdRef || '—'}</td>
+                                            <td className="px-4 py-3 text-[#3B2A1A] font-manrope">
                                                 <div>{rr.customerName || 'Guest'}</div>
-                                                <div className="text-[11px] text-[#8D848F]">{rr.customerPhone || ''}</div>
+                                                <div className="text-[11px] text-[#8F6F50]">{rr.customerPhone || ''}</div>
                                             </td>
-                                            <td className="px-4 py-3 text-right tabular-nums font-varela font-bold">₹{Number(rr.amount || 0).toFixed(0)}</td>
-                                            <td className="px-4 py-3 text-[#1A181B] font-varela max-w-[260px]">
+                                            <td className="px-4 py-3 text-right tabular-nums font-manrope font-[700]">₹{Number(rr.amount || 0).toFixed(0)}</td>
+                                            <td className="px-4 py-3 text-[#3B2A1A] font-manrope max-w-[260px]">
                                                 <span className="line-clamp-2" title={rr.reason}>{rr.reason || '—'}</span>
                                             </td>
-                                            <td className="px-4 py-3 text-[11px] text-[#645E66] font-varela">
+                                            <td className="px-4 py-3 text-[11px] text-[#8F6F50] font-manrope">
                                                 {rr.source === 'customer-cancel' ? 'Cancelled' : rr.source === 'customer-request' ? 'Requested' : 'Admin'}
                                             </td>
-                                            <td className="px-4 py-3 text-[#645E66] font-varela whitespace-nowrap">
+                                            <td className="px-4 py-3 text-[#8F6F50] font-manrope whitespace-nowrap">
                                                 {new Date(rr.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                                             </td>
                                             <td className="px-4 py-3">
                                                 {rr.status === 'pending' ? (
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-[#FFF8E1] text-[#92400E] border-[#FDE68A]">
+                                                    <span className="inline-flex items-center gap-1 text-[11px] font-[700] px-2.5 py-0.5 rounded-full border bg-white text-[#E5A100] border-[#E5A100]">
                                                         <Clock size={12} /> Pending
                                                     </span>
                                                 ) : rr.status === 'approved' ? (
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-[#E5FFEB] text-[#2E7D32] border-[#BBF2C2]">
+                                                    <span className="inline-flex items-center gap-1 text-[11px] font-[700] px-2.5 py-0.5 rounded-full border bg-white text-[#12B76A] border-[#12B76A]">
                                                         <CheckCircle2 size={12} /> Approved
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-[#FFE4E4] text-[#B42318] border-[#FDA4A4]">
+                                                    <span className="inline-flex items-center gap-1 text-[11px] font-[700] px-2.5 py-0.5 rounded-full border bg-white text-[#F04438] border-[#F04438]">
                                                         <X size={12} /> Rejected
                                                     </span>
                                                 )}
@@ -339,7 +338,7 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
                                                         <button
                                                             disabled={decidingId === rr._id}
                                                             onClick={() => decideRequest(rr, 'approve')}
-                                                            className="inline-flex items-center gap-1 text-[12px] font-semibold text-white bg-[#2E7D32] hover:bg-[#1E5A22] disabled:opacity-50 px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+                                                            className="inline-flex items-center gap-1 text-[12px] font-[700] text-white bg-[#12B76A] hover:bg-[#0E9A58] disabled:opacity-50 px-4 py-1.5 rounded-full transition-colors"
                                                         >
                                                             {decidingId === rr._id ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
                                                             Approve
@@ -347,18 +346,18 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
                                                         <button
                                                             disabled={decidingId === rr._id}
                                                             onClick={() => decideRequest(rr, 'reject')}
-                                                            className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#B42318] border border-[#FDA4A4] hover:bg-[#FFE4E4] disabled:opacity-50 px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+                                                            className="inline-flex items-center gap-1 text-[12px] font-[700] text-[#F04438] border border-[#F04438] bg-white hover:bg-[#FAF5F0] disabled:opacity-50 px-4 py-1.5 rounded-full transition-colors"
                                                         >
                                                             <X size={12} />
                                                             Reject
                                                         </button>
                                                     </div>
                                                 ) : rr.decidedAt ? (
-                                                    <span className="text-[11px] text-[#8D848F]">
+                                                    <span className="text-[11px] text-[#8F6F50]">
                                                         {new Date(rr.decidedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-[12px] text-[#8D848F]">—</span>
+                                                    <span className="text-[12px] text-[#8F6F50]">—</span>
                                                 )}
                                             </td>
                                         </tr>
@@ -374,37 +373,37 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
             {view === 'activity' && (<>
             {/* Summary stats */}
             {summary && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-                    <StatCard label="Today" amount={summary.today?.amount} count={summary.today?.count} accent="text-[#1F78FF]" />
+                <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-[24px] border border-[#E5E0D8] mb-5 overflow-hidden">
+                    <StatCard label="Today" amount={summary.today?.amount} count={summary.today?.count} accent="text-[#2E90FA]" />
                     <StatCard label="This Week" amount={summary.week?.amount} count={summary.week?.count} />
                     <StatCard label="This Month" amount={summary.month?.amount} count={summary.month?.count} />
-                    <div className="bg-white rounded-2xl border border-[#F0F0F0] px-4 py-3 shadow-sm">
-                        <p className="text-[12px] text-[#645E66] font-varela">Pending Manual</p>
-                        <p className={`text-[22px] font-nunito font-bold tabular-nums ${summary.pendingManualCount > 0 ? 'text-[#B45309]' : 'text-[#1A181B]'}`}>
+                    <div className="px-5 py-4 lg:border-l border-[#EFE9E0]">
+                        <p className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50]">Pending Manual</p>
+                        <p className={`text-[22px] font-manrope font-[800] tabular-nums ${summary.pendingManualCount > 0 ? 'text-[#D96C00]' : 'text-[#3B2A1A]'}`}>
                             {summary.pendingManualCount || 0}
                         </p>
-                        <p className="text-[11px] text-[#8D848F] mt-0.5">need action</p>
+                        <p className="text-[11px] text-[#8F6F50] mt-0.5">need action</p>
                     </div>
                 </div>
             )}
 
             {/* Filters row */}
-            <div className="bg-white rounded-2xl border border-[#F0F0F0] p-3 mb-4 flex flex-wrap items-center gap-2 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 min-w-[200px]">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8D848F]" />
+                    <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8F6F50]" />
                     <input
                         type="text"
                         placeholder="Search order ID, customer, phone, refund id…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E5EA] text-[13px] font-varela outline-none focus:border-[#FE8301]"
+                        className="w-full pl-10 pr-4 py-2 rounded-full border border-[#E5E0D8] bg-white text-[13px] font-manrope text-[#3B2A1A] placeholder:text-[#8F6F50] outline-none focus:border-[#D96C00]"
                     />
                 </div>
 
                 <select
                     value={status}
                     onChange={(e) => { setPage(1); setStatus(e.target.value) }}
-                    className="px-3 py-2 rounded-xl border border-[#E5E5EA] text-[13px] font-varela bg-white focus:border-[#FE8301] outline-none"
+                    className="px-4 py-2 rounded-full border border-[#E5E0D8] text-[13px] font-manrope text-[#3B2A1A] bg-white focus:border-[#D96C00] outline-none"
                 >
                     <option value="all">All statuses</option>
                     <option value="refunded">Refunded</option>
@@ -415,7 +414,7 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
                 <select
                     value={method}
                     onChange={(e) => { setPage(1); setMethod(e.target.value) }}
-                    className="px-3 py-2 rounded-xl border border-[#E5E5EA] text-[13px] font-varela bg-white focus:border-[#FE8301] outline-none"
+                    className="px-4 py-2 rounded-full border border-[#E5E0D8] text-[13px] font-manrope text-[#3B2A1A] bg-white focus:border-[#D96C00] outline-none"
                 >
                     <option value="">All methods</option>
                     <option value="online">Online / Razorpay</option>
@@ -424,26 +423,26 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
                 </select>
 
                 <div className="flex items-center gap-1">
-                    <Calendar size={14} className="text-[#8D848F]" />
+                    <Calendar size={15} className="text-[#8F6F50]" />
                     <input
                         type="date"
                         value={dateFrom}
                         onChange={(e) => { setPage(1); setDateFrom(e.target.value) }}
-                        className="px-2 py-2 rounded-xl border border-[#E5E5EA] text-[12px] font-varela focus:border-[#FE8301] outline-none"
+                        className="px-3 py-2 rounded-full border border-[#E5E0D8] text-[12px] font-manrope text-[#3B2A1A] bg-white focus:border-[#D96C00] outline-none"
                     />
-                    <span className="text-[#8D848F] text-[12px]">to</span>
+                    <span className="text-[#8F6F50] text-[12px]">to</span>
                     <input
                         type="date"
                         value={dateTo}
                         onChange={(e) => { setPage(1); setDateTo(e.target.value) }}
-                        className="px-2 py-2 rounded-xl border border-[#E5E5EA] text-[12px] font-varela focus:border-[#FE8301] outline-none"
+                        className="px-3 py-2 rounded-full border border-[#E5E0D8] text-[12px] font-manrope text-[#3B2A1A] bg-white focus:border-[#D96C00] outline-none"
                     />
                 </div>
 
                 {(status !== 'all' || method || dateFrom || dateTo || search) && (
                     <button
                         onClick={clearFilters}
-                        className="text-[12px] font-semibold text-[#FE8301] hover:underline"
+                        className="text-[12px] font-[700] text-[#D96C00] hover:underline"
                     >
                         Clear
                     </button>
@@ -451,29 +450,29 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
             </div>
 
             {/* Table */}
-            <div className="bg-white rounded-2xl border border-[#F0F0F0] shadow-sm overflow-hidden">
+            <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden">
                 {loading ? (
                     <SkeletonRows count={6} className="px-4" />
                 ) : visibleRows.length === 0 ? (
-                    <div className="py-16 text-center text-[#8D848F]">
+                    <div className="py-16 text-center text-[#8F6F50]">
                         <Filter size={22} className="mx-auto mb-2 opacity-50" />
-                        <p className="text-[13px] font-varela">
+                        <p className="text-[13px] font-manrope">
                             {search ? 'No refunds match your search.' : 'No refund activity yet.'}
                         </p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-[13px]">
-                            <thead className="bg-[#FAFAFA] text-[#645E66] font-nunito">
+                            <thead className="bg-white font-manrope text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-dashed border-[#E5E0D8]">
                                 <tr>
-                                    <th className="text-left px-4 py-3 font-semibold">Order ID</th>
-                                    <th className="text-left px-4 py-3 font-semibold">Customer</th>
-                                    <th className="text-left px-4 py-3 font-semibold">Method</th>
-                                    <th className="text-right px-4 py-3 font-semibold">Paid</th>
-                                    <th className="text-right px-4 py-3 font-semibold">Refunded</th>
-                                    <th className="text-left px-4 py-3 font-semibold">Status</th>
-                                    <th className="text-left px-4 py-3 font-semibold">Updated</th>
-                                    <th className="text-right px-4 py-3 font-semibold">Action</th>
+                                    <th className="text-left px-4 py-3 font-[700]">Order ID</th>
+                                    <th className="text-left px-4 py-3 font-[700]">Customer</th>
+                                    <th className="text-left px-4 py-3 font-[700]">Method</th>
+                                    <th className="text-right px-4 py-3 font-[700]">Paid</th>
+                                    <th className="text-right px-4 py-3 font-[700]">Refunded</th>
+                                    <th className="text-left px-4 py-3 font-[700]">Status</th>
+                                    <th className="text-left px-4 py-3 font-[700]">Updated</th>
+                                    <th className="text-right px-4 py-3 font-[700]">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -482,47 +481,47 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
                                     const back = Number(row.refundedAmount || 0)
                                     const pendingManual = row.status === 'cancelled' && row.paymentStatus === 'Paid' && back === 0
                                     return (
-                                        <tr key={row._id} className="border-t border-[#F5F5F5] hover:bg-[#FAFAFA]">
-                                            <td className="px-4 py-3 font-semibold text-[#1A181B] font-nunito">{row.orderId || '—'}</td>
-                                            <td className="px-4 py-3 text-[#1A181B] font-varela">
+                                        <tr key={row._id} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301]">
+                                            <td className="px-4 py-3 font-[700] text-[#3B2A1A] font-manrope">{row.orderId || '—'}</td>
+                                            <td className="px-4 py-3 text-[#3B2A1A] font-manrope">
                                                 <div>{row.user?.name || row.customerName || 'Guest'}</div>
-                                                <div className="text-[11px] text-[#8D848F]">{row.user?.mobile || row.phone || ''}</div>
+                                                <div className="text-[11px] text-[#8F6F50]">{row.user?.mobile || row.phone || ''}</div>
                                             </td>
                                             <td className="px-4 py-3">
                                                 <ModeBadge method={row.paymentMethod} hasRazorpayId={!!row.razorpayPaymentId} />
                                                 {row.razorpayPaymentId && (
-                                                    <div className="text-[10px] text-[#8D848F] truncate max-w-[160px]" title={row.razorpayPaymentId}>
+                                                    <div className="text-[10px] text-[#8F6F50] truncate max-w-[160px]" title={row.razorpayPaymentId}>
                                                         {row.razorpayPaymentId}
                                                     </div>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 text-right tabular-nums font-varela">₹{paid.toFixed(0)}</td>
-                                            <td className="px-4 py-3 text-right tabular-nums font-varela">
-                                                {back > 0 ? <span className="text-[#2E7D32] font-semibold">₹{back.toFixed(0)}</span> : <span className="text-[#8D848F]">—</span>}
+                                            <td className="px-4 py-3 text-right tabular-nums font-manrope">₹{paid.toFixed(0)}</td>
+                                            <td className="px-4 py-3 text-right tabular-nums font-manrope">
+                                                {back > 0 ? <span className="text-[#12B76A] font-[700]">₹{back.toFixed(0)}</span> : <span className="text-[#8F6F50]">—</span>}
                                             </td>
                                             <td className="px-4 py-3">
                                                 <StatusPill order={row} />
                                             </td>
-                                            <td className="px-4 py-3 text-[#645E66] font-varela whitespace-nowrap">
+                                            <td className="px-4 py-3 text-[#8F6F50] font-manrope whitespace-nowrap">
                                                 {new Date(row.updatedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 {pendingManual ? (
                                                     <button
                                                         onClick={() => handleManualRefund(row)}
-                                                        className="text-[12px] font-semibold text-white bg-[#FE8301] hover:bg-[#E67700] px-3 py-1.5 rounded-lg active:scale-95 transition-transform"
+                                                        className="text-[12px] font-[700] text-white bg-[#FE8301] hover:bg-[#D96C00] px-4 py-1.5 rounded-full transition-colors"
                                                     >
                                                         Refund now
                                                     </button>
                                                 ) : row.paymentStatus === 'Paid' && back < paid && back > 0 ? (
                                                     <button
                                                         onClick={() => handleManualRefund(row)}
-                                                        className="text-[12px] font-semibold text-[#FE8301] hover:text-[#E67700]"
+                                                        className="text-[12px] font-[700] text-[#D96C00] border border-[#D96C00] rounded-full px-4 py-1.5 bg-white hover:bg-[#FAF5F0]"
                                                     >
                                                         Partial refund
                                                     </button>
                                                 ) : (
-                                                    <span className="text-[12px] text-[#8D848F]">—</span>
+                                                    <span className="text-[12px] text-[#8F6F50]">—</span>
                                                 )}
                                             </td>
                                         </tr>
@@ -535,22 +534,22 @@ const RefundsDashboard = ({ embedded = false } = {}) => {
 
                 {/* Pagination */}
                 {pages > 1 && (
-                    <div className="flex items-center justify-between px-4 py-3 border-t border-[#F5F5F5] bg-[#FAFAFA]">
-                        <span className="text-[12px] text-[#645E66] font-varela">
+                    <div className="flex items-center justify-between px-5 py-3 border-t border-[#EFE9E0] bg-white">
+                        <span className="text-[12px] text-[#8F6F50] font-manrope">
                             Page {page} of {pages} · {total} total
                         </span>
                         <div className="flex gap-2">
                             <button
                                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                                 disabled={page <= 1}
-                                className="px-3 py-1.5 rounded-lg border border-[#E5E5EA] text-[12px] font-semibold disabled:opacity-40 hover:bg-white"
+                                className="px-4 py-1.5 rounded-full border border-[#E5E0D8] text-[12px] font-[700] text-[#8F6F50] disabled:opacity-40 hover:border-[#D96C00] hover:text-[#D96C00]"
                             >
                                 Prev
                             </button>
                             <button
                                 onClick={() => setPage((p) => Math.min(pages, p + 1))}
                                 disabled={page >= pages}
-                                className="px-3 py-1.5 rounded-lg border border-[#E5E5EA] text-[12px] font-semibold disabled:opacity-40 hover:bg-white"
+                                className="px-4 py-1.5 rounded-full border border-[#E5E0D8] text-[12px] font-[700] text-[#8F6F50] disabled:opacity-40 hover:border-[#D96C00] hover:text-[#D96C00]"
                             >
                                 Next
                             </button>

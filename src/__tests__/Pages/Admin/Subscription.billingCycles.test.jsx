@@ -196,7 +196,7 @@ describe('trial progress bar', () => {
     const { container } = renderPage()
     await screen.findByText('Trial Period')
     expect(screen.getByText(/20 days remaining/)).toBeInTheDocument()
-    const bar = container.querySelector('.bg-amber-500.rounded-full[style*="width"]')
+    const bar = container.querySelector('.rounded-full[style*="width"]')
     expect(parseFloat(bar.style.width)).toBeGreaterThan(30)
     expect(parseFloat(bar.style.width)).toBeLessThan(36)
   })

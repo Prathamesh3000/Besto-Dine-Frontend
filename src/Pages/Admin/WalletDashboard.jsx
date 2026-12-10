@@ -5,19 +5,20 @@ import { toast } from 'react-hot-toast';
 import api, { walletAPI } from '../../utils/api';
 import { SkeletonStatGrid, SkeletonRows } from '../../Components/Common/Skeleton';
 import { useAdminBranch } from '../../Context/AdminBranchContext';
+import PageHeader from './components/PageHeader'
 
 const statusBadgeStyles = {
-    Active: { bg: 'bg-green-50', text: 'text-green-600', border: 'border-green-200' },
-    Inactive: { bg: 'bg-yellow-50', text: 'text-yellow-600', border: 'border-yellow-200' },
-    Blocked: { bg: 'bg-gray-100', text: 'text-gray-500', border: 'border-gray-200' },
+    Active: { bg: '', text: 'text-green-600', border: 'border-green-300' },
+    Inactive: { bg: '', text: 'text-yellow-600', border: 'border-yellow-400' },
+    Blocked: { bg: '', text: 'text-gray-500', border: 'border-gray-300' },
 }
 
 const categoryBadgeStyles = {
-    Order: { bg: 'bg-orange-50', text: 'text-[#FE8301]', border: 'border-orange-200' },
-    Recharge: { bg: 'bg-green-50', text: 'text-green-600', border: 'border-green-200' },
-    Discount: { bg: 'bg-orange-50', text: 'text-[#FE8301]', border: 'border-orange-200' },
-    Refund: { bg: 'bg-red-50', text: 'text-red-500', border: 'border-red-200' },
-    Bonus: { bg: 'bg-green-50', text: 'text-green-600', border: 'border-green-200' },
+    Order: { bg: '', text: 'text-[#FE8301]', border: 'border-orange-300' },
+    Recharge: { bg: '', text: 'text-green-600', border: 'border-green-300' },
+    Discount: { bg: '', text: 'text-[#FE8301]', border: 'border-orange-300' },
+    Refund: { bg: '', text: 'text-red-500', border: 'border-red-300' },
+    Bonus: { bg: '', text: 'text-green-600', border: 'border-green-300' },
 }
 
 const WalletDashboard = () => {
@@ -306,7 +307,7 @@ const WalletDashboard = () => {
     const getCategoryBadge = (category) => {
         const styles = categoryBadgeStyles[category] || categoryBadgeStyles['Order']
         return (
-            <span className={`inline-flex items-center px-2.5 py-1 rounded-[25px] text-[12px] font-[600] ${styles.bg} ${styles.text}`}>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-[600] border ${styles.text} ${styles.border}`}>
                 {category}
             </span>
         )
@@ -315,9 +316,9 @@ const WalletDashboard = () => {
     // ---- Render Transaction Table ----
     const renderTransactionTable = () => (
         <div className="flex-1 overflow-hidden">
-            <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+            <div className="bg-white rounded-[24px] border border-[#E5E0D8] overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[1000px]">
-                    <thead className="bg-[#F8F9FA] text-[12px] uppercase text-gray-500 font-[600] border-b border-gray-200">
+                    <thead className="text-[11px] uppercase tracking-wide text-[#8F6F50] font-[700] border-b border-[#E5E0D8]">
                         <tr>
                             <th className="px-6 py-4">ID</th>
                             <th className="px-6 py-4">Customer Name</th>
@@ -331,7 +332,7 @@ const WalletDashboard = () => {
                     </thead>
                     <tbody className="text-[14px] text-gray-700">
                         {paginatedData.map((txn, index) => (
-                            <tr key={index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                            <tr key={index} className="border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] transition-shadow">
                                 <td className="px-6 py-4 font-[600] text-[#1A181B]">{txn.id}</td>
                                 <td className="px-6 py-4">
                                     <div className="flex flex-col">
@@ -340,7 +341,7 @@ const WalletDashboard = () => {
                                     </div>
                                 </td>
                                 <td className="px-6 py-4">
-                                    <span className={`inline-flex items-center gap-1 font-[600] text-[13px] px-2.5 py-1 rounded-[25px] ${txn.type === 'Debit' ? 'text-red-500 bg-red-50' : 'text-green-600 bg-green-50'}`}>
+                                    <span className={`inline-flex items-center gap-1 font-[600] text-[13px] px-2.5 py-1 rounded-[25px] border ${txn.type === 'Debit' ? 'text-red-500 border-red-300' : 'text-green-600 border-green-300'}`}>
                                         {txn.type === 'Debit' ? <ArrowDown size={14} /> : <ArrowUp size={14} />}
                                         {txn.type}
                                     </span>
@@ -361,7 +362,7 @@ const WalletDashboard = () => {
                                 </td>
                                 <td className="px-6 py-4 text-gray-500 font-[500] text-[13px]">{txn.time || 'N/A'}</td>
                                 <td className="px-6 py-4">
-                                    <span className={`font-[600] text-[13px] px-2.5 py-1 rounded-[25px] ${txn.status === 'Success' ? 'text-green-600 bg-green-50' : 'text-orange-500 bg-orange-50'}`}>
+                                    <span className={`font-[600] text-[13px] px-2.5 py-0.5 rounded-full border ${txn.status === 'Success' ? 'text-green-600 border-green-300' : 'text-orange-500 border-orange-300'}`}>
                                         {txn.status}
                                     </span>
                                 </td>
@@ -374,112 +375,117 @@ const WalletDashboard = () => {
     )
 
     // ---- Render Customer Cards ----
+    // Each customer is a wallet card: the card face on the left (chip, balance,
+    // masked number), the activity and actions on the right.
     const renderCustomerCards = () => (
         <div className="flex-1 flex flex-col gap-4">
-            {paginatedData.map((customer) => (
-                <div key={customer.id} className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-shadow">
-                    {/* Top Row: Avatar + Info + Actions */}
-                    <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-start gap-3">
-                            <div className="w-[44px] h-[44px] rounded-full border border-gray-200 flex-shrink-0 flex items-center justify-center bg-[#FFF3E6] text-[#FE8301] text-[16px] font-[700]">
-                                {(customer.name || 'G').split(' ').slice(0, 2).map(w => w[0]?.toUpperCase()).join('')}
+            {paginatedData.map((customer) => {
+                const last4 = String(customer.phone || '').replace(/\D/g, '').slice(-4) || '0000'
+                const initials = (customer.name || 'G').split(' ').slice(0, 2).map(w => w[0]?.toUpperCase()).join('')
+                const money = (v) => `₹${v?.toLocaleString('en-IN', { minimumFractionDigits: 2 }) || '0.00'}`
+                return (
+                    <div key={customer.id} className="bg-white rounded-[24px] border border-[#E5E0D8] p-4 flex flex-col lg:flex-row gap-5 hover:border-[#3B2A1A] transition-colors">
+                        {/* Card face */}
+                        <div className="relative shrink-0 w-full lg:w-[250px] rounded-[20px] border-2 border-[#3B2A1A] p-4 flex flex-col justify-between min-h-[150px]">
+                            <div className="flex items-start justify-between">
+                                <span className="w-9 h-7 rounded-md border-2 border-dashed border-[#C9BBA8]" aria-hidden="true" />
+                                {getStatusBadge(customer.status)}
                             </div>
                             <div>
-                                <div className="flex items-center gap-2 mb-0.5">
-                                    <span className="text-[14px] font-[600] text-[#1A181B] font-semibold font-manrope">{customer.name}</span>
-                                    {getStatusBadge(customer.status)}
-                                </div>
-                                <div className="flex items-center gap-4 text-[13px] text-[#645E66] font-manrope">
-                                    <span className="flex items-center gap-1 font-[500]">
-                                        <Mail size={16} className="text-[#645E66]" />
-                                        {customer.email}
-                                    </span>
-                                    <span className="flex items-center gap-1 font-[500]">
-                                        <Phone size={16} className="text-[#645E66]" />
-                                        {customer.phone}
-                                    </span>
-                                </div>
-                                <p className="text-[12px] text-[#645E66] mt-0.5 font-manrope">Member since {customer.memberSince}</p>
+                                <p className="text-[11px] font-[700] uppercase tracking-wide text-[#8F6F50]">Balance</p>
+                                <p className="text-[22px] leading-[28px] font-[800] text-[#3B2A1A] tabular-nums whitespace-nowrap">{money(customer.currentBalance)}</p>
+                            </div>
+                            <div className="flex items-center justify-between text-[12px] font-[700] text-[#8F6F50] tracking-[0.12em]">
+                                <span>•••• {last4}</span>
+                                <span className="w-7 h-7 rounded-full border border-[#E5E0D8] flex items-center justify-center text-[11px] tracking-normal text-[#FE8301]">{initials}</span>
                             </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <div className="relative" ref={activeActionMenu === customer.id ? actionMenuRef : null}>
-                                <button onClick={() => setActiveActionMenu(activeActionMenu === customer.id ? null : customer.id)} className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors">
-                                    <MoreVertical size={18} />
-                                </button>
-                                {activeActionMenu === customer.id && (
-                                    <div className="absolute top-full right-0 mt-1 w-[160px] bg-white rounded-xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.1)] border border-gray-100 z-30 overflow-hidden font-manrope">
-                                        {[
-                                            { label: 'Active', status: 'Active', color: 'bg-green-500' },
-                                            { label: 'Deactive', status: 'Inactive', color: 'bg-yellow-500' },
-                                            { label: 'Block', status: 'Blocked', color: 'bg-red-500' },
-                                        ].map((option, index) => (
-                                            <div key={option.label}>
-                                                <button
-                                                    onClick={() => { updateStatus(customer.id, option.status); setActiveActionMenu(null) }}
-                                                    className={`w-full text-left px-4 py-2.5 text-[13px] font-[500] transition-colors flex items-center gap-2.5 ${customer.status === option.status ? 'bg-[#FFF3E6] text-[#FE8301] font-[600]' : 'text-gray-700 hover:bg-[#FFF3E6] hover:text-[#FE8301]'}`}
-                                                >
-                                                    <span className={`w-2 h-2 rounded-full ${option.color}`}></span>
-                                                    {option.label}
-                                                </button>
-                                                {index < 2 && <div className="h-[1px] bg-gray-100 mx-3"></div>}
-                                            </div>
-                                        ))}
+
+                        {/* Details */}
+                        <div className="flex-1 min-w-0 flex flex-col gap-4">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="text-[16px] font-[800] text-[#1A181B] font-manrope truncate">{customer.name}</p>
+                                    <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] text-[#645E66] font-manrope">
+                                        <span className="flex items-center gap-1 font-[500]"><Mail size={14} />{customer.email}</span>
+                                        <span className="flex items-center gap-1 font-[500]"><Phone size={14} />{customer.phone}</span>
                                     </div>
-                                )}
+                                    <p className="text-[12px] text-[#8F6F50] mt-0.5 font-manrope">Member since {customer.memberSince}</p>
+                                </div>
+                                <div className="flex items-center gap-2 shrink-0">
+                                    <div className="relative" ref={activeActionMenu === customer.id ? actionMenuRef : null}>
+                                        <button onClick={() => setActiveActionMenu(activeActionMenu === customer.id ? null : customer.id)} className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] transition-colors" aria-label="Change status">
+                                            <MoreVertical size={16} />
+                                        </button>
+                                        {activeActionMenu === customer.id && (
+                                            <div className="absolute top-full right-0 mt-1 w-[160px] bg-white rounded-2xl border border-[#E5E0D8] z-30 overflow-hidden font-manrope">
+                                                {[
+                                                    { label: 'Active', status: 'Active', color: 'bg-green-500' },
+                                                    { label: 'Deactive', status: 'Inactive', color: 'bg-yellow-500' },
+                                                    { label: 'Block', status: 'Blocked', color: 'bg-red-500' },
+                                                ].map((option, index) => (
+                                                    <div key={option.label}>
+                                                        <button
+                                                            onClick={() => { updateStatus(customer.id, option.status); setActiveActionMenu(null) }}
+                                                            className={`w-full text-left px-4 py-2.5 text-[13px] font-[500] transition-colors flex items-center gap-2.5 ${customer.status === option.status ? 'text-[#FE8301] font-[700]' : 'text-gray-700 hover:text-[#FE8301]'}`}
+                                                        >
+                                                            <span className={`w-2 h-2 rounded-full ${option.color}`}></span>
+                                                            {option.label}
+                                                        </button>
+                                                        {index < 2 && <div className="h-[1px] bg-[#EFE9E0] mx-3"></div>}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <button onClick={() => { setDetailCustomer(customer); setShowDetailModal(true) }} className="flex items-center gap-1.5 px-4 py-2 border border-[#D96C00] text-[#D96C00] rounded-full text-[13px] font-[700] font-manrope hover:border-[#3B2A1A] hover:text-[#3B2A1A] transition-colors">
+                                        <Eye size={14} />
+                                        View Details
+                                    </button>
+                                </div>
                             </div>
-                            <button onClick={() => { setDetailCustomer(customer); setShowDetailModal(true) }} className="flex items-center gap-1.5 px-4 py-2 border border-[#FE8301] text-[#FE8301] rounded-full text-[14px] font-[600] font-manrope hover:bg-orange-50 transition-colors">
-                                <Eye size={14} />
-                                View Details
-                            </button>
-                        </div>
-                    </div>
 
-                    {/* Stats Row */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-6 mb-4 border-t border-gray-300 pt-4">
-                        <div>
-                            <p className="text-[12px] text-[#8D848F] font-[600] font-manrope mb-1">Current Balance</p>
-                            <p className="text-[16px] xl:text-[18px] font-[700] leading-[22px] text-[#AD09D4] font-manrope whitespace-nowrap">₹{customer.currentBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2 }) || '0.00'}</p>
-                        </div>
-                        <div>
-                            <p className="text-[12px] text-[#8D848F] font-[600] font-manrope mb-1">Total Recharge</p>
-                            <p className="text-[16px] xl:text-[18px] font-[700] leading-[22px] text-[#05A22C] font-manrope whitespace-nowrap">₹{customer.totalRecharge?.toLocaleString('en-IN', { minimumFractionDigits: 2 }) || '0.00'}</p>
-                        </div>
-                        <div>
-                            <p className="text-[12px] text-[#8D848F] font-[600] font-manrope mb-1">Total Spent</p>
-                            <p className="text-[16px] xl:text-[18px] font-[700] leading-[22px] text-[#FF3B30] font-manrope whitespace-nowrap">₹{customer.totalSpent?.toLocaleString('en-IN', { minimumFractionDigits: 2 }) || '0.00'}</p>
-                        </div>
-                        <div>
-                            <p className="text-[12px] text-[#8D848F] font-[600] font-manrope mb-1">Transactions</p>
-                            <p className="text-[16px] xl:text-[18px] font-[700] leading-[22px] text-[#007AFF] font-manrope">{customer.transactions}</p>
-                        </div>
-                        <div>
-                            <p className="text-[12px] text-[#8D848F] font-[600] font-manrope mb-1">Loyalty Points</p>
-                            <p className="text-[16px] xl:text-[18px] font-[700] leading-[22px] text-[#FE8301] font-manrope">{customer.loyaltyPoints}</p>
-                        </div>
-                        <div>
-                            <p className="text-[12px] text-[#8D848F] font-[600] font-manrope mb-1">Last Transaction</p>
-                            <p className="text-[13px] xl:text-[14px] font-[600] leading-[22px] text-[#1A181B] font-manrope line-clamp-1">{customer.lastTransaction}</p>
-                        </div>
-                    </div>
+                            {/* Activity row */}
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-3 border-t border-dashed border-[#E5E0D8] pt-3">
+                                <div>
+                                    <p className="text-[12px] text-[#8F6F50] font-[600] font-manrope">Total Recharge</p>
+                                    <p className="text-[15px] font-[800] text-[#05A22C] font-manrope whitespace-nowrap tabular-nums">{money(customer.totalRecharge)}</p>
+                                </div>
+                                <div>
+                                    <p className="text-[12px] text-[#8F6F50] font-[600] font-manrope">Total Spent</p>
+                                    <p className="text-[15px] font-[800] text-[#FF3B30] font-manrope whitespace-nowrap tabular-nums">{money(customer.totalSpent)}</p>
+                                </div>
+                                <div>
+                                    <p className="text-[12px] text-[#8F6F50] font-[600] font-manrope">Transactions</p>
+                                    <p className="text-[15px] font-[800] text-[#007AFF] font-manrope tabular-nums">{customer.transactions}</p>
+                                </div>
+                                <div>
+                                    <p className="text-[12px] text-[#8F6F50] font-[600] font-manrope">Loyalty Points</p>
+                                    <p className="text-[15px] font-[800] text-[#FE8301] font-manrope tabular-nums">{customer.loyaltyPoints}</p>
+                                </div>
+                            </div>
 
-                    {/* Action Buttons */}
-                    <div className="flex items-center justify-end gap-3">
-                        <button onClick={() => { setSelectedCustomer(customer); setBalanceModalType('add'); setModalAmount(''); setModalReason(''); setShowBalanceModal(true) }} className="w-[129px] h-[30px] flex items-center justify-center gap-2 border border-[#FE8301] text-[#FE8301] rounded-[8px] text-[14px] font-[600] leading-[14px] font-manrope hover:bg-orange-50 transition-colors">
-                            <Plus size={14} />
-                            Add Balance
-                        </button>
-                        <button onClick={() => { setSelectedCustomer(customer); setBalanceModalType('deduct'); setModalAmount(''); setModalReason(''); setShowBalanceModal(true) }} className="h-[30px] px-4 flex items-center justify-center gap-2 border border-red-400 text-red-500 rounded-[8px] text-[14px] font-[600] leading-[14px] font-manrope hover:bg-red-50 transition-colors">
-                            <Minus size={14} />
-                            Deduct Balance
-                        </button>
-                        <button onClick={() => { setSelectedCustomer(customer); setShowPointsModal(true) }} className="w-[129px] h-[30px] flex items-center justify-center gap-2 border border-[#FE8301] text-[#FE8301] rounded-[8px] text-[14px] font-[600] leading-[14px] font-manrope hover:bg-orange-50 transition-colors">
-                            <Gift size={14} />
-                            Add Bonus
-                        </button>
+                            <div className="flex flex-wrap items-center justify-between gap-3 mt-auto">
+                                <p className="text-[12px] text-[#8F6F50] font-[600] font-manrope line-clamp-1">Last: <span className="text-[#1A181B]">{customer.lastTransaction}</span></p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button onClick={() => { setSelectedCustomer(customer); setBalanceModalType('add'); setModalAmount(''); setModalReason(''); setShowBalanceModal(true) }} className="h-[34px] px-4 flex items-center justify-center gap-2 border border-[#D96C00] text-[#D96C00] rounded-full text-[13px] font-[700] font-manrope hover:border-[#3B2A1A] hover:text-[#3B2A1A] transition-colors">
+                                        <Plus size={14} />
+                                        Add Balance
+                                    </button>
+                                    <button onClick={() => { setSelectedCustomer(customer); setBalanceModalType('deduct'); setModalAmount(''); setModalReason(''); setShowBalanceModal(true) }} className="h-[34px] px-4 flex items-center justify-center gap-2 border border-red-400 text-red-500 rounded-full text-[13px] font-[700] font-manrope hover:border-red-600 transition-colors">
+                                        <Minus size={14} />
+                                        Deduct Balance
+                                    </button>
+                                    <button onClick={() => { setSelectedCustomer(customer); setShowPointsModal(true) }} className="h-[34px] px-4 flex items-center justify-center gap-2 border border-[#D96C00] text-[#D96C00] rounded-full text-[13px] font-[700] font-manrope hover:border-[#3B2A1A] hover:text-[#3B2A1A] transition-colors">
+                                        <Gift size={14} />
+                                        Add Bonus
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            ))}
+                )
+            })}
         </div>
     )
 
@@ -498,44 +504,69 @@ const WalletDashboard = () => {
     return (
         <div className="h-full flex flex-col">
             {/* Header */}
-            <div className="mb-2 flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">Wallet Management</h1>
-                    <p className="font-manrope font-[600] text-[16px] leading-[22px] text-[#645E66] mt-1">Monitor and manage customer wallets</p>
-                </div>
+            <PageHeader
+                title="Wallet Management"
+                subtitle="Monitor and manage customer wallets"
+                actions={(<>
                 {/* ADM-057 — top-level Credit Wallet entry point. The
                     per-row Add Balance button stays for in-context use; this
                     one's discoverable for the "I know who I'm crediting,
                     just let me do it" path. */}
                 <button
                     onClick={() => setShowCreditModal(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FE8301] text-white font-bold rounded-xl hover:bg-orange-600 shadow-sm transition-all font-manrope text-sm shrink-0"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white font-[700] rounded-full hover:bg-[#e07400] transition-colors font-manrope text-sm shrink-0"
                 >
                     <Plus size={18} />
                     Credit Wallet
                 </button>
-            </div>
+                </>)}
+            />
 
-            {/* Stats Cards - Wrapped In Scroll on mobile if needed, but using responsive grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-[24px] gap-y-[12px] mb-4">
-                {statCards.map((card, index) => (
-                    <div key={index} className="bg-white rounded-xl border border-gray-300 p-[16px] min-w-0">
-                        <p className="text-[13px] md:text-[14px] leading-[20px] font-[600] text-gray-500 mb-1 truncate">{card.label}</p>
-                        <p className="text-[18px] md:text-[20px] leading-[30px] font-[700] text-[#1A181B] truncate">{card.value}</p>
-                        <p className="text-[11px] md:text-[12px] text-[#645E66] font-[400] leading-[16px] mt-1 truncate">{card.sub}</p>
+            {/* Stats: one hero balance card + a ledger of the rest */}
+            {(() => {
+                const recharged = Number(stats.totalRecharge) || 0
+                const spent = Number(stats.totalSpent) || 0
+                const spentPct = recharged > 0 ? Math.min(100, Math.round((spent / recharged) * 100)) : 0
+                return (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-4">
+                        <div className="lg:col-span-4 rounded-[24px] border-2 border-[#3B2A1A] p-5 flex flex-col justify-between min-h-[170px]">
+                            <div className="flex items-start justify-between">
+                                <p className="text-[12px] font-[700] uppercase tracking-wide text-[#8F6F50]">{statCards[0].label}</p>
+                                <span className="w-9 h-7 rounded-md border-2 border-dashed border-[#C9BBA8]" aria-hidden="true" />
+                            </div>
+                            <div>
+                                <p className="text-[28px] leading-[34px] font-[800] text-[#3B2A1A] tabular-nums">{statCards[0].value}</p>
+                                <p className="text-[12px] font-[600] text-[#8F6F50]">{statCards[0].sub}</p>
+                            </div>
+                            <div>
+                                <div className="h-[8px] rounded-full border border-[#E5E0D8] overflow-hidden">
+                                    <div className="h-full rounded-full bg-[#FE8301] transition-all duration-700" style={{ width: `${spentPct}%` }} />
+                                </div>
+                                <p className="mt-1 text-[11px] font-[700] text-[#8F6F50]">{spentPct}% of recharged money spent</p>
+                            </div>
+                        </div>
+                        <div className="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden">
+                            {statCards.slice(1).map((card, i) => (
+                                <div key={card.label} className={`p-4 min-w-0 border-[#E5E0D8] ${i % 4 !== 0 ? 'md:border-l' : ''} ${i % 2 === 1 ? 'border-l md:border-l' : ''} ${i >= 2 ? 'border-t md:border-t-0' : ''} ${i >= 4 ? 'md:border-t' : ''}`}>
+                                    <p className="text-[12px] leading-[18px] font-[700] text-[#8F6F50] truncate">{card.label}</p>
+                                    <p className="text-[18px] leading-[26px] font-[800] text-[#1A181B] truncate tabular-nums mt-0.5">{card.value}</p>
+                                    <p className="text-[11px] text-[#8F6F50] font-[500] leading-[16px] truncate">{card.sub}</p>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                ))}
-            </div>
+                )
+            })()}
 
             {/* Tab Bar */}
-            <div className="flex items-center bg-[#EEEEEE] border border-[#DFDCE0] rounded-[50px] p-[4px] mb-4">
+            <div className="flex items-center bg-white border border-[#E5E0D8] rounded-full p-[4px] mb-4">
                 {tabs.map((tab) => (
                     <button
                         key={tab.name}
                         onClick={() => setActiveTab(tab.name)}
-                        className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-[50px] text-[14px] font-[600] font-manrope transition-all ${activeTab === tab.name
-                            ? 'bg-white text-[#FE8301] shadow-sm'
-                            : 'text-gray-500 hover:text-gray-700'
+                        className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-[14px] font-[600] font-manrope transition-all ${activeTab === tab.name
+                            ? 'border border-[#D96C00] text-[#D96C00]'
+                            : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                             }`}
                     >
                         <i className={`${tab.icon} text-[20px]`}></i>
@@ -553,10 +584,10 @@ const WalletDashboard = () => {
                         placeholder="Search by name, email or phone"
                         value={searchTerm}
                         onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1) }}
-                        className="w-full pl-12 pr-4 py-3 bg-white border border-[#CCCAC8] rounded-[12px] focus:outline-none focus:border-orange-500 font-manrope font-medium text-[14px] leading-[20px] focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-[#645E66] font-[500]"
+                        className="w-full pl-12 pr-4 py-3 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#3B2A1A] font-manrope font-medium text-[14px] leading-[20px] transition-all placeholder:text-[#8F6F50] font-[500]"
                     />
                 </div>
-                <button className="w-11 h-11 flex items-center justify-center bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors flex-shrink-0">
+                <button className="w-11 h-11 flex items-center justify-center bg-[#FE8301] text-white rounded-full hover:bg-[#e07400] transition-colors flex-shrink-0">
                     <Search size={20} />
                 </button>
 
@@ -564,14 +595,14 @@ const WalletDashboard = () => {
                 <div className="relative" ref={statusDdRef}>
                     <button
                         onClick={() => setShowStatusDropdown(!showStatusDropdown)}
-                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border border-[#CCCAC8] rounded-[12px] text-sm font-medium text-gray-600 font-manrope font-semibold hover:border-gray-300 hover:bg-gray-50 transition-all min-w-[150px] ${showStatusDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                        className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-full text-sm text-[#8F6F50] font-manrope font-semibold hover:border-[#8F6F50] transition-all min-w-[150px] ${showStatusDropdown ? 'border-[#3B2A1A]' : 'border-[#E5E0D8]'}`}
                     >
                         Select Status
                         <ChevronDown size={16} className={`text-[#7D7380] transition-transform duration-200 ml-auto ${showStatusDropdown ? 'rotate-180' : ''}`} />
                     </button>
 
                     {showStatusDropdown && (
-                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+                        <div className="absolute top-full right-0 mt-2 w-[180px] bg-white rounded-2xl border border-[#E5E0D8] z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
                             {['All', 'Active', 'Inactive', 'Blocked'].map((status, index) => (
                                 <div key={status}>
                                     <button
@@ -599,7 +630,7 @@ const WalletDashboard = () => {
                 activeTab === 'Analytics' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
                         {/* Status Distribution Card */}
-                        <div className="bg-white rounded-[16px] border border-[#CCCAC8] pt-[16px] px-[16px]">
+                        <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-6">
                             <h3 className="text-[16px] font-[600] text-[#1A181B] font-semibold font-manrope mb-4">Status Distribution</h3>
                             {(() => {
                                 const total = allCustomers.length || 1
@@ -617,7 +648,7 @@ const WalletDashboard = () => {
                                                 <span className="text-[13px] font-[500] text-gray-600 font-manrope">{status}</span>
                                                 <span className="text-[13px] font-[600] text-gray-700 font-manrope">{count} ({pct}%)</span>
                                             </div>
-                                            <div className="w-full h-[8px] bg-gray-100 rounded-full overflow-hidden">
+                                            <div className="w-full h-[8px] border border-[#E5E0D8] rounded-full overflow-hidden">
                                                 <div className={`h-full rounded-full ${statusBarColors[status]} transition-all duration-500`} style={{ width: `${pct}%` }}></div>
                                             </div>
                                         </div>
@@ -627,7 +658,7 @@ const WalletDashboard = () => {
                         </div>
 
                         {/* Transaction Categories Card */}
-                        <div className="bg-white rounded-xl border border-gray-300 p-6">
+                        <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-6">
                             <h3 className="text-[16px] font-[600] text-[#1A181B] font-semibold font-manrope mb-5">Transaction Categories</h3>
                             {(() => {
                                 const total = allTransactions.length || 1
@@ -646,7 +677,7 @@ const WalletDashboard = () => {
                                                 <span className="text-[13px] font-[500] text-gray-600 font-manrope">{cat}</span>
                                                 <span className="text-[13px] font-[600] text-gray-700 font-manrope">{count} ({pct}%)</span>
                                             </div>
-                                            <div className="w-full h-[8px] bg-gray-100 rounded-full overflow-hidden">
+                                            <div className="w-full h-[8px] border border-[#E5E0D8] rounded-full overflow-hidden">
                                                 <div className="h-full rounded-full bg-blue-500 transition-all duration-500" style={{ width: `${pct}%` }}></div>
                                             </div>
                                         </div>
@@ -659,12 +690,12 @@ const WalletDashboard = () => {
             }
 
             {/* Pagination */}
-            <div className="flex flex-col md:flex-row justify-center items-center py-4 border-t border-gray-100 gap-4 md:gap-6 font-manrope mt-4">
+            <div className="flex flex-col md:flex-row justify-center items-center py-4 border-t border-[#E5E0D8] gap-4 md:gap-6 font-manrope mt-4">
                 <div className="flex items-center gap-2">
                     <button
                         disabled={currentPage === 1}
                         onClick={() => handlePageChange(currentPage - 1)}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#EBEBEB] text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         <span className="mb-0.5">‹</span>
                     </button>
@@ -676,9 +707,9 @@ const WalletDashboard = () => {
                             <button
                                 key={idx}
                                 onClick={() => handlePageChange(page)}
-                                className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-[600] transition-colors ${currentPage === page
-                                    ? 'bg-[#FFDBB1] text-[#1A181B]'
-                                    : 'bg-white text-gray-500 hover:bg-gray-50'
+                                className={`w-9 h-9 flex items-center justify-center rounded-full text-sm font-[600] transition-colors ${currentPage === page
+                                    ? 'border border-[#D96C00] text-[#D96C00]'
+                                    : 'border border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                                     }`}
                             >
                                 {page}
@@ -689,7 +720,7 @@ const WalletDashboard = () => {
                     <button
                         disabled={currentPage === totalPages || totalPages === 0}
                         onClick={() => handlePageChange(currentPage + 1)}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#EBEBEB] text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="w-9 h-9 flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#3B2A1A] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         <span className="mb-0.5">›</span>
                     </button>
@@ -700,14 +731,14 @@ const WalletDashboard = () => {
                         <span>Rows per page</span>
                         <button
                             onClick={() => setShowRowsDropdown(!showRowsDropdown)}
-                            className={`flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-[14px] text-gray-700 hover:border-gray-300 hover:bg-gray-50 transition-all font-[600] ${showRowsDropdown ? 'ring-2 ring-orange-100 border-orange-200' : ''}`}
+                            className={`flex items-center gap-2 px-3 py-1.5 bg-white border rounded-full text-[14px] text-gray-700 hover:border-[#8F6F50] transition-all font-[600] ${showRowsDropdown ? 'border-[#3B2A1A]' : 'border-[#E5E0D8]'}`}
                         >
                             {itemsPerPage}
                             <ChevronDown size={14} className={`text-gray-400 transition-transform duration-200 ${showRowsDropdown ? 'rotate-180' : ''}`} />
                         </button>
 
                         {showRowsDropdown && (
-                            <div className="absolute bottom-full left-0 mb-2 w-[100px] bg-white rounded-2xl shadow-[0px_4px_20px_0px_rgba(0,0,0,0.08)] border border-gray-100 z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+                            <div className="absolute bottom-full left-0 mb-2 w-[100px] bg-white rounded-2xl border border-[#E5E0D8] z-20 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
                                 {[4, 8, 12, 16].map((rows, index) => (
                                     <div key={rows}>
                                         <button

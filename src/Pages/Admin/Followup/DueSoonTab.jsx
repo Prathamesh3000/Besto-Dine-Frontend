@@ -32,7 +32,7 @@ export default function DueSoonTab({ onNavigate }) {
     }, [days])
 
     const groups = groupByDay(data.items)
-    const chip = (active) => `px-3 py-1.5 rounded-full text-[12px] font-semibold border ${active ? 'bg-[#1A181B] text-white border-[#1A181B]' : 'bg-white text-gray-700 border-gray-200'}`
+    const chip = (active) => `px-3 py-1.5 rounded-full text-[12px] font-semibold border ${active ? 'bg-white text-[#D96C00] border-[#D96C00]' : 'bg-white text-[#8F6F50] border-[#E5E0D8]'}`
 
     return (
         <div className="space-y-4">
@@ -45,31 +45,31 @@ export default function DueSoonTab({ onNavigate }) {
             </div>
 
             {error && <p className="text-red-600 text-[13px]" role="alert">{error}</p>}
-            {loading && !error && <p className="text-gray-500 text-[13px]">Loading...</p>}
+            {loading && !error && <p className="text-[#8F6F50] text-[13px]">Loading...</p>}
 
             {!loading && !error && groups.length === 0 && (
-                <div className="p-6 text-center text-[13px] text-gray-500 border border-gray-100 rounded-xl bg-white" data-testid="due-empty">
+                <div className="p-6 text-center text-[13px] text-[#8F6F50] border border-[#EFE9E0] rounded-[20px] bg-white" data-testid="due-empty">
                     No birthdays or anniversaries in the next {days} days. Only customers who agreed to offers and shared a date appear here.
                 </div>
             )}
 
             {!error && groups.map(g => (
-                <section key={g.daysAway} data-testid={`due-group-${g.daysAway}`} className="border border-gray-100 rounded-xl bg-white overflow-hidden">
-                    <h3 className="px-4 py-2 bg-gray-50 text-[12px] font-bold text-gray-700">{g.label}</h3>
+                <section key={g.daysAway} data-testid={`due-group-${g.daysAway}`} className="border border-[#EFE9E0] rounded-[20px] bg-white overflow-hidden">
+                    <h3 className="px-4 py-2 bg-white text-[12px] font-bold text-[#3B2A1A]">{g.label}</h3>
                     <ul>
                         {g.items.map(it => (
-                            <li key={`${it.key}-${it.kind}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-gray-100 text-[13px]">
+                            <li key={`${it.key}-${it.kind}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-[#EFE9E0] text-[13px]">
                                 <div className="flex items-center gap-3">
                                     {it.kind === 'anniversary' ? <Heart size={16} className="text-rose-500" aria-hidden="true" /> : <Cake size={16} className="text-amber-500" aria-hidden="true" />}
                                     <div>
-                                        <p className="font-semibold text-[#1A181B]">{it.name || 'Guest'}</p>
-                                        <p className="text-[12px] text-gray-500">
+                                        <p className="font-semibold text-[#3B2A1A]">{it.name || 'Guest'}</p>
+                                        <p className="text-[12px] text-[#8F6F50]">
                                             {kindLabel(it.kind)} · {formatMonthDay({ month: it.month, day: it.day })} · {it.phoneMasked}
                                         </p>
                                     </div>
                                 </div>
                                 <button type="button" onClick={() => onNavigate?.('offers')}
-                                    className="px-3 py-1.5 rounded-lg border border-[#1A181B] text-[#1A181B] text-[12px]">
+                                    className="px-3 py-1.5 rounded-lg border border-[#D96C00] text-[#3B2A1A] text-[12px]">
                                     Send an offer
                                 </button>
                             </li>

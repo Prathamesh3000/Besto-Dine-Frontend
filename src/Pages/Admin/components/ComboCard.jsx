@@ -24,7 +24,7 @@ const ComboCard = ({ item, onView, onToggle, onEdit, onDelete, viewMode = 'grid'
     // List View
     if (viewMode === 'list') {
         return (
-            <div className="grid grid-cols-[60px_1fr_2fr_1.2fr_120px_150px] gap-4 items-center py-3 px-4 border-b border-gray-100 hover:bg-gray-50/50 transition-colors font-manrope">
+            <div className="grid grid-cols-[60px_1fr_2fr_1.2fr_120px_150px] gap-4 items-center py-3 px-4 border-b border-[#EFE9E0] hover:shadow-[inset_3px_0_0_#FE8301] transition-shadow font-manrope">
                 {/* Sr No */}
                 <div className="text-[14px] font-semibold text-[#1A181B]">
                     {String(serialNumber).padStart(2, '0')}
@@ -39,11 +39,11 @@ const ComboCard = ({ item, onView, onToggle, onEdit, onDelete, viewMode = 'grid'
                             src={image}
                             alt={item.name}
                             loading="lazy"
-                            className="w-12 h-12 rounded-lg object-cover object-center flex-shrink-0"
+                            className="w-12 h-12 rounded-xl object-cover object-center flex-shrink-0 border border-[#E5E0D8]"
                             onError={hideBrokenImage}
                         />
                     ) : (
-                        <div className="w-12 h-12 rounded-lg bg-gray-50 flex-shrink-0" data-testid="combo-no-image" aria-hidden="true" />
+                        <div className="w-12 h-12 rounded-xl border border-[#E5E0D8] flex-shrink-0" data-testid="combo-no-image" aria-hidden="true" />
                     )}
                     <div>
                         <h3 className="text-[14px] font-bold text-[#1A181B] line-clamp-1">{item.name}</h3>
@@ -78,11 +78,11 @@ const ComboCard = ({ item, onView, onToggle, onEdit, onDelete, viewMode = 'grid'
                 {/* Status */}
                 <div className="flex items-center justify-center">
                     {isDraft ? (
-                        <span className="px-3 py-1 bg-[#FEF3C7] text-[#B45309] text-[12px] font-semibold rounded-lg border border-[#FDE68A]">Draft</span>
+                        <span className="px-3 py-1 text-[#B45309] text-[12px] font-semibold rounded-full border border-[#E5A100]">Draft</span>
                     ) : isVisible ? (
-                        <span className="px-3 py-1 bg-[#ECFDF3] text-[#027A48] text-[12px] font-semibold rounded-lg border border-[#D1FADF]">Active</span>
+                        <span className="px-3 py-1 text-[#027A48] text-[12px] font-semibold rounded-full border border-[#12B76A]">Active</span>
                     ) : (
-                        <span className="px-3 py-1 bg-[#FEF2F2] text-[#DC2626] text-[12px] font-semibold rounded-lg border border-[#FECACA]">Inactive</span>
+                        <span className="px-3 py-1 text-[#DC2626] text-[12px] font-semibold rounded-full border border-red-300">Inactive</span>
                     )}
                 </div>
 
@@ -111,10 +111,10 @@ const ComboCard = ({ item, onView, onToggle, onEdit, onDelete, viewMode = 'grid'
 
     // Grid View
     return (
-        <div className={`rounded-2xl border border-gray-100 overflow-hidden transition-all duration-300 flex flex-col font-manrope ${!isVisible ? 'bg-white opacity-70' : isDraft ? 'bg-[#FFFDF5]' : 'bg-white'} ${isVisible ? 'shadow-[0px_2px_8px_0px_#00000014] hover:-translate-y-1 hover:shadow-[0px_8px_16px_0px_#00000029]' : ''}`}>
+        <div className={`rounded-[24px] border border-[#E5E0D8] overflow-hidden transition-transform duration-300 flex flex-col font-manrope bg-white ${!isVisible ? 'opacity-70' : 'hover:-translate-y-0.5'}`}>
             {/* Image Section */}
-            <div className="relative h-[200px]">
-                <div className="relative h-full rounded-2xl overflow-hidden bg-gray-50">
+            <div className="relative h-[200px] p-2">
+                <div className="relative h-full rounded-[18px] overflow-hidden border border-[#E5E0D8]">
                     {image ? (
                         <img
                             src={image}
@@ -124,11 +124,8 @@ const ComboCard = ({ item, onView, onToggle, onEdit, onDelete, viewMode = 'grid'
                             onError={hideBrokenImage}
                         />
                     ) : (
-                        <div className="w-full h-full bg-gray-50" data-testid="combo-no-image" aria-hidden="true" />
+                        <div className="w-full h-full" data-testid="combo-no-image" aria-hidden="true" />
                     )}
-                    {/* Gradient overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-
                     {/* Veg/Non-veg indicator */}
                     <div className="absolute top-3 left-3 z-20">
                         <VegBadge isVeg={isVeg} className="backdrop-blur-sm bg-white/90" />
@@ -137,34 +134,30 @@ const ComboCard = ({ item, onView, onToggle, onEdit, onDelete, viewMode = 'grid'
                     {/* Edit Button */}
                     <button
                         onClick={() => onEdit?.(item)}
-                        className="absolute top-3 right-3 w-9 h-9 bg-gray-600/40 rounded-[4px] flex items-center justify-center hover:bg-orange-500 hover:text-white transition-colors p-2 z-20"
-                        style={{ boxShadow: '0px 2px 8px 0px #00000014', backdropFilter: 'blur(20px)' }}
+                        className="absolute top-3 right-3 w-9 h-9 bg-white border border-[#E5E0D8] rounded-full flex items-center justify-center hover:border-[#3B2A1A] transition-colors p-2 z-20"
                         aria-label={`Edit ${item.name}`}
                     >
-                        <Edit2 size={16} className="text-white" />
+                        <Edit2 size={16} className="text-[#3B2A1A]" />
                     </button>
 
-                    {/* Bottom overlay: Combo Name + Rating */}
-                    <div
-                        className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-3 py-3 z-20 rounded-b-xl backdrop-blur-[4px]"
-                        style={{ background: 'linear-gradient(0deg, rgba(0, 0, 0, 0.32) 0%, rgba(255, 255, 255, 0.16) 100%)' }}
-                    >
-                        <h3 className="text-white text-[15px] font-bold leading-tight line-clamp-1">{item.name}</h3>
-
-                        {isDraft ? (
-                            <span className="px-3 py-1 bg-[#FEF3C7] text-[#B45309] text-xs font-semibold rounded-lg border border-[#FDE68A] whitespace-nowrap">Draft</span>
-                        ) : item.rating ? (
-                            <div className="flex items-center gap-1 whitespace-nowrap">
-                                <Star size={14} className="text-[#FACC15] fill-[#FACC15]" />
-                                <span className="text-white text-[15px] font-semibold">{item.rating}</span>
-                            </div>
-                        ) : null}
-                    </div>
                 </div>
             </div>
 
+            {/* Name + rating / draft */}
+            <div className="px-5 pt-3 flex items-center justify-between gap-2">
+                <h3 className="text-[#1A181B] text-[15px] font-bold leading-tight line-clamp-1">{item.name}</h3>
+                {isDraft ? (
+                    <span className="px-3 py-0.5 text-[#B45309] text-xs font-semibold rounded-full border border-[#E5A100] whitespace-nowrap">Draft</span>
+                ) : item.rating ? (
+                    <div className="flex items-center gap-1 whitespace-nowrap">
+                        <Star size={14} className="text-[#FACC15] fill-[#FACC15]" />
+                        <span className="text-[#1A181B] text-[14px] font-semibold">{item.rating}</span>
+                    </div>
+                ) : null}
+            </div>
+
             {/* Info Row: Time Range + Eye + Toggle */}
-            <div className="px-4 pt-3 flex items-center justify-between">
+            <div className="px-5 pt-2 flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-[#667085]">
                     <Clock size={14} />
                     <span className="text-[12px] font-medium">{timeRange}</span>
@@ -192,7 +185,7 @@ const ComboCard = ({ item, onView, onToggle, onEdit, onDelete, viewMode = 'grid'
             </div>
 
             {/* Food Categories */}
-            <div className="px-4 pt-3 pb-3 bg-[#FBFAF9] mx-4 my-3 rounded-lg">
+            <div className="py-3 border-y border-dashed border-[#E5E0D8] mx-5 my-3">
                 <p className="text-[11px] text-[#98A2B3] font-medium mb-1.5">Includes {normalCategories.length} food categories:</p>
                 <div className="flex flex-wrap gap-x-2 gap-y-1">
                     {normalCategories.slice(0, 5).map((cat, idx) => (

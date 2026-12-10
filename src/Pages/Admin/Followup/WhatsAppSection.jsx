@@ -6,7 +6,7 @@ import { useAuth } from '../../../Context/AuthContext'
 import { templateMeta } from './followupStatus'
 
 const DOCS_URL = 'https://developers.facebook.com/docs/whatsapp/cloud-api/get-started'
-const input = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-[14px] disabled:bg-gray-50'
+const input = 'w-full border border-[#E5E0D8] rounded-lg px-3 py-2 text-[14px] disabled:bg-white'
 
 const STEPS = [
     'Create a WhatsApp Business Cloud API app at developers.facebook.com and add a phone number.',
@@ -21,10 +21,10 @@ const titleOf = (t) => TITLES[t.key] || t.title || t.label
     || String(t.key || '').replace(/[_-]+/g, ' ').replace(/^./, c => c.toUpperCase())
 
 const META_CHIP = {
-    none: ['Not submitted', 'bg-gray-100 text-gray-600'],
+    none: ['Not submitted', 'bg-white text-[#8F6F50] border border-[#D0D5DD]'],
     pending: ['Pending', 'bg-amber-50 text-amber-800'],
-    approved: ['Approved', 'bg-green-50 text-green-700'],
-    rejected: ['Rejected', 'bg-red-50 text-red-700'],
+    approved: ['Approved', 'bg-white text-[#12B76A] border border-[#12B76A]'],
+    rejected: ['Rejected', 'bg-white text-[#F04438] border border-[#F04438]'],
     paused: ['Paused', 'bg-orange-50 text-orange-800'],
 }
 
@@ -53,10 +53,10 @@ function CopyRow({ label, value }) {
     return (
         <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold text-gray-600">{label}</p>
-                <p className="text-[13px] font-mono break-all bg-gray-50 border border-gray-100 rounded-lg px-2 py-1" data-testid={`copy-value-${label}`}>{value}</p>
+                <p className="text-[12px] font-semibold text-[#8F6F50]">{label}</p>
+                <p className="text-[13px] font-mono break-all bg-white border border-[#EFE9E0] rounded-lg px-2 py-1" data-testid={`copy-value-${label}`}>{value}</p>
             </div>
-            <button type="button" onClick={copy} aria-label={`Copy ${label}`} className="shrink-0 inline-flex items-center gap-1 px-2 py-1.5 text-[12px] rounded-lg border border-gray-200 bg-white">
+            <button type="button" onClick={copy} aria-label={`Copy ${label}`} className="shrink-0 inline-flex items-center gap-1 px-2 py-1.5 text-[12px] rounded-lg border border-[#E5E0D8] bg-white">
                 <Copy size={13} />{done ? 'Copied' : 'Copy'}
             </button>
         </div>
@@ -65,13 +65,13 @@ function CopyRow({ label, value }) {
 
 function StatusChip({ conn, configured }) {
     if (!conn) {
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-gray-100 text-gray-600" data-testid="wa-status"><CircleDashed size={13} />Not connected</span>
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-white text-[#8F6F50] border border-[#D0D5DD]" data-testid="wa-status"><CircleDashed size={13} />Not connected</span>
     }
     if (conn.status === 'connected') {
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-green-50 text-green-700" data-testid="wa-status"><CheckCircle2 size={13} />Connected</span>
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-white text-[#12B76A] border border-[#12B76A]" data-testid="wa-status"><CheckCircle2 size={13} />Connected</span>
     }
     if (conn.status === 'error') {
-        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-red-50 text-red-700" data-testid="wa-status"><XCircle size={13} />Error</span>
+        return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-white text-[#F04438] border border-[#F04438]" data-testid="wa-status"><XCircle size={13} />Error</span>
     }
     return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-amber-50 text-amber-800" data-testid="wa-status"><CircleDashed size={13} />{configured === false ? 'Not connected' : 'Saved, not checked yet'}</span>
 }
@@ -185,19 +185,19 @@ export default function WhatsAppSection({ templates = [], onTemplatesChange, onC
         finally { setTplBusy('') }
     }
 
-    if (!wa) return <div className="h-24 rounded-xl bg-gray-100 animate-pulse" data-testid="wa-skeleton" />
+    if (!wa) return <div className="h-24 rounded-[20px] bg-gray-100 animate-pulse" data-testid="wa-skeleton" />
     const connected = conn?.status === 'connected'
     const formLocked = wa.configured === false || !!busy
 
     return (
-        <section className="border border-gray-200 rounded-xl p-4 bg-white space-y-5" aria-label="WhatsApp connection" data-testid="wa-section">
+        <section className="border border-[#E5E0D8] rounded-[20px] p-4 bg-white space-y-5" aria-label="WhatsApp connection" data-testid="wa-section">
             <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-[15px] font-bold text-[#1A181B]">WhatsApp connection</h2>
+                    <h2 className="text-[15px] font-bold text-[#3B2A1A]">WhatsApp connection</h2>
                     <StatusChip conn={conn} configured={wa.configured} />
                 </div>
-                <p className="text-[12px] text-gray-500">Connect your own WhatsApp Business number so messages go out automatically from it.</p>
-                <ol className="list-decimal pl-5 text-[13px] text-gray-700 space-y-0.5" data-testid="wa-steps">
+                <p className="text-[12px] text-[#8F6F50]">Connect your own WhatsApp Business number so messages go out automatically from it.</p>
+                <ol className="list-decimal pl-5 text-[13px] text-[#3B2A1A] space-y-0.5" data-testid="wa-steps">
                     {STEPS.map(s => <li key={s}>{s}</li>)}
                 </ol>
                 <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className="text-[13px] underline text-blue-700">Open Meta&apos;s setup guide</a>
@@ -205,13 +205,13 @@ export default function WhatsAppSection({ templates = [], onTemplatesChange, onC
 
             {loadErr && <p className="text-red-600 text-[13px]" role="alert">{loadErr}</p>}
             {wa.configured === false && (
-                <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[13px] text-amber-900" role="alert" data-testid="wa-not-configured">
+                <p className="rounded-lg bg-white border border-[#E5A100] px-3 py-2 text-[13px] text-[#8F6F50]" role="alert" data-testid="wa-not-configured">
                     This server is not set up to store WhatsApp credentials yet. Ask your administrator.
                 </p>
             )}
 
             {conn && (
-                <div className="text-[13px] text-gray-700 space-y-0.5" data-testid="wa-details">
+                <div className="text-[13px] text-[#3B2A1A] space-y-0.5" data-testid="wa-details">
                     {connected && (
                         <p>
                             {conn.displayPhoneNumber && <span className="font-semibold">{conn.displayPhoneNumber}</span>}
@@ -220,57 +220,57 @@ export default function WhatsAppSection({ templates = [], onTemplatesChange, onC
                         </p>
                     )}
                     {conn.status === 'error' && <p className="text-red-700" data-testid="wa-status-message">{conn.statusMessage || 'WhatsApp reported a problem with this connection.'}</p>}
-                    {conn.lastCheckedAt && <p className="text-[12px] text-gray-500">Last checked {new Date(conn.lastCheckedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>}
+                    {conn.lastCheckedAt && <p className="text-[12px] text-[#8F6F50]">Last checked {new Date(conn.lastCheckedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>}
                 </div>
             )}
 
-            {!isOwner && <p className="text-[13px] text-gray-600" data-testid="wa-owner-only">Only the owner can change this.</p>}
+            {!isOwner && <p className="text-[13px] text-[#8F6F50]" data-testid="wa-owner-only">Only the owner can change this.</p>}
 
             {isOwner && (
                 <form onSubmit={save} className="space-y-3" aria-label="WhatsApp details" noValidate>
                     {conn && (
-                        <div className="rounded-lg bg-gray-50 border border-gray-200 px-3 py-2 text-[12px] text-gray-700" data-testid="wa-change-help">
+                        <div className="rounded-lg bg-white border border-[#E5E0D8] px-3 py-2 text-[12px] text-[#3B2A1A]" data-testid="wa-change-help">
                             <p className="font-semibold text-[13px] text-gray-800">Change WhatsApp number</p>
                             <p>To use a different number, replace the Phone Number ID (and the Business Account ID if the number is in another business account) and press Save and check. The new number is checked before anything changes, so your current number keeps working if it fails.</p>
                         </div>
                     )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label className="block text-[12px] font-semibold text-gray-600">Phone Number ID
+                        <label className="block text-[12px] font-semibold text-[#8F6F50]">Phone Number ID
                             <input aria-label="Phone Number ID" className={input} value={form.phoneNumberId} disabled={formLocked} autoComplete="off" onChange={e => set('phoneNumberId', e.target.value)} />
                             {fieldErr.phoneNumberId && <span className="text-red-600 text-[12px] font-normal">{fieldErr.phoneNumberId}</span>}
                         </label>
-                        <label className="block text-[12px] font-semibold text-gray-600">WhatsApp Business Account ID
+                        <label className="block text-[12px] font-semibold text-[#8F6F50]">WhatsApp Business Account ID
                             <input aria-label="WhatsApp Business Account ID" className={input} value={form.wabaId} disabled={formLocked} autoComplete="off" onChange={e => set('wabaId', e.target.value)} />
                             {fieldErr.wabaId && <span className="text-red-600 text-[12px] font-normal">{fieldErr.wabaId}</span>}
                         </label>
-                        <label className="block text-[12px] font-semibold text-gray-600">Access token
+                        <label className="block text-[12px] font-semibold text-[#8F6F50]">Access token
                             <input aria-label="Access token" className={input} type="password" value={form.accessToken} disabled={formLocked} autoComplete="new-password" onChange={e => set('accessToken', e.target.value)} />
                             {conn?.tokenLast4
-                                ? <span className="block text-[12px] font-normal text-gray-500" data-testid="wa-token-hint">Saved, ends with ****{conn.tokenLast4}. Leave blank to keep it.</span>
+                                ? <span className="block text-[12px] font-normal text-[#8F6F50]" data-testid="wa-token-hint">Saved, ends with ****{conn.tokenLast4}. Leave blank to keep it.</span>
                                 : null}
                             {fieldErr.accessToken && <span className="text-red-600 text-[12px] font-normal">{fieldErr.accessToken}</span>}
                         </label>
-                        <label className="block text-[12px] font-semibold text-gray-600">App secret
+                        <label className="block text-[12px] font-semibold text-[#8F6F50]">App secret
                             <input aria-label="App secret" className={input} type="password" value={form.appSecret} disabled={formLocked} autoComplete="new-password" onChange={e => set('appSecret', e.target.value)} />
                             {conn?.appSecretSet
-                                ? <span className="block text-[12px] font-normal text-gray-500" data-testid="wa-secret-hint">Saved. Leave blank to keep it.</span>
+                                ? <span className="block text-[12px] font-normal text-[#8F6F50]" data-testid="wa-secret-hint">Saved. Leave blank to keep it.</span>
                                 : null}
                         </label>
                     </div>
                     {err && <p className="text-red-600 text-[13px]" role="alert" data-testid="wa-error">{err}</p>}
-                    {notice && <p className="rounded-lg bg-blue-50 border border-blue-100 px-3 py-2 text-[13px] text-blue-900" data-testid="wa-change-notice">{notice}</p>}
+                    {notice && <p className="rounded-lg bg-white border border-[#2E90FA] px-3 py-2 text-[13px] text-[#3B2A1A]" data-testid="wa-change-notice">{notice}</p>}
                     <div className="flex flex-wrap gap-2 justify-end">
                         {conn && <button type="button" onClick={disconnect} disabled={formLocked} className="px-3 py-2 text-[13px] rounded-lg border border-red-200 text-red-700 disabled:opacity-50">Disconnect</button>}
-                        {conn && <button type="button" onClick={check} disabled={formLocked} className="px-3 py-2 text-[13px] rounded-lg border border-gray-300 bg-white disabled:opacity-50">{busy === 'verify' ? 'Checking...' : 'Check again'}</button>}
-                        <button type="submit" disabled={formLocked} className="px-4 py-2 text-[13px] rounded-lg bg-[#1A181B] text-white disabled:opacity-50">{busy === 'save' ? 'Checking...' : 'Save and check'}</button>
+                        {conn && <button type="button" onClick={check} disabled={formLocked} className="px-3 py-2 text-[13px] rounded-lg border border-[#E5E0D8] bg-white disabled:opacity-50">{busy === 'verify' ? 'Checking...' : 'Check again'}</button>}
+                        <button type="submit" disabled={formLocked} className="px-4 py-2 text-[13px] rounded-lg bg-[#FE8301] text-white disabled:opacity-50">{busy === 'save' ? 'Checking...' : 'Save and check'}</button>
                     </div>
                 </form>
             )}
 
             {isOwner && wa.webhook && (
-                <div className="space-y-2 rounded-lg border border-gray-100 p-3" aria-label="Webhook" data-testid="wa-webhook">
-                    <h3 className="text-[13px] font-bold text-[#1A181B]">Webhook for Meta</h3>
-                    <p className="text-[12px] text-gray-500">In Meta, open WhatsApp &gt; Configuration, paste these two values, then subscribe to the messages field.</p>
+                <div className="space-y-2 rounded-lg border border-[#EFE9E0] p-3" aria-label="Webhook" data-testid="wa-webhook">
+                    <h3 className="text-[13px] font-bold text-[#3B2A1A]">Webhook for Meta</h3>
+                    <p className="text-[12px] text-[#8F6F50]">In Meta, open WhatsApp &gt; Configuration, paste these two values, then subscribe to the messages field.</p>
                     <CopyRow label="Callback URL" value={wa.webhook.url} />
                     <CopyRow label="Verify token" value={wa.webhook.verifyToken} />
                 </div>
@@ -278,14 +278,14 @@ export default function WhatsAppSection({ templates = [], onTemplatesChange, onC
 
             <div className="space-y-2" aria-label="WhatsApp templates" data-testid="wa-templates">
                 <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[13px] font-bold text-[#1A181B]">Message templates for WhatsApp</h3>
-                    <button type="button" onClick={sync} disabled={tplBusy === 'sync' || !connected} className="px-3 py-1.5 text-[12px] rounded-lg border border-gray-300 bg-white disabled:opacity-50">
+                    <h3 className="text-[13px] font-bold text-[#3B2A1A]">Message templates for WhatsApp</h3>
+                    <button type="button" onClick={sync} disabled={tplBusy === 'sync' || !connected} className="px-3 py-1.5 text-[12px] rounded-lg border border-[#E5E0D8] bg-white disabled:opacity-50">
                         {tplBusy === 'sync' ? 'Refreshing...' : 'Refresh status'}
                     </button>
                 </div>
-                <p className="text-[12px] text-gray-500">WhatsApp only lets you start a conversation with a message it has approved first. Approval can take a few minutes to a day. If you change the text of an approved message, send it for approval again.</p>
+                <p className="text-[12px] text-[#8F6F50]">WhatsApp only lets you start a conversation with a message it has approved first. Approval can take a few minutes to a day. If you change the text of an approved message, send it for approval again.</p>
                 {!connected && <p className="text-[12px] text-amber-800">Connect your number first, then submit your messages.</p>}
-                <ul className="divide-y divide-gray-100 border border-gray-100 rounded-lg">
+                <ul className="divide-y divide-gray-100 border border-[#EFE9E0] rounded-lg">
                     {templates.map(t => {
                         const m = templateMeta(t)
                         const [label, tone] = META_CHIP[m.metaStatus] || META_CHIP.none
@@ -297,7 +297,7 @@ export default function WhatsAppSection({ templates = [], onTemplatesChange, onC
                                 {m.metaStatus === 'rejected' && m.metaReason && <span className="basis-full text-[12px] text-red-700" data-testid={`tpl-reason-${t.key}`}>Rejected: {m.metaReason}</span>}
                                 {canSubmit && (
                                     <button type="button" onClick={() => submit(t)} disabled={!connected || tplBusy === t.key} aria-label={`Submit ${titleOf(t)} to WhatsApp`}
-                                        className="px-3 py-1.5 text-[12px] rounded-lg bg-[#1A181B] text-white disabled:opacity-50">
+                                        className="px-3 py-1.5 text-[12px] rounded-lg bg-[#FE8301] text-white disabled:opacity-50">
                                         {tplBusy === t.key ? 'Submitting...' : 'Submit to WhatsApp'}
                                     </button>
                                 )}

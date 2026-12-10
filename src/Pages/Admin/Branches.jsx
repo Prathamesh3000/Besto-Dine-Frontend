@@ -13,6 +13,7 @@ import { SkeletonRows } from '../../Components/Common/Skeleton';
 import ConfirmActionModal from './components/ConfirmActionModal';
 import ShareLinkPanel from '../../Components/Common/ShareLinkPanel';
 import { restaurantLink } from '../../utils/customerLinks';
+import PageHeader from './components/PageHeader'
 
 /**
  * Admin → Branches (Phase 6 step 1).
@@ -35,25 +36,25 @@ const emptySubAdminForm = { name: '', email: '', phone: '' };
 
 /* ── Skeleton card ─────────────────────────────────────────────── */
 const SkeletonCard = () => (
-    <div className="bg-white rounded-[20px] border border-gray-100 p-5 shadow-sm animate-pulse">
+    <div className="bg-white rounded-[20px] border border-[#EFE9E0] p-5  animate-pulse">
         <div className="flex items-start justify-between gap-3 mb-4">
             <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="w-11 h-11 rounded-xl bg-gray-100 shrink-0" />
+                <div className="w-11 h-11 rounded-[20px] bg-white shrink-0" />
                 <div className="flex-1 min-w-0">
-                    <div className="h-4 bg-gray-100 rounded-lg w-3/4 mb-2" />
-                    <div className="h-3 bg-gray-50 rounded w-1/2" />
+                    <div className="h-4 bg-white rounded-full w-3/4 mb-2" />
+                    <div className="h-3 bg-white rounded w-1/2" />
                 </div>
             </div>
-            <div className="h-5 w-16 bg-gray-100 rounded-full" />
+            <div className="h-5 w-16 bg-white rounded-full" />
         </div>
         <div className="space-y-2 mb-4">
-            <div className="h-3 bg-gray-50 rounded w-full" />
-            <div className="h-3 bg-gray-50 rounded w-2/3" />
+            <div className="h-3 bg-white rounded w-full" />
+            <div className="h-3 bg-white rounded w-2/3" />
         </div>
         <div className="flex gap-2">
-            <div className="flex-1 h-9 bg-gray-50 rounded-xl" />
-            <div className="flex-1 h-9 bg-gray-50 rounded-xl" />
-            <div className="flex-1 h-9 bg-gray-50 rounded-xl" />
+            <div className="flex-1 h-9 bg-white rounded-full" />
+            <div className="flex-1 h-9 bg-white rounded-full" />
+            <div className="flex-1 h-9 bg-white rounded-full" />
         </div>
     </div>
 );
@@ -61,22 +62,22 @@ const SkeletonCard = () => (
 /* ── Form section wrapper ──────────────────────────────────────── */
 const FormSection = ({ icon: Icon, title, description, children, className = '', accent = 'slate' }) => {
     const accents = {
-        slate: 'bg-slate-100 text-slate-500',
-        orange: 'bg-orange-50 text-[#FE8301]',
-        blue: 'bg-blue-50 text-blue-600',
+        slate: 'bg-white text-[#8F6F50]',
+        orange: 'bg-white text-[#FE8301]',
+        blue: 'bg-white text-[#2E90FA]',
     };
     return (
-        <div className={`bg-white border border-slate-200 rounded-xl p-4 shadow-sm ${className}`}>
+        <div className={`bg-white border border-[#E5E0D8] rounded-[20px] p-4  ${className}`}>
             <div className="flex items-center gap-2.5 mb-1">
                 {Icon && (
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${accents[accent]}`}>
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${accents[accent]}`}>
                         <Icon size={14} />
                     </div>
                 )}
-                <span className="text-sm font-bold text-slate-700 font-manrope">{title}</span>
+                <span className="text-sm font-bold text-[#3B2A1A] font-manrope">{title}</span>
             </div>
             {description && (
-                <p className="text-[11px] text-slate-400 mb-3 ml-[38px] font-manrope">{description}</p>
+                <p className="text-[11px] text-[#8F6F50] mb-3 ml-[38px] font-manrope">{description}</p>
             )}
             <div className="space-y-3">{children}</div>
         </div>
@@ -89,20 +90,20 @@ const FormSection = ({ icon: Icon, title, description, children, className = '',
 // input's aria-describedby can point at).
 const FormField = ({ label, required, hint, error, htmlFor, children }) => (
     <div>
-        <label htmlFor={htmlFor} className="block text-xs font-semibold text-slate-600 mb-1">
-            {label} {required && <span className="text-rose-400" aria-hidden="true">*</span>}
-            {hint && <span className="text-slate-400 font-normal ml-1">({hint})</span>}
+        <label htmlFor={htmlFor} className="block text-xs font-semibold text-[#8F6F50] mb-1">
+            {label} {required && <span className="text-[#F04438]" aria-hidden="true">*</span>}
+            {hint && <span className="text-[#8F6F50] font-normal ml-1">({hint})</span>}
         </label>
         {children}
         {error && (
-            <p id={htmlFor ? `${htmlFor}-err` : undefined} role="alert" className="text-xs text-rose-400 mt-1 flex items-center gap-1">
+            <p id={htmlFor ? `${htmlFor}-err` : undefined} role="alert" className="text-xs text-[#F04438] mt-1 flex items-center gap-1">
                 <span aria-hidden="true">⚠</span>{error}
             </p>
         )}
     </div>
 );
 
-const inputClass = 'w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:border-[#FE8301] focus:ring-2 focus:ring-[#FE8301]/10 transition-all placeholder:text-slate-300';
+const inputClass = 'w-full px-3 py-2.5 border border-[#E5E0D8] rounded-full text-sm bg-white focus:outline-none focus:border-[#D96C00]   transition-all placeholder:text-[#D0D5DD]';
 
 // Catalog of inheritances exposed in the "Sync from Main" section.
 // Each entry maps directly to an initializeBranchX helper on the
@@ -831,70 +832,67 @@ const BranchesInner = () => {
     return (
         <div className="h-full flex flex-col font-manrope">
             {/* ── Header — matches Offers / Staff / Tables ─────────────── */}
-            <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
-                <div>
-                    <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">Branches</h1>
-                    <p className="font-semibold text-[14px] leading-[20px] text-[#645E66] mt-1 font-manrope">
-                        Manage your restaurant locations and their Branch Admins
-                    </p>
-                </div>
-                <div className="flex items-center gap-2.5">
+            <PageHeader
+                title="Branches"
+                subtitle="Manage your restaurant locations and their Branch Admins"
+                className="mb-6"
+                actions={(<>
                     {/* "Sync All" button intentionally removed —
                         inheritance is now opt-in per-branch via the
                         Edit modal's "Sync from Main" toggles. */}
                     <button
                         type="button"
                         onClick={openCreate}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-xl text-[14px] font-semibold hover:bg-orange-600 transition-colors shadow-sm"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] text-white rounded-full text-[13px] font-[700] hover:bg-[#FE8301] transition-colors "
                     >
                         <Plus size={18} strokeWidth={2.5} />
                         Add Branch
                     </button>
-                </div>
-            </div>
+                </>)}
+            />
 
             {/* ── Stats summary — Offers-style cards ───────────────────── */}
             {!loading && hasAnyBranches && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                    <div className="p-5 bg-white rounded-[16px] border border-gray-100 shadow-sm flex items-center justify-between">
+                    <div className="p-5 bg-white rounded-[20px] border border-[#EFE9E0]  flex items-center justify-between">
                         <div>
-                            <p className="text-[13px] font-medium text-gray-500 mb-2">Total Branches</p>
-                            <span className="text-[22px] font-bold text-[#1A181B]">{branches.length}</span>
+                            <p className="text-[13px] font-medium text-[#8F6F50] mb-2">Total Branches</p>
+                            <span className="text-[22px] font-bold text-[#3B2A1A]">{branches.length}</span>
                         </div>
-                        <div className="w-11 h-11 rounded-xl bg-orange-50 text-[#FE8301] flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-[20px] bg-white text-[#FE8301] flex items-center justify-center shrink-0">
                             <Building2 size={20} strokeWidth={2.2} />
                         </div>
                     </div>
-                    <div className="p-5 bg-white rounded-[16px] border border-gray-100 shadow-sm flex items-center justify-between">
+                    <div className="p-5 bg-white rounded-[20px] border border-[#EFE9E0]  flex items-center justify-between">
                         <div>
-                            <p className="text-[13px] font-medium text-gray-500 mb-2">Active</p>
-                            <span className="text-[22px] font-bold text-[#22C55E]">{activeBranches.length}</span>
+                            <p className="text-[13px] font-medium text-[#8F6F50] mb-2">Active</p>
+                            <span className="text-[22px] font-bold text-[#12B76A]">{activeBranches.length}</span>
                         </div>
-                        <div className="w-11 h-11 rounded-xl bg-[#F0FDF4] text-[#22C55E] flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-[20px] bg-white text-[#12B76A] flex items-center justify-center shrink-0">
                             <Check size={20} strokeWidth={2.5} />
                         </div>
                     </div>
-                    <div className="p-5 bg-white rounded-[16px] border border-gray-100 shadow-sm flex items-center justify-between">
+                    <div className="p-5 bg-white rounded-[20px] border border-[#EFE9E0]  flex items-center justify-between">
                         <div>
-                            <p className="text-[13px] font-medium text-gray-500 mb-2">Disabled</p>
-                            <span className={`text-[22px] font-bold ${hasInactive ? 'text-[#1A181B]' : 'text-gray-300'}`}>
+                            <p className="text-[13px] font-medium text-[#8F6F50] mb-2">Disabled</p>
+                            <span className={`text-[22px] font-bold ${hasInactive ? 'text-[#3B2A1A]' : 'text-[#D0D5DD]'}`}>
                                 {inactiveBranches.length}
                             </span>
                         </div>
-                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
-                            hasInactive ? 'bg-gray-100 text-gray-500' : 'bg-gray-50 text-gray-300'
+                        <div className={`w-11 h-11 rounded-[20px] flex items-center justify-center shrink-0 ${
+                            hasInactive ? 'bg-white text-[#8F6F50]' : 'bg-white text-[#D0D5DD]'
                         }`}>
                             <Power size={20} strokeWidth={2.2} />
                         </div>
                     </div>
-                    <div className="p-5 bg-white rounded-[16px] border border-gray-100 shadow-sm flex items-center justify-between">
+                    <div className="p-5 bg-white rounded-[20px] border border-[#EFE9E0]  flex items-center justify-between">
                         <div>
-                            <p className="text-[13px] font-medium text-gray-500 mb-2">Branch Admins</p>
-                            <span className="text-[22px] font-bold text-[#1A181B]">
+                            <p className="text-[13px] font-medium text-[#8F6F50] mb-2">Branch Admins</p>
+                            <span className="text-[22px] font-bold text-[#3B2A1A]">
                                 {activeBranches.filter(b => b.subAdmin && !b.subAdmin.isOwner).length}
                             </span>
                         </div>
-                        <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-[20px] bg-white text-[#2E90FA] flex items-center justify-center shrink-0 border border-current">
                             <UserPlus size={20} strokeWidth={2.2} />
                         </div>
                     </div>
@@ -903,10 +901,10 @@ const BranchesInner = () => {
 
             {/* ── Customer link — restaurant-level entry + QR ───────── */}
             {!loading && tenant?.slug && (
-                <div className="mb-6 bg-white rounded-[16px] border border-gray-100 shadow-sm p-5">
+                <div className="mb-6 bg-white rounded-[20px] border border-[#EFE9E0]  p-5">
                     <div className="mb-4">
-                        <h2 className="font-manrope font-[700] text-[16px] text-[#1A181B]">Customer ordering link</h2>
-                        <p className="text-[13px] text-gray-500 mt-0.5 font-manrope">
+                        <h2 className="font-manrope font-[700] text-[16px] text-[#3B2A1A]">Customer ordering link</h2>
+                        <p className="text-[13px] text-[#8F6F50] mt-0.5 font-manrope">
                             Share it on WhatsApp, Instagram or Google Maps — customers open your restaurant directly
                             {activeBranches.length > 1 ? ' and pick a branch' : ''}. Use a branch card's Link button to send customers straight to that branch.
                         </p>
@@ -932,17 +930,17 @@ const BranchesInner = () => {
                                 onClick={() => setStatusFilter(pill.key)}
                                 className={`h-[36px] px-4 py-2 rounded-[50px] text-[14px] leading-[20px] font-manrope font-[600] border-[1.5px] transition-all whitespace-nowrap inline-flex items-center gap-2 ${
                                     isActive
-                                        ? 'bg-white text-[#702083] border-[#702083] shadow-[0px_2px_8px_0px_#00000029]'
+                                        ? 'bg-white text-[#D96C00] border-[#D96C00] '
                                         : isEmpty
-                                            ? 'bg-[#F9FAFB] text-[#98A2B3] border-[#F2F4F7] hover:bg-[#F2F4F7]'
-                                            : 'bg-white text-[#344054] border-[#D0D5DD] hover:bg-gray-50'
+                                            ? 'bg-[#FFFFFF] text-[#8F6F50] border-[#EFE9E0] hover:bg-[#EFE9E0]'
+                                            : 'bg-white text-[#344054] border-[#D0D5DD] hover:bg-white'
                                 }`}
                             >
                                 {pill.label}
                                 <span className={`inline-flex items-center justify-center min-w-[22px] h-[20px] px-1.5 text-[11px] font-bold rounded-full ${
                                     isActive
-                                        ? 'bg-[#702083] text-white'
-                                        : 'bg-gray-100 text-gray-600'
+                                        ? 'bg-[#FE8301] text-white'
+                                        : 'bg-white text-[#8F6F50]'
                                 }`}>
                                     {pill.count}
                                 </span>
@@ -954,20 +952,20 @@ const BranchesInner = () => {
 
             {/* ── Search bar — matches Staff / Tables panel style ──────── */}
             {!loading && hasAnyBranches && (
-                <div className="flex flex-wrap items-center gap-3 mb-6 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                <div className="flex flex-wrap items-center gap-3 mb-6 bg-white p-4 rounded-[20px] border border-[#EFE9E0] ">
                     <div className="flex-1 relative min-w-[220px]">
-                        <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8F6F50]" />
                         <input
                             type="text"
                             placeholder="Search by name, city, slug, or email…"
                             value={searchTerm}
                             onChange={e => setSearchTerm(e.target.value)}
-                            className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-orange-500 font-inter font-medium text-[14px] leading-[20px] focus:ring-2 focus:ring-orange-500/10 transition-all placeholder:text-gray-400"
+                            className="w-full pl-12 pr-4 py-3 bg-white border border-[#E5E0D8] rounded-full focus:outline-none focus:border-[#D96C00] font-inter font-medium text-[14px] leading-[20px]   transition-all placeholder:text-[#8F6F50]"
                         />
                     </div>
                     <button
                         type="button"
-                        className="w-10 h-10 flex items-center justify-center bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
+                        className="w-10 h-10 flex items-center justify-center bg-[#FE8301] text-white rounded-[20px] hover:bg-[#FE8301] transition-colors"
                     >
                         <Search size={20} />
                     </button>
@@ -976,8 +974,8 @@ const BranchesInner = () => {
 
             {/* ── Banner: disabled branches hidden by filter ─────── */}
             {!loading && hiddenDisabledCount > 0 && filteredBranches.length > 0 && (
-                <div className="flex items-start sm:items-center justify-between gap-3 mb-5 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl flex-wrap sm:flex-nowrap">
-                    <div className="flex items-start sm:items-center gap-2 text-[13px] text-amber-700 font-medium">
+                <div className="flex items-start sm:items-center justify-between gap-3 mb-5 px-4 py-3 bg-white border border-[#E5A100] rounded-full flex-wrap sm:flex-nowrap">
+                    <div className="flex items-start sm:items-center gap-2 text-[13px] text-[#E5A100] font-medium">
                         <EyeOff size={15} className="shrink-0 mt-0.5 sm:mt-0" />
                         <span>
                             <strong className="font-bold">{hiddenDisabledCount}</strong> disabled branch{hiddenDisabledCount === 1 ? '' : 'es'} hidden from view.
@@ -986,7 +984,7 @@ const BranchesInner = () => {
                     <button
                         type="button"
                         onClick={() => setStatusFilter('All')}
-                        className="text-[13px] font-semibold text-amber-800 hover:text-amber-900 underline underline-offset-2 shrink-0"
+                        className="text-[13px] font-semibold text-[#E5A100] hover:text-[#E5A100] underline underline-offset-2 shrink-0"
                     >
                         Show them
                     </button>
@@ -999,51 +997,51 @@ const BranchesInner = () => {
                     {[1, 2, 3].map(i => <SkeletonCard key={i} />)}
                 </div>
             ) : !hasAnyBranches ? (
-                <div className="bg-white rounded-[20px] border border-gray-100 p-10 sm:p-14 text-center shadow-sm">
-                    <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <div className="bg-white rounded-[20px] border border-[#EFE9E0] p-10 sm:p-14 text-center ">
+                    <div className="w-16 h-16 bg-white rounded-[24px] flex items-center justify-center mx-auto mb-4">
                         <Building2 size={32} className="text-[#FE8301]" />
                     </div>
-                    <h3 className="text-[18px] font-bold text-[#1A181B] mb-1.5 font-manrope">No branches yet</h3>
-                    <p className="text-[14px] text-gray-500 mb-6 max-w-sm mx-auto font-manrope">
+                    <h3 className="text-[18px] font-bold text-[#3B2A1A] mb-1.5 font-manrope">No branches yet</h3>
+                    <p className="text-[14px] text-[#8F6F50] mb-6 max-w-sm mx-auto font-manrope">
                         Create your first branch to start managing multiple locations for your restaurant.
                     </p>
                     <button
                         type="button"
                         onClick={openCreate}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] hover:bg-orange-600 text-white text-[14px] font-semibold rounded-xl transition shadow-sm"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FE8301] hover:bg-[#FE8301] text-white text-[13px] font-[700] rounded-full transition "
                     >
                         <Plus size={18} strokeWidth={2.5} />
                         Add your first branch
                     </button>
                 </div>
             ) : filteredBranches.length === 0 && searchTerm.trim() ? (
-                <div className="bg-white rounded-[20px] border border-gray-100 p-12 text-center shadow-sm">
-                    <Search size={36} className="text-gray-300 mx-auto mb-3" />
-                    <p className="text-[14px] text-gray-500 font-manrope mb-3">
-                        No branches match "<strong className="text-[#1A181B]">{searchTerm}</strong>"
+                <div className="bg-white rounded-[20px] border border-[#EFE9E0] p-12 text-center ">
+                    <Search size={36} className="text-[#D0D5DD] mx-auto mb-3" />
+                    <p className="text-[14px] text-[#8F6F50] font-manrope mb-3">
+                        No branches match "<strong className="text-[#3B2A1A]">{searchTerm}</strong>"
                     </p>
                     <button
                         type="button"
                         onClick={() => setSearchTerm('')}
-                        className="text-[13px] font-semibold text-[#FE8301] hover:text-orange-600"
+                        className="text-[13px] font-semibold text-[#FE8301] hover:text-[#D96C00]"
                     >
                         Clear search
                     </button>
                 </div>
             ) : filteredBranches.length === 0 && hiddenDisabledCount > 0 ? (
-                <div className="bg-white rounded-[20px] border border-gray-100 p-10 sm:p-14 text-center shadow-sm">
-                    <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <EyeOff size={28} className="text-gray-400" />
+                <div className="bg-white rounded-[20px] border border-[#EFE9E0] p-10 sm:p-14 text-center ">
+                    <div className="w-16 h-16 bg-white rounded-[24px] flex items-center justify-center mx-auto mb-4">
+                        <EyeOff size={28} className="text-[#8F6F50]" />
                     </div>
-                    <h3 className="text-[18px] font-bold text-[#1A181B] mb-1.5 font-manrope">All branches are disabled</h3>
-                    <p className="text-[14px] text-gray-500 mb-6 max-w-sm mx-auto font-manrope">
-                        You have <strong className="text-[#1A181B]">{hiddenDisabledCount}</strong> disabled branch{hiddenDisabledCount === 1 ? '' : 'es'}. Show them to reactivate, or add a new one.
+                    <h3 className="text-[18px] font-bold text-[#3B2A1A] mb-1.5 font-manrope">All branches are disabled</h3>
+                    <p className="text-[14px] text-[#8F6F50] mb-6 max-w-sm mx-auto font-manrope">
+                        You have <strong className="text-[#3B2A1A]">{hiddenDisabledCount}</strong> disabled branch{hiddenDisabledCount === 1 ? '' : 'es'}. Show them to reactivate, or add a new one.
                     </p>
                     <div className="flex items-center justify-center gap-2.5 flex-wrap">
                         <button
                             type="button"
                             onClick={() => setStatusFilter('Disabled')}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-[14px] font-semibold rounded-xl transition"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-[#EFE9E0] text-[#3B2A1A] text-[14px] font-semibold rounded-full transition"
                         >
                             <Eye size={16} />
                             Show disabled
@@ -1051,7 +1049,7 @@ const BranchesInner = () => {
                         <button
                             type="button"
                             onClick={openCreate}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FE8301] hover:bg-orange-600 text-white text-[14px] font-semibold rounded-xl transition shadow-sm"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FE8301] hover:bg-[#FE8301] text-white text-[13px] font-[700] rounded-full transition "
                         >
                             <Plus size={16} strokeWidth={2.5} />
                             Add branch
@@ -1065,18 +1063,18 @@ const BranchesInner = () => {
                         return (
                         <div
                             key={b._id}
-                            className={`group relative bg-white rounded-[20px] border p-5 shadow-sm transition-all duration-200 hover:shadow-md flex flex-col ${
+                            className={`group relative bg-white rounded-[20px] border p-5  transition-all duration-200  flex flex-col ${
                                 !b.isActive
-                                    ? 'border-dashed border-gray-300 bg-gray-50/40'
+                                    ? 'border-dashed border-[#E5E0D8] bg-white/40'
                                     : isMain
-                                        ? 'border-amber-200 hover:border-amber-300 ring-1 ring-amber-100'
-                                        : 'border-gray-100 hover:border-[#FE8301]/40'
+                                        ? 'border-[#E5A100] hover:border-[#E5A100]  '
+                                        : 'border-[#EFE9E0] hover:border-[#D96C00]/40'
                             }`}
                         >
                             {/* Diagonal "disabled" strip — subtle but unmistakable */}
                             {!b.isActive && (
                                 <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden rounded-tr-[20px] pointer-events-none">
-                                    <div className="absolute top-3 right-[-28px] rotate-45 bg-gray-400 text-white text-[9px] font-bold px-8 py-0.5 tracking-wider uppercase shadow-sm">
+                                    <div className="absolute top-3 right-[-28px] rotate-45 bg-[#8F6F50] text-white text-[9px] font-bold px-8 py-0.5 tracking-wider uppercase ">
                                         Off
                                     </div>
                                 </div>
@@ -1085,13 +1083,13 @@ const BranchesInner = () => {
                             {/* Card header */}
                             <div className="flex items-start justify-between gap-3 mb-4">
                                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 text-[17px] font-bold ${
+                                    <div className={`w-12 h-12 rounded-[20px] flex items-center justify-center shrink-0 text-[17px] font-bold ${
                                         !b.isActive
-                                            ? 'bg-gray-200 text-gray-500'
+                                            ? 'bg-[#EFE9E0] text-[#8F6F50]'
                                             : isMain
-                                                ? 'bg-gradient-to-br from-amber-100 to-amber-200 text-amber-700'
-                                                : 'bg-gradient-to-br from-orange-50 to-orange-100 text-[#FE8301]'
-                                    }`}>
+                                                ? 'bg-white   text-[#E5A100]'
+                                                : 'bg-white   text-[#FE8301]'
+                                    } border border-current`}>
                                         {isMain
                                             ? <Crown size={20} />
                                             : (b.name?.[0]?.toUpperCase() || 'B')}
@@ -1105,7 +1103,7 @@ const BranchesInner = () => {
                                                 Road"), use the name as-is to avoid duplicate
                                                 "Hotel Tip Top - Hotel Tip Top - FC Road". */}
                                             <h3 className={`text-[16px] font-bold truncate font-manrope ${
-                                                b.isActive ? 'text-[#1A181B]' : 'text-gray-500'
+                                                b.isActive ? 'text-[#3B2A1A]' : 'text-[#8F6F50]'
                                             }`}>{(() => {
                                                 // Short location preference: explicit displayLabel,
                                                 // then addressLine1, then city. Falls back to the
@@ -1120,12 +1118,12 @@ const BranchesInner = () => {
                                                 return `${resolvedBrand} - ${name}`;
                                             })()}</h3>
                                             {isMain && (
-                                                <span className="text-[10px] font-bold tracking-wider uppercase px-1.5 py-[2px] rounded bg-amber-100 text-amber-700 border border-amber-200 shrink-0">
+                                                <span className="text-[10px] font-bold tracking-wider uppercase px-1.5 py-[2px] rounded bg-white text-[#E5A100] border border-[#E5A100] shrink-0">
                                                     Main
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="flex items-center gap-1 text-[12px] text-gray-400 font-mono mt-0.5">
+                                        <div className="flex items-center gap-1 text-[12px] text-[#8F6F50] font-mono mt-0.5">
                                             <Hash size={11} />
                                             {b.slug}
                                         </div>
@@ -1133,11 +1131,11 @@ const BranchesInner = () => {
                                 </div>
                                 <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 inline-flex items-center gap-1.5 border ${
                                     b.isActive
-                                        ? 'text-[#22C55E] bg-[#F0FDF4] border-[#22C55E]'
-                                        : 'text-gray-500 bg-gray-50 border-gray-300'
+                                        ? 'text-[#12B76A] bg-white border-[#12B76A]'
+                                        : 'text-[#8F6F50] bg-white border-[#E5E0D8]'
                                 }`}>
                                     <span className={`w-1.5 h-1.5 rounded-full ${
-                                        b.isActive ? 'bg-[#22C55E]' : 'bg-gray-400'
+                                        b.isActive ? 'bg-[#12B76A]' : 'bg-[#8F6F50]'
                                     }`} />
                                     {b.isActive ? 'Active' : 'Disabled'}
                                 </span>
@@ -1149,29 +1147,29 @@ const BranchesInner = () => {
                                 that as "Owner" in amber to match the Main crown
                                 so it doesn't look like a regular Branch Admin. */}
                             {b.subAdmin && (
-                                <div className={`flex items-center gap-2.5 px-3 py-2 mb-3 rounded-xl border ${
+                                <div className={`flex items-center gap-2.5 px-3 py-2 mb-3 rounded-full border ${
                                     b.subAdmin.isOwner
-                                        ? 'bg-amber-50/60 border-amber-100'
-                                        : 'bg-blue-50/60 border-blue-100'
+                                        ? 'bg-white/60 border-[#E5A100]'
+                                        : 'bg-white/60 border-[#2E90FA]'
                                 }`}>
-                                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-[12px] shrink-0 ${
+                                    <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-[12px] shrink-0 ${
                                         b.subAdmin.isOwner
-                                            ? 'bg-amber-100 text-amber-700'
-                                            : 'bg-blue-100 text-blue-700'
-                                    }`}>
+                                            ? 'bg-white text-[#E5A100]'
+                                            : 'bg-white text-[#2E90FA]'
+                                    } border border-current`}>
                                         {b.subAdmin.isOwner
                                             ? <Crown size={13} />
                                             : (b.subAdmin.name?.[0]?.toUpperCase() || 'S')}
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <div className="text-[12px] font-semibold text-[#1A181B] truncate font-manrope">{b.subAdmin.name}</div>
-                                        <div className="text-[11px] text-gray-500 truncate">{b.subAdmin.email}</div>
+                                        <div className="text-[12px] font-semibold text-[#3B2A1A] truncate font-manrope">{b.subAdmin.name}</div>
+                                        <div className="text-[11px] text-[#8F6F50] truncate">{b.subAdmin.email}</div>
                                     </div>
                                     <span className={`text-[9px] font-bold tracking-wider uppercase px-1.5 py-[2px] rounded shrink-0 ${
                                         b.subAdmin.isOwner
-                                            ? 'bg-amber-100 text-amber-700'
-                                            : 'bg-blue-100 text-blue-700'
-                                    }`}>
+                                            ? 'bg-white text-[#E5A100]'
+                                            : 'bg-white text-[#2E90FA]'
+                                    } border border-current`}>
                                         {b.subAdmin.isOwner ? 'Owner' : 'Branch Admin'}
                                     </span>
                                 </div>
@@ -1191,55 +1189,55 @@ const BranchesInner = () => {
                                     && (!b.subAdmin || b.subAdmin.email?.toLowerCase() !== b.contactEmail.toLowerCase());
                                 const hasContact = b.contactPhone || showContactEmail;
                                 return (
-                                    <div className="rounded-xl bg-gray-50/60 border border-gray-100 p-3 mb-4 space-y-3 min-h-[88px]">
+                                    <div className="rounded-[20px] bg-white/60 border border-[#EFE9E0] p-3 mb-4 space-y-3 min-h-[88px]">
                                         {/* ── Address block ── */}
                                         <div className="flex items-start gap-2.5">
-                                            <div className="w-7 h-7 rounded-lg bg-white border border-gray-100 text-gray-400 flex items-center justify-center shrink-0">
+                                            <div className="w-7 h-7 rounded-full bg-white border border-[#EFE9E0] text-[#8F6F50] flex items-center justify-center shrink-0">
                                                 <MapPin size={13} />
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 font-manrope mb-0.5">
+                                                <div className="text-[10px] font-bold uppercase tracking-wider text-[#8F6F50] font-manrope mb-0.5">
                                                     Address
                                                 </div>
                                                 {street || region ? (
                                                     <>
                                                         {street && (
-                                                            <div className="text-[13px] font-semibold text-[#1A181B] leading-snug line-clamp-2">
+                                                            <div className="text-[13px] font-semibold text-[#3B2A1A] leading-snug line-clamp-2">
                                                                 {street}
                                                             </div>
                                                         )}
                                                         {region && (
-                                                            <div className="text-[12px] text-gray-500 leading-snug mt-0.5">
+                                                            <div className="text-[12px] text-[#8F6F50] leading-snug mt-0.5">
                                                                 {region}
                                                             </div>
                                                         )}
                                                     </>
                                                 ) : (
-                                                    <div className="text-[12px] text-gray-300 italic">No address added</div>
+                                                    <div className="text-[12px] text-[#D0D5DD] italic">No address added</div>
                                                 )}
                                             </div>
                                         </div>
 
                                         {/* ── Contact row (phone + email side-by-side) ── */}
                                         {hasContact && (
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 border-t border-gray-200/70">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 border-t border-[#E5E0D8]/70">
                                                 {b.contactPhone ? (
                                                     <a
                                                         href={`tel:${b.contactPhone}`}
-                                                        className="inline-flex items-center gap-2 text-[12px] text-gray-700 hover:text-[#FE8301] transition-colors font-medium min-w-0"
+                                                        className="inline-flex items-center gap-2 text-[12px] text-[#3B2A1A] hover:text-[#FE8301] transition-colors font-medium min-w-0"
                                                         title={`Call ${b.contactPhone}`}
                                                     >
-                                                        <Phone size={12} className="text-gray-400 shrink-0" />
+                                                        <Phone size={12} className="text-[#8F6F50] shrink-0" />
                                                         <span className="truncate">{b.contactPhone}</span>
                                                     </a>
                                                 ) : <span />}
                                                 {showContactEmail ? (
                                                     <a
                                                         href={`mailto:${b.contactEmail}`}
-                                                        className="inline-flex items-center gap-2 text-[12px] text-gray-700 hover:text-[#FE8301] transition-colors font-medium min-w-0"
+                                                        className="inline-flex items-center gap-2 text-[12px] text-[#3B2A1A] hover:text-[#FE8301] transition-colors font-medium min-w-0"
                                                         title={`Email ${b.contactEmail}`}
                                                     >
-                                                        <Mail size={12} className="text-gray-400 shrink-0" />
+                                                        <Mail size={12} className="text-[#8F6F50] shrink-0" />
                                                         <span className="truncate">{b.contactEmail}</span>
                                                     </a>
                                                 ) : <span />}
@@ -1250,12 +1248,12 @@ const BranchesInner = () => {
                             })()}
 
                             {/* Card actions */}
-                            <div className="flex gap-2 border-t border-gray-100 pt-3 mt-auto">
+                            <div className="flex gap-2 border-t border-[#EFE9E0] pt-3 mt-auto">
                                 {b.isActive && tenant?.slug && (
                                     <button
                                         type="button"
                                         onClick={() => copyBranchLink(b)}
-                                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 bg-orange-50 hover:bg-orange-100 text-[#FE8301] text-[12px] font-semibold rounded-xl transition"
+                                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 bg-white hover:bg-white text-[#FE8301] text-[12px] font-semibold rounded-full transition"
                                         title="Copy this branch's customer link"
                                     >
                                         <Link2 size={13} />
@@ -1265,7 +1263,7 @@ const BranchesInner = () => {
                                 <button
                                     type="button"
                                     onClick={() => openEdit(b)}
-                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 bg-gray-50 hover:bg-gray-100 text-gray-700 text-[12px] font-semibold rounded-xl transition"
+                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 bg-white hover:bg-white text-[#3B2A1A] text-[12px] font-semibold rounded-full transition"
                                     title="Edit branch details"
                                 >
                                     <Edit2 size={13} />
@@ -1276,7 +1274,7 @@ const BranchesInner = () => {
                                         type="button"
                                         disabled
                                         aria-disabled="true"
-                                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-[12px] font-semibold rounded-xl bg-gray-50 text-gray-400 cursor-not-allowed"
+                                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-[12px] font-semibold rounded-full bg-white text-[#8F6F50] cursor-not-allowed"
                                         title="Main branch cannot be disabled — it represents your primary location."
                                     >
                                         <Power size={13} />
@@ -1286,11 +1284,11 @@ const BranchesInner = () => {
                                     <button
                                         type="button"
                                         onClick={() => b.isActive ? initiateDisable(b) : handleReactivate(b)}
-                                        className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-[12px] font-semibold rounded-xl transition ${
+                                        className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-[12px] font-semibold rounded-full transition ${
                                             b.isActive
-                                                ? 'bg-rose-50 hover:bg-rose-100 text-rose-600'
-                                                : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600'
-                                        }`}
+                                                ? 'bg-white hover:bg-white text-[#F04438]'
+                                                : 'bg-white hover:bg-white text-[#12B76A]'
+                                        } border border-current`}
                                         title={b.isActive ? 'Disable this branch' : 'Reactivate this branch'}
                                     >
                                         <Power size={13} />
@@ -1306,7 +1304,7 @@ const BranchesInner = () => {
                                         type="button"
                                         disabled
                                         aria-disabled="true"
-                                        className="w-10 inline-flex items-center justify-center py-2.5 text-[12px] font-semibold rounded-xl bg-gray-50 text-gray-300 cursor-not-allowed"
+                                        className="w-10 inline-flex items-center justify-center py-2.5 text-[12px] font-semibold rounded-full bg-white text-[#D0D5DD] cursor-not-allowed"
                                         title="Main branch cannot be deleted."
                                     >
                                         <Trash2 size={14} />
@@ -1315,7 +1313,7 @@ const BranchesInner = () => {
                                     <button
                                         type="button"
                                         onClick={() => initiateDelete(b)}
-                                        className="w-10 inline-flex items-center justify-center py-2.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-[12px] font-semibold rounded-xl transition"
+                                        className="w-10 inline-flex items-center justify-center py-2.5 bg-white hover:bg-[#F04438] text-[#F04438] hover:text-white text-[12px] font-semibold rounded-full transition border border-current"
                                         title="Delete this branch permanently"
                                         aria-label={`Delete branch ${b.name} permanently`}
                                     >
@@ -1332,7 +1330,7 @@ const BranchesInner = () => {
             {/* ── Disable confirmation modal ────────────────────────── */}
             {disableTarget && (
                 <div
-                    className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 font-manrope"
+                    className="fixed inset-0 z-50 bg-black/30  flex items-center justify-center p-4 font-manrope"
                     onMouseDown={e => {
                         mouseDownOnBackdropRef.current = e.target === e.currentTarget;
                     }}
@@ -1346,12 +1344,12 @@ const BranchesInner = () => {
                     }}
                 >
                     <div
-                        className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 flex flex-col items-center gap-4 relative"
+                        className="bg-white rounded-[24px]  w-full max-w-sm p-6 flex flex-col items-center gap-4 relative"
                         onMouseDown={e => e.stopPropagation()}
                     >
                         <button
                             onClick={() => { setDisableTarget(null); setDisableCheck(null); }}
-                            className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition"
+                            className="absolute top-4 right-4 text-[#8F6F50] hover:text-[#8F6F50] transition"
                         >
                             <X size={18} />
                         </button>
@@ -1359,28 +1357,28 @@ const BranchesInner = () => {
                         {disableCheckLoading ? (
                             <div className="py-8 flex flex-col items-center gap-3">
                                 <Loader2 size={24} className="text-[#FE8301] animate-spin" />
-                                <p className="text-sm text-slate-400">Checking branch status…</p>
+                                <p className="text-sm text-[#8F6F50]">Checking branch status…</p>
                             </div>
                         ) : (
                             <>
                                 <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
-                                    disableCheck?.canDisable === false ? 'bg-rose-50' : 'bg-orange-50'
+                                    disableCheck?.canDisable === false ? 'bg-white' : 'bg-white'
                                 }`}>
                                     <AlertTriangle size={28} className={
-                                        disableCheck?.canDisable === false ? 'text-rose-400' : 'text-orange-400'
+                                        disableCheck?.canDisable === false ? 'text-[#F04438]' : 'text-[#D96C00]'
                                     } strokeWidth={2} />
                                 </div>
 
                                 <div className="text-center px-2">
-                                    <h3 className="text-lg font-bold text-slate-900 mb-1.5">
+                                    <h3 className="text-lg font-bold text-[#3B2A1A] mb-1.5">
                                         {disableCheck?.canDisable === false ? 'Cannot Disable' : `Disable "${disableTarget.name}"?`}
                                     </h3>
 
                                     {/* Blockers */}
                                     {disableCheck?.blockers?.activeOrders > 0 && (
-                                        <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 text-left mb-3">
-                                            <p className="text-xs font-semibold text-rose-700 mb-1">Blockers</p>
-                                            <p className="text-xs text-rose-600">
+                                        <div className="bg-white border border-[#F04438] rounded-[20px] p-3 text-left mb-3">
+                                            <p className="text-xs font-semibold text-[#F04438] mb-1">Blockers</p>
+                                            <p className="text-xs text-[#F04438]">
                                                 This branch has <strong>{disableCheck.blockers.activeOrders}</strong> active order(s).
                                                 Complete or cancel them before disabling.
                                             </p>
@@ -1391,9 +1389,9 @@ const BranchesInner = () => {
                                     {disableCheck?.canDisable !== false && (
                                         <>
                                             {(disableCheck?.warnings?.assignedStaff > 0 || disableCheck?.warnings?.assignedTables > 0) && (
-                                                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-left mb-3">
-                                                    <p className="text-xs font-semibold text-amber-700 mb-1">Heads up</p>
-                                                    <ul className="text-xs text-amber-600 space-y-0.5">
+                                                <div className="bg-white border border-[#E5A100] rounded-[20px] p-3 text-left mb-3">
+                                                    <p className="text-xs font-semibold text-[#E5A100] mb-1">Heads up</p>
+                                                    <ul className="text-xs text-[#E5A100] space-y-0.5">
                                                         {disableCheck.warnings.assignedStaff > 0 && (
                                                             <li>• {disableCheck.warnings.assignedStaff} staff member(s) will be unassigned from this branch</li>
                                                         )}
@@ -1403,7 +1401,7 @@ const BranchesInner = () => {
                                                     </ul>
                                                 </div>
                                             )}
-                                            <p className="text-sm text-slate-500 leading-relaxed">
+                                            <p className="text-sm text-[#8F6F50] leading-relaxed">
                                                 This branch will be hidden from customers and staff. You can reactivate it later.
                                             </p>
                                         </>
@@ -1413,7 +1411,7 @@ const BranchesInner = () => {
                                 <div className="flex gap-3 w-full mt-1">
                                     <button
                                         onClick={() => { setDisableTarget(null); setDisableCheck(null); }}
-                                        className="flex-1 h-11 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition"
+                                        className="flex-1 h-11 rounded-[20px] border border-[#E5E0D8] text-[#8F6F50] font-semibold text-sm hover:bg-white transition"
                                     >
                                         Cancel
                                     </button>
@@ -1421,7 +1419,7 @@ const BranchesInner = () => {
                                         <button
                                             onClick={confirmDisable}
                                             disabled={disabling}
-                                            className="flex-1 h-11 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-60 text-white font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2"
+                                            className="flex-1 h-11 rounded-[20px] bg-[#F04438] hover:bg-[#F04438] disabled:opacity-60 text-white font-semibold text-sm transition  flex items-center justify-center gap-2"
                                         >
                                             {disabling && <Loader2 size={14} className="animate-spin" />}
                                             {disabling ? 'Disabling…' : 'Disable'}
@@ -1441,7 +1439,7 @@ const BranchesInner = () => {
                 belt-and-braces UX guard, not the only safeguard. */}
             {deleteTarget && (
                 <div
-                    className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 font-manrope"
+                    className="fixed inset-0 z-50 bg-black/30  flex items-center justify-center p-4 font-manrope"
                     onMouseDown={e => { mouseDownOnBackdropRef.current = e.target === e.currentTarget; }}
                     onMouseUp={e => {
                         const wasOnBackdrop = mouseDownOnBackdropRef.current;
@@ -1450,45 +1448,45 @@ const BranchesInner = () => {
                     }}
                 >
                     <div
-                        className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 flex flex-col gap-4 relative"
+                        className="bg-white rounded-[24px]  w-full max-w-md p-6 flex flex-col gap-4 relative"
                         onMouseDown={e => e.stopPropagation()}
                     >
                         <button
                             onClick={closeDeleteModal}
-                            className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition"
+                            className="absolute top-4 right-4 text-[#8F6F50] hover:text-[#8F6F50] transition"
                             aria-label="Close"
                         >
                             <X size={18} />
                         </button>
 
                         <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
-                                <Trash2 size={22} className="text-rose-500" strokeWidth={2} />
+                            <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shrink-0">
+                                <Trash2 size={22} className="text-[#F04438]" strokeWidth={2} />
                             </div>
                             <div className="min-w-0">
-                                <h3 className="text-base font-bold text-slate-900 truncate">Delete "{deleteTarget.name}"?</h3>
-                                <p className="text-xs text-slate-500 mt-0.5">This action cannot be undone.</p>
+                                <h3 className="text-base font-bold text-[#3B2A1A] truncate">Delete "{deleteTarget.name}"?</h3>
+                                <p className="text-xs text-[#8F6F50] mt-0.5">This action cannot be undone.</p>
                             </div>
                         </div>
 
-                        <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 text-left">
-                            <p className="text-xs font-semibold text-rose-700 mb-1.5">What gets removed:</p>
-                            <ul className="text-xs text-rose-600 space-y-0.5 list-disc pl-4">
+                        <div className="bg-white border border-[#F04438] rounded-[20px] p-3 text-left">
+                            <p className="text-xs font-semibold text-[#F04438] mb-1.5">What gets removed:</p>
+                            <ul className="text-xs text-[#F04438] space-y-0.5 list-disc pl-4">
                                 <li>The branch row itself</li>
                                 <li>Branch Admin account for this location</li>
                                 <li>Areas, tables, settings, halls scoped to this branch</li>
                                 <li>Coupons, promotions, categories, recipes, inventory for this branch</li>
                                 <li>This branch's price overrides on menu items</li>
                             </ul>
-                            <p className="text-[11px] text-rose-500 mt-2">
+                            <p className="text-[11px] text-[#F04438] mt-2">
                                 Past orders, transactions, reservations, and bookings are kept for records.
                                 Other staff pinned here become tenant-level.
                             </p>
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                                Type <span className="font-bold text-slate-800">{deleteTarget.name}</span> to confirm
+                            <label className="block text-xs font-semibold text-[#8F6F50] mb-1.5">
+                                Type <span className="font-bold text-[#3B2A1A]">{deleteTarget.name}</span> to confirm
                             </label>
                             <input
                                 type="text"
@@ -1497,7 +1495,7 @@ const BranchesInner = () => {
                                 autoFocus
                                 disabled={deleting}
                                 placeholder={deleteTarget.name}
-                                className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-400/10 transition-all placeholder:text-slate-300 disabled:opacity-60"
+                                className="w-full px-3 py-2.5 border border-[#E5E0D8] rounded-full text-sm bg-white focus:outline-none focus:border-[#F04438]   transition-all placeholder:text-[#D0D5DD] disabled:opacity-60"
                             />
                         </div>
 
@@ -1505,14 +1503,14 @@ const BranchesInner = () => {
                             <button
                                 onClick={closeDeleteModal}
                                 disabled={deleting}
-                                className="flex-1 h-11 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition disabled:opacity-60"
+                                className="flex-1 h-11 rounded-[20px] border border-[#E5E0D8] text-[#8F6F50] font-semibold text-sm hover:bg-white transition disabled:opacity-60"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={confirmDelete}
                                 disabled={deleting || deleteConfirmText.trim() !== deleteTarget.name}
-                                className="flex-1 h-11 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 disabled:cursor-not-allowed text-white font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2"
+                                className="flex-1 h-11 rounded-[20px] bg-[#F04438] hover:bg-[#D92D20] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm transition  flex items-center justify-center gap-2"
                             >
                                 {deleting && <Loader2 size={14} className="animate-spin" />}
                                 {deleting ? 'Deleting…' : 'Delete forever'}
@@ -1525,7 +1523,7 @@ const BranchesInner = () => {
             {/* ── Create/edit modal ─────────────────────────────────── */}
             {modalOpen && (
                 <div
-                    className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4"
+                    className="fixed inset-0 z-50 bg-black/30  flex items-center justify-center p-4"
                     onMouseDown={e => {
                         mouseDownOnBackdropRef.current = e.target === e.currentTarget;
                     }}
@@ -1544,26 +1542,26 @@ const BranchesInner = () => {
                         // panels that breathe on a roomy canvas. Create
                         // stays narrow because each step is single-
                         // column and a wider canvas would feel empty.
-                        className={`bg-white rounded-2xl shadow-2xl w-full relative max-h-[92vh] overflow-hidden flex flex-col ${
+                        className={`bg-white rounded-[24px]  w-full relative max-h-[92vh] overflow-hidden flex flex-col ${
                             createdResult ? 'max-w-lg' : 'max-w-3xl'
                         }`}
                         onMouseDown={e => e.stopPropagation()}
                     >
                         {/* Modal header */}
-                        <div className="shrink-0 border-b border-slate-100">
+                        <div className="shrink-0 border-b border-[#EFE9E0]">
                             <div className="flex items-start justify-between gap-3 px-5 sm:px-6 py-4">
                                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                                    <div className={`w-10 h-10 rounded-[20px] flex items-center justify-center shrink-0 ${
                                         createdResult?.manager?.created
-                                            ? 'bg-emerald-50'
+                                            ? 'bg-white'
                                             : editing
-                                                ? 'bg-blue-50'
-                                                : 'bg-orange-50'
+                                                ? 'bg-white'
+                                                : 'bg-white'
                                     }`}>
                                         {createdResult?.manager?.created ? (
-                                            <Check size={20} className="text-emerald-600" />
+                                            <Check size={20} className="text-[#12B76A]" />
                                         ) : editing ? (
-                                            <Edit2 size={18} className="text-blue-600" />
+                                            <Edit2 size={18} className="text-[#2E90FA]" />
                                         ) : (
                                             <Building2 size={20} className="text-[#FE8301]" />
                                         )}
@@ -1581,15 +1579,15 @@ const BranchesInner = () => {
                                                 {resolvedBrand}
                                             </div>
                                         )}
-                                        <h2 className="text-base sm:text-lg font-bold text-slate-800 font-manrope truncate">
+                                        <h2 className="text-base sm:text-lg font-bold text-[#3B2A1A] font-manrope truncate">
                                             {createdResult?.manager?.created
                                                 ? 'Branch created'
                                                 : editing
-                                                    ? <>Edit branch <span className="text-slate-400 font-semibold">·</span> <span className="text-slate-600">{editing.displayLabel || editing.name}</span></>
+                                                    ? <>Edit branch <span className="text-[#8F6F50] font-semibold">·</span> <span className="text-[#8F6F50]">{editing.displayLabel || editing.name}</span></>
                                                     : 'Add new branch'
                                             }
                                         </h2>
-                                        <p className="text-[11px] sm:text-xs text-slate-400 font-manrope mt-0.5 line-clamp-1">
+                                        <p className="text-[11px] sm:text-xs text-[#8F6F50] font-manrope mt-0.5 line-clamp-1">
                                             {createdResult?.manager?.created
                                                 ? 'Copy and share the Branch Admin credentials below'
                                                 : editing
@@ -1606,7 +1604,7 @@ const BranchesInner = () => {
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition shrink-0"
+                                    className="p-1.5 rounded-[20px] text-[#8F6F50] hover:bg-white hover:text-[#8F6F50] transition shrink-0"
                                     aria-label="Close"
                                 >
                                     <X size={18} />
@@ -1619,23 +1617,23 @@ const BranchesInner = () => {
                                     <div className="flex items-center gap-2">
                                         <div className="flex items-center gap-2 shrink-0">
                                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition ${
-                                                formStep >= 1 ? 'bg-[#FE8301] text-white shadow-sm shadow-orange-200' : 'bg-slate-200 text-slate-400'
+                                                formStep >= 1 ? 'bg-[#FE8301] text-white  ' : 'bg-[#EFE9E0] text-[#8F6F50]'
                                             }`}>
                                                 {formStep > 1 ? <Check size={12} strokeWidth={3} /> : '1'}
                                             </div>
-                                            <span className={`text-[11px] font-semibold font-manrope ${formStep >= 1 ? 'text-slate-700' : 'text-slate-400'}`}>
+                                            <span className={`text-[11px] font-semibold font-manrope ${formStep >= 1 ? 'text-[#3B2A1A]' : 'text-[#8F6F50]'}`}>
                                                 Location
                                             </span>
                                         </div>
-                                        <div className="flex-1 h-[2px] rounded-full bg-slate-200 overflow-hidden">
+                                        <div className="flex-1 h-[2px] rounded-full bg-[#EFE9E0] overflow-hidden">
                                             <div className={`h-full bg-[#FE8301] transition-all duration-300 ${formStep >= 2 ? 'w-full' : 'w-0'}`} />
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
-                                            <span className={`text-[11px] font-semibold font-manrope ${formStep >= 2 ? 'text-slate-700' : 'text-slate-400'}`}>
+                                            <span className={`text-[11px] font-semibold font-manrope ${formStep >= 2 ? 'text-[#3B2A1A]' : 'text-[#8F6F50]'}`}>
                                                 Branch Admin
                                             </span>
                                             <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition ${
-                                                formStep >= 2 ? 'bg-[#FE8301] text-white shadow-sm shadow-orange-200' : 'bg-slate-200 text-slate-400'
+                                                formStep >= 2 ? 'bg-[#FE8301] text-white  ' : 'bg-[#EFE9E0] text-[#8F6F50]'
                                             }`}>
                                                 2
                                             </div>
@@ -1650,19 +1648,19 @@ const BranchesInner = () => {
                                     <div className="px-5 sm:px-6 pb-3 flex items-center gap-2 flex-wrap">
                                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide inline-flex items-center gap-1 ${
                                             editing.isActive
-                                                ? 'text-emerald-700 bg-emerald-50 border border-emerald-200'
-                                                : 'text-slate-600 bg-slate-100 border border-slate-200'
+                                                ? 'text-[#12B76A] bg-white border border-[#12B76A]'
+                                                : 'text-[#8F6F50] bg-white border border-[#E5E0D8]'
                                         }`}>
-                                            <span className={`w-1.5 h-1.5 rounded-full ${editing.isActive ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                                            <span className={`w-1.5 h-1.5 rounded-full ${editing.isActive ? 'bg-[#12B76A]' : 'bg-[#8F6F50]'}`} />
                                             {editing.isActive ? 'Active' : 'Disabled'}
                                         </span>
                                         {editing.slug === 'main' && (
-                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide inline-flex items-center gap-1 text-amber-700 bg-amber-50 border border-amber-200">
+                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide inline-flex items-center gap-1 text-[#E5A100] bg-white border border-[#E5A100]">
                                                 <Crown size={9} strokeWidth={2.5} />
                                                 Flagship · Main
                                             </span>
                                         )}
-                                        <span className="inline-flex items-center gap-1 text-[10px] text-slate-400 font-mono px-2 py-0.5 bg-slate-50 rounded-full border border-slate-100">
+                                        <span className="inline-flex items-center gap-1 text-[10px] text-[#8F6F50] font-mono px-2 py-0.5 bg-white rounded-full border border-[#EFE9E0]">
                                             <Hash size={9} />
                                             {editing.slug}
                                         </span>
@@ -1685,7 +1683,7 @@ const BranchesInner = () => {
                                             { key: 'subadmin', label: subadminLabel, icon: subadminIcon },
                                         ];
                                         return (
-                                            <div className="px-5 sm:px-6 -mb-px flex items-center gap-1 border-b border-slate-100 overflow-x-auto">
+                                            <div className="px-5 sm:px-6 -mb-px flex items-center gap-1 border-b border-[#EFE9E0] overflow-x-auto">
                                                 {tabs.map(t => {
                                                     const TabIcon = t.icon;
                                                     const active = editTab === t.key;
@@ -1697,10 +1695,10 @@ const BranchesInner = () => {
                                                             className={`group inline-flex items-center gap-1.5 px-3 py-2.5 text-[12px] font-semibold font-manrope border-b-2 transition shrink-0 ${
                                                                 active
                                                                     ? 'border-[#FE8301] text-[#FE8301]'
-                                                                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                                                                    : 'border-transparent text-[#8F6F50] hover:text-[#3B2A1A] hover:border-[#E5E0D8]'
                                                             }`}
                                                         >
-                                                            <TabIcon size={13} strokeWidth={2.2} className={active ? 'text-[#FE8301]' : 'text-slate-400 group-hover:text-slate-600'} />
+                                                            <TabIcon size={13} strokeWidth={2.2} className={active ? 'text-[#FE8301]' : 'text-[#8F6F50] group-hover:text-[#8F6F50]'} />
                                                             {t.label}
                                                         </button>
                                                     );
@@ -1713,63 +1711,63 @@ const BranchesInner = () => {
                         </div>
 
                         {/* Modal body — scrollable */}
-                        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 bg-slate-50/30">
+                        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 bg-white/30">
                             {/* ── Success screen ───────────────────────────── */}
                             {createdResult?.manager?.created ? (
                                 <div className="py-1">
                                     <div className="text-center mb-5">
-                                        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-full mb-3 ring-4 ring-emerald-50/50">
-                                            <Check size={32} className="text-emerald-600" strokeWidth={2.5} />
+                                        <div className="inline-flex items-center justify-center w-16 h-16 bg-white   rounded-full mb-3  ">
+                                            <Check size={32} className="text-[#12B76A]" strokeWidth={2.5} />
                                         </div>
-                                        <h3 className="text-base font-bold text-slate-800 font-manrope mb-1">
+                                        <h3 className="text-base font-bold text-[#3B2A1A] font-manrope mb-1">
                                             All set!
                                         </h3>
-                                        <p className="text-sm text-slate-500 font-manrope">
-                                            Branch Admin account for <strong className="text-slate-700">{createdResult.manager.user.name}</strong> is ready.
+                                        <p className="text-sm text-[#8F6F50] font-manrope">
+                                            Branch Admin account for <strong className="text-[#3B2A1A]">{createdResult.manager.user.name}</strong> is ready.
                                         </p>
                                         {createdResult.menuItemsSynced > 0 && (
-                                            <div className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium px-3 py-1.5 rounded-full mt-3">
+                                            <div className="inline-flex items-center gap-1.5 bg-white border border-[#12B76A] text-[#12B76A] text-xs font-medium px-3 py-1.5 rounded-full mt-3">
                                                 <UtensilsCrossed size={13} />
                                                 {createdResult.menuItemsSynced} menu item{createdResult.menuItemsSynced !== 1 ? 's' : ''} synced
                                             </div>
                                         )}
                                     </div>
 
-                                    <div className="bg-white border border-slate-200 rounded-xl p-4 text-left space-y-3.5 shadow-sm">
+                                    <div className="bg-white border border-[#E5E0D8] rounded-[20px] p-4 text-left space-y-3.5 ">
                                         <div className="flex items-center gap-2.5">
-                                            <Mail size={14} className="text-slate-300 shrink-0" />
+                                            <Mail size={14} className="text-[#D0D5DD] shrink-0" />
                                             <div className="min-w-0 flex-1">
-                                                <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Email</div>
-                                                <div className="text-sm font-medium text-slate-800 truncate">{createdResult.manager.user.email}</div>
+                                                <div className="text-[10px] font-semibold text-[#8F6F50] uppercase tracking-wide">Email</div>
+                                                <div className="text-sm font-medium text-[#3B2A1A] truncate">{createdResult.manager.user.email}</div>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2.5">
-                                            <Hash size={14} className="text-slate-300 shrink-0" />
+                                            <Hash size={14} className="text-[#D0D5DD] shrink-0" />
                                             <div className="min-w-0 flex-1">
-                                                <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide">Staff ID</div>
-                                                <div className="text-sm font-medium text-slate-800 font-mono">{createdResult.manager.user.staffId}</div>
+                                                <div className="text-[10px] font-semibold text-[#8F6F50] uppercase tracking-wide">Staff ID</div>
+                                                <div className="text-sm font-medium text-[#3B2A1A] font-mono">{createdResult.manager.user.staffId}</div>
                                             </div>
                                         </div>
-                                        <div className="border-t border-slate-100 pt-3">
-                                            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1.5">Temporary Password</div>
+                                        <div className="border-t border-[#EFE9E0] pt-3">
+                                            <div className="text-[10px] font-semibold text-[#8F6F50] uppercase tracking-wide mb-1.5">Temporary Password</div>
                                             <div className="flex items-center gap-2">
-                                                <code className="flex-1 text-sm font-mono bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-slate-800 select-all tracking-wide break-all">
+                                                <code className="flex-1 text-sm font-mono bg-white border border-[#E5E0D8] rounded-full px-3 py-2.5 text-[#3B2A1A] select-all tracking-wide break-all">
                                                     {createdResult.manager.tempPassword}
                                                 </code>
                                                 <button
                                                     type="button"
                                                     onClick={handleCopyPassword}
-                                                    className={`p-2.5 rounded-lg border transition shrink-0 ${
+                                                    className={`p-2.5 rounded-[20px] border transition shrink-0 ${
                                                         copied
-                                                            ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
-                                                            : 'bg-white border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600'
+                                                            ? 'bg-white border-[#12B76A] text-[#12B76A]'
+                                                            : 'bg-white border-[#E5E0D8] text-[#8F6F50] hover:bg-white hover:text-[#8F6F50]'
                                                     }`}
                                                     title="Copy password"
                                                 >
                                                     {copied ? <Check size={16} strokeWidth={2.5} /> : <Copy size={16} />}
                                                 </button>
                                             </div>
-                                            <p className="text-[11px] text-amber-700 mt-2.5 flex items-start gap-1.5 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                                            <p className="text-[11px] text-[#E5A100] mt-2.5 flex items-start gap-1.5 bg-white border border-[#E5A100] rounded-full px-2.5 py-1.5">
                                                 <AlertTriangle size={11} className="mt-0.5 shrink-0" />
                                                 <span>Shown only once. Copy it and share it securely with the Branch Admin.</span>
                                             </p>
@@ -1807,7 +1805,7 @@ const BranchesInner = () => {
                                                             type="text"
                                                             value={form.name}
                                                             onChange={e => { setForm(f => ({ ...f, name: e.target.value })); clearError('branchName'); }}
-                                                            className={`${inputClass} ${formErrors.branchName ? 'border-rose-400! focus:border-rose-500! focus:ring-rose-200!' : ''}`}
+                                                            className={`${inputClass} ${formErrors.branchName ? 'border-[#F04438]! focus:border-[#F04438]! focus:ring-rose-200!' : ''}`}
                                                             placeholder="e.g. FC Road, Wakad, Hinjawadi"
                                                             maxLength={80}
                                                             disabled={editing?.slug === 'main'}
@@ -1827,7 +1825,7 @@ const BranchesInner = () => {
                                                             const loc = form.name.trim();
                                                             const isMain = editing?.slug === 'main';
                                                             if (!resolvedBrand) return (
-                                                                <div className="text-[10px] text-slate-300 text-right mt-0.5">{form.name.length}/80</div>
+                                                                <div className="text-[10px] text-[#D0D5DD] text-right mt-0.5">{form.name.length}/80</div>
                                                             );
                                                             let previewText;
                                                             if (isMain) {
@@ -1841,14 +1839,14 @@ const BranchesInner = () => {
                                                             }
                                                             return (
                                                                 <div id="branchName-preview" className="mt-1.5 flex items-center justify-between gap-2">
-                                                                    <span className="text-[11px] text-slate-500 font-manrope flex items-center gap-1.5 min-w-0">
-                                                                        <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+                                                                    <span className="text-[11px] text-[#8F6F50] font-manrope flex items-center gap-1.5 min-w-0">
+                                                                        <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-[#8F6F50] shrink-0">
                                                                             <Eye size={9} strokeWidth={2.5} />
                                                                             Customers see
                                                                         </span>
-                                                                        <span className="font-semibold text-slate-700 truncate">{previewText}</span>
+                                                                        <span className="font-semibold text-[#3B2A1A] truncate">{previewText}</span>
                                                                     </span>
-                                                                    <span className="text-[10px] text-slate-300 shrink-0">{form.name.length}/80</span>
+                                                                    <span className="text-[10px] text-[#D0D5DD] shrink-0">{form.name.length}/80</span>
                                                                 </div>
                                                             );
                                                         })()}
@@ -1881,7 +1879,7 @@ const BranchesInner = () => {
                                                         placeholder="e.g. Wakad Road"
                                                         maxLength={60}
                                                     />
-                                                    <div className="text-[10px] text-slate-300 text-right mt-0.5">{(form.displayLabel || '').length}/60</div>
+                                                    <div className="text-[10px] text-[#D0D5DD] text-right mt-0.5">{(form.displayLabel || '').length}/60</div>
                                                 </FormField>
                                             )}
                                         </FormSection>
@@ -1941,7 +1939,7 @@ const BranchesInner = () => {
                                                         <select
                                                             value={form.state}
                                                             onChange={e => setForm(f => ({ ...f, state: e.target.value }))}
-                                                            className={`${inputClass} pr-9 appearance-none bg-white cursor-pointer ${form.state ? 'text-slate-900' : 'text-slate-400'}`}
+                                                            className={`${inputClass} pr-9 appearance-none bg-white cursor-pointer ${form.state ? 'text-[#3B2A1A]' : 'text-[#8F6F50]'}`}
                                                         >
                                                             <option value="">— Select state —</option>
                                                             <optgroup label="States">
@@ -1955,7 +1953,7 @@ const BranchesInner = () => {
                                                                 ))}
                                                             </optgroup>
                                                         </select>
-                                                        <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                                        <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8F6F50] pointer-events-none" />
                                                     </div>
                                                 </FormField>
                                             </div>
@@ -1983,7 +1981,7 @@ const BranchesInner = () => {
                                                                 setFormErrors(prev => ({ ...prev, postalCode: 'PIN must start with 1-9 (e.g. 411004)' }));
                                                             }
                                                         }}
-                                                        className={`${inputClass} ${formErrors.postalCode ? 'border-rose-400! focus:border-rose-500! focus:ring-rose-200!' : ''} tabular-nums`}
+                                                        className={`${inputClass} ${formErrors.postalCode ? 'border-[#F04438]! focus:border-[#F04438]! focus:ring-rose-200!' : ''} tabular-nums`}
                                                         placeholder="411004"
                                                         autoComplete="postal-code"
                                                         aria-invalid={formErrors.postalCode ? 'true' : 'false'}
@@ -2008,7 +2006,7 @@ const BranchesInner = () => {
                                                             ))}
                                                             <option value="__other">Other…</option>
                                                         </select>
-                                                        <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                                        <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8F6F50] pointer-events-none" />
                                                     </div>
                                                     {/* "Other" reveals a free-text input so we
                                                         never block tenants from countries the
@@ -2094,12 +2092,12 @@ const BranchesInner = () => {
                                                     .join(' · ');
                                                 if (!street && !region) return null;
                                                 return (
-                                                    <div className="mt-1 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 flex items-start gap-2">
-                                                        <Eye size={11} className="text-slate-400 mt-1 shrink-0" />
+                                                    <div className="mt-1 rounded-full bg-white border border-[#EFE9E0] px-3 py-2 flex items-start gap-2">
+                                                        <Eye size={11} className="text-[#8F6F50] mt-1 shrink-0" />
                                                         <div className="min-w-0 flex-1">
-                                                            <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400 font-manrope">Preview on cards & invoices</div>
-                                                            {street && <div className="text-[12px] font-semibold text-slate-800 leading-snug truncate font-manrope">{street}</div>}
-                                                            {region && <div className="text-[11px] text-slate-500 leading-snug font-manrope">{region}</div>}
+                                                            <div className="text-[9px] font-bold uppercase tracking-wider text-[#8F6F50] font-manrope">Preview on cards & invoices</div>
+                                                            {street && <div className="text-[12px] font-semibold text-[#3B2A1A] leading-snug truncate font-manrope">{street}</div>}
+                                                            {region && <div className="text-[11px] text-[#8F6F50] leading-snug font-manrope">{region}</div>}
                                                         </div>
                                                     </div>
                                                 );
@@ -2132,7 +2130,7 @@ const BranchesInner = () => {
                                                         type="email"
                                                         value={form.contactEmail}
                                                         onChange={e => { setForm(f => ({ ...f, contactEmail: e.target.value })); clearError('contactEmail'); }}
-                                                        className={`${inputClass} ${formErrors.contactEmail ? 'border-rose-400! focus:border-rose-500! focus:ring-rose-200!' : ''}`}
+                                                        className={`${inputClass} ${formErrors.contactEmail ? 'border-[#F04438]! focus:border-[#F04438]! focus:ring-rose-200!' : ''}`}
                                                         placeholder="fcroad@yourdomain.com"
                                                         aria-invalid={formErrors.contactEmail ? 'true' : 'false'}
                                                         aria-describedby={formErrors.contactEmail ? 'contactEmail-err' : undefined}
@@ -2147,23 +2145,23 @@ const BranchesInner = () => {
                                             so it reads as an inviting next-step rather than a warning.
                                             Hidden on the Main branch — its admin is the tenant owner. */}
                                         {editing && !editing.subAdmin && editing.slug !== 'main' && (
-                                            <div className="rounded-2xl border border-dashed border-orange-200 bg-gradient-to-br from-orange-50/60 to-white p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-                                                <div className="w-12 h-12 rounded-2xl bg-white border border-orange-100 text-[#FE8301] flex items-center justify-center shrink-0 shadow-sm">
+                                            <div className="rounded-[24px] border border-dashed border-[#D96C00] bg-white  to-white p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                                                <div className="w-12 h-12 rounded-[24px] bg-white border border-[#D96C00] text-[#FE8301] flex items-center justify-center shrink-0 ">
                                                     <UserPlus size={20} strokeWidth={2} />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
-                                                    <div className="text-[14px] font-bold text-slate-800 font-manrope">
+                                                    <div className="text-[14px] font-bold text-[#3B2A1A] font-manrope">
                                                         Add a Branch Admin to manage this location
                                                     </div>
-                                                    <p className="text-[12px] text-slate-500 mt-1 font-manrope leading-relaxed">
+                                                    <p className="text-[12px] text-[#8F6F50] mt-1 font-manrope leading-relaxed">
                                                         Branch Admins handle day-to-day operations — staff, menu, orders, and reports for{' '}
-                                                        <span className="font-semibold text-slate-700">{editing.displayLabel || editing.name}</span>. You can always reassign later.
+                                                        <span className="font-semibold text-[#3B2A1A]">{editing.displayLabel || editing.name}</span>. You can always reassign later.
                                                     </p>
                                                 </div>
                                                 <button
                                                     type="button"
                                                     onClick={() => setEditTab('subadmin')}
-                                                    className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-[#FE8301] hover:bg-[#e57500] text-white text-[12px] font-semibold rounded-xl transition shadow-sm shadow-orange-200/60 font-manrope"
+                                                    className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-[#FE8301] hover:bg-[#D96C00] text-white text-[12px] font-[700] rounded-full transition   font-manrope"
                                                 >
                                                     <UserPlus size={13} strokeWidth={2.5} />
                                                     Add Branch Admin
@@ -2189,18 +2187,18 @@ const BranchesInner = () => {
                                                 feel like a primary surface (not an aside). */}
                                             <div className="flex items-start justify-between gap-4 flex-wrap">
                                                 <div className="flex items-start gap-3">
-                                                    <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                                    <div className="w-9 h-9 rounded-full bg-white text-[#2E90FA] flex items-center justify-center shrink-0 border border-current">
                                                         <RefreshCw size={16} />
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <h3 className="text-[15px] font-bold text-slate-800 font-manrope">Sync from Main</h3>
-                                                        <p className="text-[12px] text-slate-500 font-manrope mt-0.5 max-w-xl">
+                                                        <h3 className="text-[15px] font-bold text-[#3B2A1A] font-manrope">Sync from Main</h3>
+                                                        <p className="text-[12px] text-[#8F6F50] font-manrope mt-0.5 max-w-xl">
                                                             Selected items will be copied from your Main branch on save. Existing data on this branch is never overwritten.
                                                         </p>
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-2 shrink-0">
-                                                    <span className="text-[11px] font-semibold text-slate-400 font-manrope">
+                                                    <span className="text-[11px] font-semibold text-[#8F6F50] font-manrope">
                                                         {selectedCount}/{SYNCABLE.length} selected
                                                     </span>
                                                     <button
@@ -2209,7 +2207,7 @@ const BranchesInner = () => {
                                                             const next = !allOn;
                                                             setSyncFromMain(SYNCABLE.reduce((acc, x) => ({ ...acc, [x.key]: next }), {}));
                                                         }}
-                                                        className="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50 transition"
+                                                        className="text-[11px] font-semibold px-2.5 py-1 rounded-full border border-[#2E90FA] text-[#2E90FA] hover:bg-white transition"
                                                     >
                                                         {allOn ? 'Clear all' : 'Select all'}
                                                     </button>
@@ -2226,10 +2224,10 @@ const BranchesInner = () => {
                                                     return (
                                                         <label
                                                             key={x.key}
-                                                            className={`group flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition select-none ${
+                                                            className={`group flex items-start gap-3 p-3.5 rounded-[20px] border cursor-pointer transition select-none ${
                                                                 checked
-                                                                    ? 'bg-blue-50/70 border-blue-300 ring-1 ring-blue-200'
-                                                                    : 'bg-white border-slate-200 hover:border-blue-200 hover:bg-blue-50/30'
+                                                                    ? 'bg-white/70 border-[#2E90FA]  '
+                                                                    : 'bg-white border-[#E5E0D8] hover:border-[#2E90FA] hover:bg-white/30'
                                                             }`}
                                                         >
                                                             <input
@@ -2240,14 +2238,14 @@ const BranchesInner = () => {
                                                             />
                                                             <div className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition ${
                                                                 checked
-                                                                    ? 'bg-blue-600 border-blue-600'
-                                                                    : 'bg-white border-slate-300 group-hover:border-blue-400'
+                                                                    ? 'bg-[#FE8301] border-[#2E90FA]'
+                                                                    : 'bg-white border-[#E5E0D8] group-hover:border-[#2E90FA]'
                                                             }`}>
                                                                 {checked && <Check size={11} strokeWidth={3} className="text-white" />}
                                                             </div>
                                                             <div className="flex-1 min-w-0">
-                                                                <div className={`text-[13px] font-bold font-manrope ${checked ? 'text-blue-900' : 'text-slate-800'}`}>{x.label}</div>
-                                                                <div className="text-[11px] text-slate-500 mt-1 leading-snug">{x.hint}</div>
+                                                                <div className={`text-[13px] font-bold font-manrope ${checked ? 'text-[#2E90FA]' : 'text-[#3B2A1A]'}`}>{x.label}</div>
+                                                                <div className="text-[11px] text-[#8F6F50] mt-1 leading-snug">{x.hint}</div>
                                                             </div>
                                                         </label>
                                                     );
@@ -2259,9 +2257,9 @@ const BranchesInner = () => {
                                                 without scolding them when they intentionally
                                                 want to save other field changes only. */}
                                             {selectedCount === 0 && (
-                                                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200">
-                                                    <AlertTriangle size={12} className="text-slate-400 mt-0.5 shrink-0" />
-                                                    <p className="text-[11px] text-slate-500 font-manrope">
+                                                <div className="flex items-start gap-2 px-3 py-2 rounded-full bg-white border border-[#E5E0D8]">
+                                                    <AlertTriangle size={12} className="text-[#8F6F50] mt-0.5 shrink-0" />
+                                                    <p className="text-[11px] text-[#8F6F50] font-manrope">
                                                         No items selected — saving will just update branch fields without copying anything from Main.
                                                     </p>
                                                 </div>
@@ -2296,7 +2294,7 @@ const BranchesInner = () => {
                                             title="Add Branch Admin"
                                             description="Create the account that will manage this branch's day-to-day operations"
                                             accent="blue"
-                                            className="border-blue-100 bg-gradient-to-br from-blue-50/50 to-white"
+                                            className="border-[#2E90FA] bg-white  to-white"
                                         >
                                             <FormField label="Full Name" required>
                                                 <input
@@ -2310,15 +2308,15 @@ const BranchesInner = () => {
                                             </FormField>
 
                                             {branchHasContact && (
-                                                <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+                                                <label className="flex items-center gap-2 text-xs font-semibold text-[#8F6F50] cursor-pointer select-none">
                                                     <input
                                                         type="checkbox"
                                                         checked={sameAsBranch}
                                                         onChange={toggleSameAsBranch}
-                                                        className="rounded border-slate-300 text-[#FE8301] focus:ring-[#FE8301]/30"
+                                                        className="rounded border-[#E5E0D8] text-[#FE8301] "
                                                     />
                                                     Same as branch contact
-                                                    <span className="text-slate-400 font-normal">
+                                                    <span className="text-[#8F6F50] font-normal">
                                                         ({[branchEmail, branchPhone].filter(Boolean).join(' · ')})
                                                     </span>
                                                 </label>
@@ -2349,14 +2347,14 @@ const BranchesInner = () => {
                                                 of truth for this action. Avoids the previous
                                                 bug where users filled the form, clicked the
                                                 footer "Save changes" and only the branch saved. */}
-                                            <p className="text-[11px] text-slate-400 italic pt-1 font-manrope">
-                                                Use the <strong className="text-slate-600 not-italic">Create Branch Admin</strong> button at the bottom to save this account.
+                                            <p className="text-[11px] text-[#8F6F50] italic pt-1 font-manrope">
+                                                Use the <strong className="text-[#8F6F50] not-italic">Create Branch Admin</strong> button at the bottom to save this account.
                                             </p>
                                         </FormSection>
 
-                                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2">
-                                            <AlertTriangle size={14} className="text-amber-500 mt-0.5 shrink-0" />
-                                            <p className="text-xs text-amber-700 leading-relaxed">
+                                        <div className="bg-white border border-[#E5A100] rounded-[20px] p-3 flex items-start gap-2">
+                                            <AlertTriangle size={14} className="text-[#E5A100] mt-0.5 shrink-0" />
+                                            <p className="text-xs text-[#E5A100] leading-relaxed">
                                                 A temporary password will be generated. You'll see it once after creation — copy and share it securely.
                                             </p>
                                         </div>
@@ -2364,22 +2362,22 @@ const BranchesInner = () => {
                                         {/* Reuse the same temp-password reveal block
                                             used by the password-reset flow. */}
                                         {resetResult?.tempPassword && (
-                                            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
-                                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 uppercase tracking-wide mb-1.5">
+                                            <div className="p-3 bg-white border border-[#12B76A] rounded-[20px]">
+                                                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#12B76A] uppercase tracking-wide mb-1.5">
                                                     <Check size={12} strokeWidth={2.5} />
                                                     Temporary password
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <code className="flex-1 text-sm font-mono bg-white border border-emerald-200 rounded-lg px-3 py-2 text-slate-800 select-all tracking-wide break-all">
+                                                    <code className="flex-1 text-sm font-mono bg-white border border-[#12B76A] rounded-full px-3 py-2 text-[#3B2A1A] select-all tracking-wide break-all">
                                                         {resetResult.tempPassword}
                                                     </code>
                                                     <button
                                                         type="button"
                                                         onClick={handleCopyResetPassword}
-                                                        className={`p-2.5 rounded-lg border transition shrink-0 ${
+                                                        className={`p-2.5 rounded-[20px] border transition shrink-0 ${
                                                             resetCopied
-                                                                ? 'bg-emerald-100 border-emerald-300 text-emerald-700'
-                                                                : 'bg-white border-emerald-200 text-emerald-600 hover:bg-emerald-100'
+                                                                ? 'bg-white border-[#12B76A] text-[#12B76A]'
+                                                                : 'bg-white border-[#12B76A] text-[#12B76A] hover:bg-white'
                                                         }`}
                                                         title="Copy password"
                                                     >
@@ -2403,44 +2401,44 @@ const BranchesInner = () => {
                                                 : "The person who manages this branch's operations"}
                                             accent={editing.subAdmin.isOwner ? 'orange' : 'blue'}
                                             className={editing.subAdmin.isOwner
-                                                ? 'border-amber-100 bg-gradient-to-br from-amber-50/50 to-white'
-                                                : 'border-blue-100 bg-gradient-to-br from-blue-50/50 to-white'}
+                                                ? 'border-[#E5A100] bg-white  to-white'
+                                                : 'border-[#2E90FA] bg-white  to-white'}
                                         >
                                                     {/* Read-only identity row */}
-                                                    <div className="flex items-start gap-3 p-3 bg-white rounded-xl border border-slate-200">
-                                                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ${
-                                                            editing.subAdmin.isOwner ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-600'
-                                                        }`}>
+                                                    <div className="flex items-start gap-3 p-3 bg-white rounded-[20px] border border-[#E5E0D8]">
+                                                        <div className={`w-10 h-10 rounded-[20px] flex items-center justify-center font-bold text-sm shrink-0 ${
+                                                            editing.subAdmin.isOwner ? 'bg-white text-[#E5A100]' : 'bg-white text-[#2E90FA]'
+                                                        } border border-current`}>
                                                             {editing.subAdmin.isOwner
                                                                 ? <Crown size={16} />
                                                                 : (editing.subAdmin.name?.[0]?.toUpperCase() || 'S')}
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center gap-2 flex-wrap">
-                                                                <div className="text-sm font-bold text-slate-800 truncate font-manrope">{editing.subAdmin.name}</div>
+                                                                <div className="text-sm font-bold text-[#3B2A1A] truncate font-manrope">{editing.subAdmin.name}</div>
                                                                 <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide ${
                                                                     editing.subAdmin.status === 'active'
-                                                                        ? 'text-emerald-700 bg-emerald-50 border border-emerald-200'
-                                                                        : 'text-slate-500 bg-slate-100 border border-slate-200'
+                                                                        ? 'text-[#12B76A] bg-white border border-[#12B76A]'
+                                                                        : 'text-[#8F6F50] bg-white border border-[#E5E0D8]'
                                                                 }`}>
                                                                     {editing.subAdmin.status}
                                                                 </span>
                                                                 {editing.subAdmin.isOwner && (
-                                                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide text-amber-700 bg-amber-50 border border-amber-200 inline-flex items-center gap-1">
+                                                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide text-[#E5A100] bg-white border border-[#E5A100] inline-flex items-center gap-1">
                                                                         <Crown size={9} strokeWidth={2.5} />
                                                                         Owner
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <div className="flex items-center gap-1 text-[11px] text-slate-500 mt-0.5 truncate">
+                                                            <div className="flex items-center gap-1 text-[11px] text-[#8F6F50] mt-0.5 truncate">
                                                                 <Mail size={10} className="shrink-0" />
                                                                 <span className="truncate">{editing.subAdmin.email}</span>
                                                             </div>
-                                                            <div className="flex items-center gap-1 text-[11px] text-slate-400 font-mono mt-0.5">
+                                                            <div className="flex items-center gap-1 text-[11px] text-[#8F6F50] font-mono mt-0.5">
                                                                 <Hash size={10} />
                                                                 {editing.subAdmin.staffId}
                                                                 {editing.subAdmin.mustChangePassword && (
-                                                                    <span className="ml-2 text-[10px] font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 font-sans">
+                                                                    <span className="ml-2 text-[10px] font-semibold text-[#E5A100] bg-white border border-[#E5A100] rounded px-1.5 py-0.5 font-sans">
                                                                         Must change password
                                                                     </span>
                                                                 )}
@@ -2454,14 +2452,14 @@ const BranchesInner = () => {
                                                         would 404 for the owner — show a guided link instead. */}
                                                     {editing.subAdmin.isOwner ? (
                                                         <div className="pt-1 space-y-3">
-                                                            <p className="text-[12px] text-slate-600 font-manrope leading-relaxed">
+                                                            <p className="text-[12px] text-[#8F6F50] font-manrope leading-relaxed">
                                                                 The owner manages the Main branch directly. To rename, change phone, or reset password, use the owner profile.
                                                             </p>
                                                             <div className="flex flex-wrap gap-2">
                                                                 <Link
                                                                     to="/admin/profile"
                                                                     onClick={closeModal}
-                                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FE8301] hover:bg-[#e57500] text-white text-xs font-semibold rounded-xl transition shadow-sm font-manrope"
+                                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FE8301] hover:bg-[#D96C00] text-white text-xs font-[700] rounded-full transition  font-manrope"
                                                                 >
                                                                     <Edit2 size={13} strokeWidth={2.5} />
                                                                     Edit owner profile
@@ -2469,7 +2467,7 @@ const BranchesInner = () => {
                                                                 <Link
                                                                     to="/admin/staff"
                                                                     onClick={closeModal}
-                                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition font-manrope"
+                                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-white text-[#3B2A1A] border border-[#E5E0D8] text-xs font-semibold rounded-full transition font-manrope"
                                                                 >
                                                                     <UserPlus size={13} />
                                                                     Add a Branch Admin in Staff
@@ -2498,9 +2496,9 @@ const BranchesInner = () => {
                                                             placeholder="9876543210"
                                                         />
                                                     </FormField>
-                                                    <p className="text-[11px] text-slate-400 font-manrope -mt-1">
+                                                    <p className="text-[11px] text-[#8F6F50] font-manrope -mt-1">
                                                         Email and role are locked here.{' '}
-                                                        <Link to="/admin/staff" onClick={closeModal} className="text-[#FE8301] hover:text-[#e57500] font-semibold underline underline-offset-2">
+                                                        <Link to="/admin/staff" onClick={closeModal} className="text-[#FE8301] hover:text-[#D96C00] font-semibold underline underline-offset-2">
                                                             Manage in Staff →
                                                         </Link>
                                                     </p>
@@ -2511,7 +2509,7 @@ const BranchesInner = () => {
                                                             type="button"
                                                             onClick={handleSaveSubAdmin}
                                                             disabled={savingSubAdmin || resettingPassword}
-                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold rounded-xl transition shadow-sm font-manrope"
+                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FE8301] hover:bg-[#D96C00] disabled:opacity-60 text-white text-xs font-[700] rounded-full transition  font-manrope"
                                                         >
                                                             {savingSubAdmin ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} strokeWidth={2.5} />}
                                                             {savingSubAdmin ? 'Saving…' : 'Save Branch Admin'}
@@ -2520,7 +2518,7 @@ const BranchesInner = () => {
                                                             type="button"
                                                             onClick={openResetPasswordConfirm}
                                                             disabled={savingSubAdmin || resettingPassword}
-                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-amber-50 disabled:opacity-60 text-amber-700 border border-amber-200 text-xs font-semibold rounded-xl transition font-manrope"
+                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-white disabled:opacity-60 text-[#E5A100] border border-[#E5A100] text-xs font-semibold rounded-full transition font-manrope"
                                                             title="Generate a new temporary password"
                                                         >
                                                             {resettingPassword ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
@@ -2530,29 +2528,29 @@ const BranchesInner = () => {
 
                                                     {/* Inline reset result — shown once */}
                                                     {resetResult?.tempPassword && (
-                                                        <div className="mt-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
-                                                            <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 uppercase tracking-wide mb-1.5">
+                                                        <div className="mt-2 p-3 bg-white border border-[#12B76A] rounded-[20px]">
+                                                            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#12B76A] uppercase tracking-wide mb-1.5">
                                                                 <Check size={12} strokeWidth={2.5} />
                                                                 New temporary password
                                                             </div>
                                                             <div className="flex items-center gap-2">
-                                                                <code className="flex-1 text-sm font-mono bg-white border border-emerald-200 rounded-lg px-3 py-2 text-slate-800 select-all tracking-wide break-all">
+                                                                <code className="flex-1 text-sm font-mono bg-white border border-[#12B76A] rounded-full px-3 py-2 text-[#3B2A1A] select-all tracking-wide break-all">
                                                                     {resetResult.tempPassword}
                                                                 </code>
                                                                 <button
                                                                     type="button"
                                                                     onClick={handleCopyResetPassword}
-                                                                    className={`p-2.5 rounded-lg border transition shrink-0 ${
+                                                                    className={`p-2.5 rounded-[20px] border transition shrink-0 ${
                                                                         resetCopied
-                                                                            ? 'bg-emerald-100 border-emerald-300 text-emerald-700'
-                                                                            : 'bg-white border-emerald-200 text-emerald-600 hover:bg-emerald-50'
+                                                                            ? 'bg-white border-[#12B76A] text-[#12B76A]'
+                                                                            : 'bg-white border-[#12B76A] text-[#12B76A] hover:bg-white'
                                                                     }`}
                                                                     title="Copy password"
                                                                 >
                                                                     {resetCopied ? <Check size={15} strokeWidth={2.5} /> : <Copy size={15} />}
                                                                 </button>
                                                             </div>
-                                                            <p className="text-[11px] text-amber-700 mt-2 flex items-start gap-1.5">
+                                                            <p className="text-[11px] text-[#E5A100] mt-2 flex items-start gap-1.5">
                                                                 <AlertTriangle size={11} className="mt-0.5 shrink-0" />
                                                                 <span>Shown only once. Share it securely — they'll be forced to change it on next login.</span>
                                                             </p>
@@ -2597,10 +2595,10 @@ const BranchesInner = () => {
                                                     title="Copy from Main (optional)"
                                                     description="Pick what to inherit from your Main branch. Unticked items start fresh."
                                                     accent="blue"
-                                                    className="border-blue-100 bg-gradient-to-br from-blue-50/40 to-white"
+                                                    className="border-[#2E90FA] bg-white  to-white"
                                                 >
                                                     <div className="flex items-center justify-end gap-2">
-                                                        <span className="text-[11px] font-semibold text-slate-400 font-manrope">
+                                                        <span className="text-[11px] font-semibold text-[#8F6F50] font-manrope">
                                                             {selectedCount}/{SYNCABLE.length} selected
                                                         </span>
                                                         <button
@@ -2609,7 +2607,7 @@ const BranchesInner = () => {
                                                                 const next = !allOn;
                                                                 setSyncFromMain(SYNCABLE.reduce((acc, x) => ({ ...acc, [x.key]: next }), {}));
                                                             }}
-                                                            className="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50 transition"
+                                                            className="text-[11px] font-semibold px-2.5 py-1 rounded-full border border-[#2E90FA] text-[#2E90FA] hover:bg-white transition"
                                                         >
                                                             {allOn ? 'Clear all' : 'Select all'}
                                                         </button>
@@ -2620,10 +2618,10 @@ const BranchesInner = () => {
                                                             return (
                                                                 <label
                                                                     key={x.key}
-                                                                    className={`group flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition select-none ${
+                                                                    className={`group flex items-start gap-3 p-3 rounded-[20px] border cursor-pointer transition select-none ${
                                                                         checked
-                                                                            ? 'bg-blue-50/70 border-blue-300 ring-1 ring-blue-200'
-                                                                            : 'bg-white border-slate-200 hover:border-blue-200 hover:bg-blue-50/30'
+                                                                            ? 'bg-white/70 border-[#2E90FA]  '
+                                                                            : 'bg-white border-[#E5E0D8] hover:border-[#2E90FA] hover:bg-white/30'
                                                                     }`}
                                                                 >
                                                                     <input
@@ -2633,22 +2631,22 @@ const BranchesInner = () => {
                                                                         className="sr-only"
                                                                     />
                                                                     <div className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition ${
-                                                                        checked ? 'bg-blue-600 border-blue-600' : 'bg-white border-slate-300 group-hover:border-blue-400'
+                                                                        checked ? 'bg-[#FE8301] border-[#2E90FA]' : 'bg-white border-[#E5E0D8] group-hover:border-[#2E90FA]'
                                                                     }`}>
                                                                         {checked && <Check size={11} strokeWidth={3} className="text-white" />}
                                                                     </div>
                                                                     <div className="flex-1 min-w-0">
-                                                                        <div className={`text-[13px] font-bold font-manrope ${checked ? 'text-blue-900' : 'text-slate-800'}`}>{x.label}</div>
-                                                                        <div className="text-[11px] text-slate-500 mt-1 leading-snug">{x.hint}</div>
+                                                                        <div className={`text-[13px] font-bold font-manrope ${checked ? 'text-[#2E90FA]' : 'text-[#3B2A1A]'}`}>{x.label}</div>
+                                                                        <div className="text-[11px] text-[#8F6F50] mt-1 leading-snug">{x.hint}</div>
                                                                     </div>
                                                                 </label>
                                                             );
                                                         })}
                                                     </div>
                                                     {selectedCount === 0 && (
-                                                        <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200">
-                                                            <AlertTriangle size={12} className="text-slate-400 mt-0.5 shrink-0" />
-                                                            <p className="text-[11px] text-slate-500 font-manrope">
+                                                        <div className="flex items-start gap-2 px-3 py-2 rounded-full bg-white border border-[#E5E0D8]">
+                                                            <AlertTriangle size={12} className="text-[#8F6F50] mt-0.5 shrink-0" />
+                                                            <p className="text-[11px] text-[#8F6F50] font-manrope">
                                                                 Nothing selected — this branch will start with an empty menu, areas, tables, coupons, and promotions.
                                                             </p>
                                                         </div>
@@ -2662,7 +2660,7 @@ const BranchesInner = () => {
                                             title="Branch Admin Account"
                                             description="Every branch requires a Branch Admin to manage its operations"
                                             accent="blue"
-                                            className="border-blue-100 bg-gradient-to-br from-blue-50/50 to-white"
+                                            className="border-[#2E90FA] bg-white  to-white"
                                         >
                                             <FormField
                                                 label="Full name"
@@ -2675,7 +2673,7 @@ const BranchesInner = () => {
                                                     type="text"
                                                     value={subAdminForm.name}
                                                     onChange={e => { setSubAdminForm(f => ({ ...f, name: e.target.value })); clearError('subAdminName'); }}
-                                                    className={`${inputClass} ${formErrors.subAdminName ? 'border-rose-400! focus:border-rose-500! focus:ring-rose-200!' : ''}`}
+                                                    className={`${inputClass} ${formErrors.subAdminName ? 'border-[#F04438]! focus:border-[#F04438]! focus:ring-rose-200!' : ''}`}
                                                     placeholder="Full name as on documents"
                                                     autoComplete="name"
                                                     aria-required="true"
@@ -2685,15 +2683,15 @@ const BranchesInner = () => {
                                             </FormField>
 
                                             {branchHasContact && (
-                                                <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+                                                <label className="flex items-center gap-2 text-xs font-semibold text-[#8F6F50] cursor-pointer select-none">
                                                     <input
                                                         type="checkbox"
                                                         checked={sameAsBranch}
                                                         onChange={toggleSameAsBranch}
-                                                        className="rounded border-slate-300 text-[#FE8301] focus:ring-[#FE8301]/30"
+                                                        className="rounded border-[#E5E0D8] text-[#FE8301] "
                                                     />
                                                     Same as branch contact
-                                                    <span className="text-slate-400 font-normal">
+                                                    <span className="text-[#8F6F50] font-normal">
                                                         ({[branchEmail, branchPhone].filter(Boolean).join(' · ')})
                                                     </span>
                                                 </label>
@@ -2714,7 +2712,7 @@ const BranchesInner = () => {
                                                         type="email"
                                                         value={subAdminForm.email}
                                                         onChange={e => { setSubAdminForm(f => ({ ...f, email: e.target.value })); clearError('subAdminEmail'); }}
-                                                        className={`${inputClass} ${formErrors.subAdminEmail ? 'border-rose-400! focus:border-rose-500! focus:ring-rose-200!' : ''}`}
+                                                        className={`${inputClass} ${formErrors.subAdminEmail ? 'border-[#F04438]! focus:border-[#F04438]! focus:ring-rose-200!' : ''}`}
                                                         placeholder="branchadmin@yourdomain.com"
                                                         autoComplete="email"
                                                         aria-required="true"
@@ -2734,7 +2732,7 @@ const BranchesInner = () => {
                                                         maxLength={10}
                                                         value={subAdminForm.phone}
                                                         onChange={e => { setSubAdminForm(f => ({ ...f, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })); clearError('subAdminPhone'); }}
-                                                        className={`${inputClass} ${formErrors.subAdminPhone ? 'border-rose-400! focus:border-rose-500! focus:ring-rose-200!' : ''}`}
+                                                        className={`${inputClass} ${formErrors.subAdminPhone ? 'border-[#F04438]! focus:border-[#F04438]! focus:ring-rose-200!' : ''}`}
                                                         placeholder="10-digit mobile"
                                                         autoComplete="tel"
                                                         aria-invalid={formErrors.subAdminPhone ? 'true' : 'false'}
@@ -2744,9 +2742,9 @@ const BranchesInner = () => {
                                             </div>
                                         </FormSection>
 
-                                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2">
-                                            <AlertTriangle size={14} className="text-amber-500 mt-0.5 shrink-0" />
-                                            <p className="text-xs text-amber-700 leading-relaxed">
+                                        <div className="bg-white border border-[#E5A100] rounded-[20px] p-3 flex items-start gap-2">
+                                            <AlertTriangle size={14} className="text-[#E5A100] mt-0.5 shrink-0" />
+                                            <p className="text-xs text-[#E5A100] leading-relaxed">
                                                 A temporary password will be generated for this Branch Admin. You'll see it after creation — make sure to copy and share it securely.
                                             </p>
                                         </div>
@@ -2758,12 +2756,12 @@ const BranchesInner = () => {
                         </div>
 
                         {/* Modal footer */}
-                        <div className="px-5 sm:px-6 py-4 border-t border-slate-100 shrink-0 bg-white">
+                        <div className="px-5 sm:px-6 py-4 border-t border-[#EFE9E0] shrink-0 bg-white">
                             {createdResult?.manager?.created ? (
                                 <button
                                     type="button"
                                     onClick={closeModal}
-                                    className="w-full py-2.5 bg-[#FE8301] hover:bg-[#e57500] text-white font-semibold text-sm rounded-xl transition shadow-sm shadow-orange-200/50 flex items-center justify-center gap-2 font-manrope"
+                                    className="w-full py-2.5 bg-[#FE8301] hover:bg-[#D96C00] text-white font-[700] text-sm rounded-full transition   flex items-center justify-center gap-2 font-manrope"
                                 >
                                     <Check size={15} strokeWidth={2.5} />
                                     Done
@@ -2772,7 +2770,7 @@ const BranchesInner = () => {
                                 <div className="flex items-center justify-between gap-2 sm:gap-3">
                                     {/* Left: step indicator (create mode) */}
                                     {!editing && (
-                                        <span className="hidden sm:inline text-[11px] font-semibold text-slate-400 font-manrope">
+                                        <span className="hidden sm:inline text-[11px] font-semibold text-[#8F6F50] font-manrope">
                                             Step {formStep} of 2
                                         </span>
                                     )}
@@ -2784,7 +2782,7 @@ const BranchesInner = () => {
                                                 type="button"
                                                 onClick={() => setFormStep(1)}
                                                 disabled={saving}
-                                                className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-sm rounded-xl transition disabled:opacity-60 flex items-center justify-center gap-1.5 font-manrope"
+                                                className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-[#E5E0D8] hover:bg-white text-[#8F6F50] font-semibold text-sm rounded-full transition disabled:opacity-60 flex items-center justify-center gap-1.5 font-manrope"
                                             >
                                                 <ChevronDown size={14} className="rotate-90" />
                                                 Back
@@ -2793,7 +2791,7 @@ const BranchesInner = () => {
                                         <button
                                             type="button"
                                             onClick={() => !saving && !savingSubAdmin && !resettingPassword && closeModal()}
-                                            className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-sm rounded-xl transition font-manrope"
+                                            className="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-[#E5E0D8] hover:bg-white text-[#8F6F50] font-semibold text-sm rounded-full transition font-manrope"
                                         >
                                             Cancel
                                         </button>
@@ -2809,7 +2807,7 @@ const BranchesInner = () => {
                                                     type="button"
                                                     onClick={handleAttachSubAdmin}
                                                     disabled={attachingSubAdmin}
-                                                    className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FE8301] hover:bg-[#e57500] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl transition shadow-sm shadow-orange-200/50 flex items-center justify-center gap-2 font-manrope min-w-[170px]"
+                                                    className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FE8301] hover:bg-[#D96C00] disabled:opacity-60 disabled:cursor-not-allowed text-white font-[700] text-sm rounded-full transition   flex items-center justify-center gap-2 font-manrope min-w-[170px]"
                                                 >
                                                     {attachingSubAdmin ? (
                                                         <><Loader2 size={14} className="animate-spin" /> Creating…</>
@@ -2822,7 +2820,7 @@ const BranchesInner = () => {
                                                     type="submit"
                                                     form="branch-form"
                                                     disabled={saving}
-                                                    className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FE8301] hover:bg-[#e57500] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl transition shadow-sm shadow-orange-200/50 flex items-center justify-center gap-2 font-manrope min-w-[130px]"
+                                                    className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FE8301] hover:bg-[#D96C00] disabled:opacity-60 disabled:cursor-not-allowed text-white font-[700] text-sm rounded-full transition   flex items-center justify-center gap-2 font-manrope min-w-[130px]"
                                                 >
                                                     {saving ? (
                                                         <><Loader2 size={14} className="animate-spin" /> Saving…</>
@@ -2835,7 +2833,7 @@ const BranchesInner = () => {
                                             <button
                                                 type="button"
                                                 onClick={handleNextStep}
-                                                className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FE8301] hover:bg-[#e57500] text-white font-semibold text-sm rounded-xl transition shadow-sm shadow-orange-200/50 flex items-center justify-center gap-1.5 font-manrope min-w-[110px]"
+                                                className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FE8301] hover:bg-[#D96C00] text-white font-[700] text-sm rounded-full transition   flex items-center justify-center gap-1.5 font-manrope min-w-[110px]"
                                             >
                                                 Next
                                                 <ChevronDown size={14} className="-rotate-90" />
@@ -2845,7 +2843,7 @@ const BranchesInner = () => {
                                                 type="submit"
                                                 form="branch-form"
                                                 disabled={saving}
-                                                className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FE8301] hover:bg-[#e57500] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl transition shadow-sm shadow-orange-200/50 flex items-center justify-center gap-2 font-manrope min-w-[140px]"
+                                                className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FE8301] hover:bg-[#D96C00] disabled:opacity-60 disabled:cursor-not-allowed text-white font-[700] text-sm rounded-full transition   flex items-center justify-center gap-2 font-manrope min-w-[140px]"
                                             >
                                                 {saving ? (
                                                     <><Loader2 size={14} className="animate-spin" /> Creating…</>

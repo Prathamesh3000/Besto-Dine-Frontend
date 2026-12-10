@@ -13,7 +13,7 @@ const { followupAPI } = mocks
 const mkV = (over = {}) => ({
   id: 'v1', code: 'ABCD-2345', state: 'redeemed', canRedeem: false,
   refusal: { code: 'ALREADY_REDEEMED', message: 'Already redeemed by Meena.' },
-  offer: { id: 'o1', title: 'Free dessert', terms: { minGuests: 1 } }, customer: { firstName: 'Asha' },
+  offer: { id: 'o1', title: 'Free dessert', terms: { minGuests: 1 } }, customer: { firstName: 'Asha', lastDigitsRequired: false },
   redeemedAt: '2026-12-01T10:00:00Z', redeemedBy: { name: 'Meena' }, redemptionsVoided: 0, ...over,
 })
 const row = { id: 'r1', code: 'WXYZ6789', offerTitle: 'Free dessert', customerFirstName: 'Ravi', status: 'redeemed', redeemedAt: '2026-12-01T10:00:00Z', redeemedByName: 'Meena', guests: 3, note: 'T4', redemptionsVoided: 2 }

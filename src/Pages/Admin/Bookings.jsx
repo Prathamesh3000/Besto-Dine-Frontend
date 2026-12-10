@@ -52,6 +52,7 @@ import { toast } from 'react-hot-toast'
 import api from '../../utils/api'
 import { backendOrigin } from '../../utils/apiOrigin';
 import { getItemImage, hideBrokenImage, realImage } from '../../utils/image';
+import PageHeader from './components/PageHeader'
 
 const Bookings = () => {
     const [activeTab, setActiveTab] = useState('Bookings')
@@ -523,72 +524,63 @@ const Bookings = () => {
 
     const getTagStyle = (tag) => {
         switch (tag) {
-            case 'table': return 'bg-[#F3E8FF] text-[#9333EA]'
-            case 'hall': return 'bg-[#DCFCE7] text-[#16A34A]'
-            default: return 'bg-gray-100 text-gray-600'
+            case 'table': return 'bg-white border border-[#D96C00] text-[#D96C00]'
+            case 'hall': return 'bg-white border border-[#12B76A] text-[#12B76A]'
+            default: return 'bg-white border border-[#D0D5DD] text-[#8F6F50]'
         }
     }
 
     const getStatusStyle = (status) => {
         switch (status) {
-            case 'Confirmed': return 'bg-[#DCFCE7] text-[#16A34A]'
-            case 'Pending': return 'bg-[#FEF9C3] text-[#CA8A04]'
-            case 'Cancelled': return 'bg-[#FEE2E2] text-[#EF4444]'
-            case 'Paid': return 'bg-[#DBEAFE] text-[#2563EB]'
-            default: return 'bg-gray-100 text-gray-600'
+            case 'Confirmed': return 'bg-white border border-[#12B76A] text-[#12B76A]'
+            case 'Pending': return 'bg-white border border-[#E5A100] text-[#E5A100]'
+            case 'Cancelled': return 'bg-white border border-[#F04438] text-[#F04438]'
+            case 'Paid': return 'bg-white border border-[#2E90FA] text-[#2E90FA]'
+            default: return 'bg-white border border-[#D0D5DD] text-[#8F6F50]'
         }
     }
 
     const getBadgeStyle = (badge) => {
         switch (badge) {
-            case 'Active': return 'bg-[#DCFCE7] text-[#16A34A]'
-            case 'Featured': return 'bg-[#DBEAFE] text-[#2563EB]'
-            case 'AC Indoor': return 'bg-[#E0F2FE] text-[#0284C7]'
-            default: return 'bg-gray-100 text-gray-600'
+            case 'Active': return 'bg-white border border-[#12B76A] text-[#12B76A]'
+            case 'Featured': return 'bg-white border border-[#2E90FA] text-[#2E90FA]'
+            case 'AC Indoor': return 'bg-white border border-[#2E90FA] text-[#2E90FA]'
+            default: return 'bg-white border border-[#D0D5DD] text-[#8F6F50]'
         }
     }
 
     return (
         <div className="h-full flex flex-col font-manrope overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {/* Header */}
-            <div className="mb-6 flex justify-between items-end">
-                <div>
-                    <h1 className="font-manrope font-[700] text-[20px] leading-[26px] text-[#1A181B]">
-                        Admin Booking Dashboard
-                    </h1>
-                    <p className="font-manrope font-[600] text-[16px] leading-[22px] text-[#645E66] mt-1">
-                        Manage all bookings and settings
-                    </p>
-                </div>
-            </div>
+            <PageHeader title="Admin Booking Dashboard" subtitle="Manage all bookings and settings" className="mb-6" />
 
             {/* Bookings Dashboard Widgets - Only visible on Bookings tab */}
 
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 flex-shrink-0">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 bg-white rounded-[24px] border border-[#E5E0D8] overflow-hidden mb-6">
                     {stats.map((stat, index) => (
-                        <div key={index} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-                            <p className="text-[14px] font-[600] text-gray-500 mb-2">{stat.label}</p>
-                            <p className="text-[24px] font-[700] text-[#1A181B]">{stat.value}</p>
+                        <div key={index} className="p-5 lg:border-l lg:first:border-l-0 border-[#EFE9E0]">
+                            <p className="text-[11px] uppercase tracking-wide font-[700] text-[#8F6F50] mb-2">{stat.label}</p>
+                            <p className="text-[22px] font-[800] text-[#3B2A1A]">{stat.value}</p>
                         </div>
                     ))}
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-4">
                     {/* Today's Bookings */}
-                    <div className="bg-white p-5 rounded-[16px] border border-gray-200 flex flex-col">
+                    <div className="bg-white p-5 rounded-[24px] border border-[#E5E0D8] flex flex-col">
                         <div className="mb-3 flex items-start justify-between gap-3">
                             <div>
-                                <h2 className="text-[16px] font-[600] text-[#1A181B] mb-0.5">Today's Bookings</h2>
-                                <p className="text-[13px] text-[#71717A]">
+                                <h2 className="text-[16px] font-[700] text-[#3B2A1A] mb-0.5">Today's Bookings</h2>
+                                <p className="text-[13px] text-[#8F6F50]">
                                     {String(todaysAll.length).padStart(2, '0')} scheduled
                                     {todaysCounts.Pending > 0 && (
-                                        <span className="text-[#B45309] font-[600]"> · {todaysCounts.Pending} pending</span>
+                                        <span className="text-[#E5A100] font-[700]"> · {todaysCounts.Pending} pending</span>
                                     )}
                                 </p>
                             </div>
                             {nextUpBooking && (
-                                <div className="flex items-center gap-1.5 bg-[#EEF2FF] text-[#4338CA] px-2.5 py-1 rounded-full text-[11px] font-[600] whitespace-nowrap">
+                                <div className="flex items-center gap-1.5 bg-white border border-[#D96C00] text-[#D96C00] px-2.5 py-1 rounded-full text-[11px] font-[700] whitespace-nowrap">
                                     <Zap size={12} strokeWidth={2.5} />
                                     <span>Up next · {nextUpBooking.time}</span>
                                 </div>
@@ -597,15 +589,15 @@ const Bookings = () => {
 
                         {/* Filter chips */}
                         {todaysAll.length > 0 && (
-                            <div className="flex items-center gap-1.5 mb-3 p-1 bg-gray-50 rounded-lg w-fit">
+                            <div className="flex items-center gap-1.5 mb-3 w-fit">
                                 {['All', 'Pending', 'Confirmed'].map(f => (
                                     <button
                                         key={f}
                                         onClick={() => setTodaysFilter(f)}
-                                        className={`px-3 py-1 rounded-md text-[12px] font-[600] transition-colors ${
+                                        className={`px-3 py-1 rounded-full border text-[12px] font-[700] transition-colors ${
                                             todaysFilter === f
-                                                ? 'bg-white text-[#1A181B] shadow-sm'
-                                                : 'text-gray-500 hover:text-gray-700'
+                                                ? 'border-[#D96C00] text-[#D96C00] bg-white'
+                                                : 'border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                                         }`}
                                     >
                                         {f} <span className="text-[11px] opacity-70">({todaysCounts[f]})</span>
@@ -616,14 +608,14 @@ const Bookings = () => {
 
                         {/* List / Empty state */}
                         {todaysAll.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-10 text-center border border-dashed border-gray-200 rounded-[12px]">
-                                <CalendarX2 size={32} className="text-gray-300 mb-2" strokeWidth={1.5} />
-                                <p className="text-[14px] font-[600] text-[#1A181B]">No bookings today</p>
-                                <p className="text-[12px] text-[#71717A] mt-0.5">New reservations for today will appear here.</p>
+                            <div className="flex flex-col items-center justify-center py-10 text-center border border-dashed border-[#E5E0D8] rounded-[20px]">
+                                <CalendarX2 size={32} className="text-[#D0D5DD] mb-2" strokeWidth={1.5} />
+                                <p className="text-[14px] font-[700] text-[#3B2A1A]">No bookings today</p>
+                                <p className="text-[12px] text-[#8F6F50] mt-0.5">New reservations for today will appear here.</p>
                             </div>
                         ) : todaysBookings.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-8 text-center border border-dashed border-gray-200 rounded-[12px]">
-                                <p className="text-[13px] text-[#71717A]">No {todaysFilter.toLowerCase()} bookings for today.</p>
+                            <div className="flex flex-col items-center justify-center py-8 text-center border border-dashed border-[#E5E0D8] rounded-[20px]">
+                                <p className="text-[13px] text-[#8F6F50]">No {todaysFilter.toLowerCase()} bookings for today.</p>
                             </div>
                         ) : (
                             <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
@@ -633,31 +625,31 @@ const Bookings = () => {
                                     return (
                                         <div
                                             key={booking.fullId || booking.id || i}
-                                            className={`flex flex-col sm:flex-row justify-between p-4 border rounded-[12px] bg-white gap-3 sm:gap-0 transition-all ${
-                                                isNextUp ? 'border-[#C7D2FE] ring-1 ring-[#C7D2FE] bg-[#F8FAFF]' : 'border-gray-200'
+                                            className={`flex flex-col sm:flex-row justify-between p-4 border rounded-[20px] bg-white gap-3 sm:gap-0 transition-all ${
+                                                isNextUp ? 'border-[#D96C00]' : 'border-[#E5E0D8]'
                                             }`}
                                         >
                                             {/* Left Container */}
                                             <div className="flex flex-col flex-1 min-w-0">
-                                                <span className="text-[12px] font-[500] text-[#A1A1AA] mb-0.5">{booking.id}</span>
-                                                <span className="text-[15px] font-[600] text-[#1A181B] mb-0.5 truncate">{booking.name}</span>
-                                                <div className="text-[13px] text-[#71717A] mb-2 flex items-center gap-1.5 flex-wrap">
-                                                    <span className="font-[600] text-[#1A181B] truncate max-w-[140px]">{booking.type}</span>
-                                                    <span className="text-gray-300">&#8226;</span>
+                                                <span className="text-[12px] font-[500] text-[#8F6F50] mb-0.5">{booking.id}</span>
+                                                <span className="text-[15px] font-[700] text-[#3B2A1A] mb-0.5 truncate">{booking.name}</span>
+                                                <div className="text-[13px] text-[#8F6F50] mb-2 flex items-center gap-1.5 flex-wrap">
+                                                    <span className="font-[700] text-[#3B2A1A] truncate max-w-[140px]">{booking.type}</span>
+                                                    <span className="text-[#D0D5DD]">&#8226;</span>
                                                     <span className="inline-flex items-center gap-1"><Users size={12} /> {booking.guests}</span>
-                                                    <span className="text-gray-300">&#8226;</span>
+                                                    <span className="text-[#D0D5DD]">&#8226;</span>
                                                     <span className="inline-flex items-center gap-1"><Clock size={12} /> {booking.time}</span>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {booking.tags.map((tag, idx) => (
-                                                        <span key={idx} className="bg-[#FDF4FF] text-[#C026D3] px-2.5 py-0.5 rounded-full text-[11px] font-[600] capitalize">
+                                                        <span key={idx} className="bg-white border border-[#D96C00] text-[#D96C00] px-2.5 py-0.5 rounded-full text-[11px] font-[700] capitalize">
                                                             {tag}
                                                         </span>
                                                     ))}
                                                     {booking.original?.user?.mobile && (
                                                         <a
                                                             href={`tel:${booking.original.user.mobile}`}
-                                                            className="inline-flex items-center gap-1 bg-gray-50 hover:bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full text-[11px] font-[600] transition-colors"
+                                                            className="inline-flex items-center gap-1 bg-white border border-[#E5E0D8] hover:border-[#D96C00] hover:text-[#D96C00] text-[#8F6F50] px-2.5 py-0.5 rounded-full text-[11px] font-[700] transition-colors"
                                                         >
                                                             <Phone size={10} /> Call
                                                         </a>
@@ -667,17 +659,17 @@ const Bookings = () => {
 
                                             {/* Right Container */}
                                             <div className="flex sm:flex-col justify-between items-center sm:items-end sm:py-0.5 w-full sm:w-auto mt-2 sm:mt-0 gap-2">
-                                                <span className={`${getStatusStyle(booking.status)} px-2.5 py-0.5 rounded-full text-[10px] font-[600]`}>
+                                                <span className={`${getStatusStyle(booking.status)} px-2.5 py-0.5 rounded-full text-[10px] font-[700]`}>
                                                     {booking.status}
                                                 </span>
                                                 <div className="flex items-center gap-1.5 sm:mt-auto">
-                                                    <span className="text-[16px] font-[700] text-[#1A181B]">₹{booking.price}</span>
+                                                    <span className="text-[16px] font-[700] text-[#3B2A1A]">₹{booking.price}</span>
                                                     <button
                                                         onClick={() => {
                                                             setSelectedBooking(booking)
                                                             setIsDrawerOpen(true)
                                                         }}
-                                                        className="text-gray-400 hover:text-gray-600 transition-colors ml-1"
+                                                        className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors ml-1"
                                                         title="View details"
                                                     >
                                                         <Eye size={18} strokeWidth={2} />
@@ -687,14 +679,14 @@ const Bookings = () => {
                                                     <div className="flex items-center gap-1.5">
                                                         <button
                                                             onClick={() => handleOpenConfirm(booking, 'Approve')}
-                                                            className="inline-flex items-center gap-1 bg-[#DCFCE7] hover:bg-[#BBF7D0] text-[#16A34A] px-2 py-1 rounded-md text-[11px] font-[600] transition-colors"
+                                                            className="inline-flex items-center gap-1 bg-white border border-[#12B76A] hover:bg-[#12B76A] hover:text-white text-[#12B76A] px-2.5 py-1 rounded-full text-[11px] font-[700] transition-colors"
                                                             title="Approve"
                                                         >
                                                             <CheckCircle2 size={12} strokeWidth={2.5} /> Approve
                                                         </button>
                                                         <button
                                                             onClick={() => handleOpenConfirm(booking, 'Reject')}
-                                                            className="inline-flex items-center gap-1 bg-[#FEE2E2] hover:bg-[#FECACA] text-[#DC2626] px-2 py-1 rounded-md text-[11px] font-[600] transition-colors"
+                                                            className="inline-flex items-center gap-1 bg-white border border-[#F04438] hover:bg-[#F04438] hover:text-white text-[#F04438] px-2.5 py-1 rounded-full text-[11px] font-[700] transition-colors"
                                                             title="Reject"
                                                         >
                                                             <XCircle size={12} strokeWidth={2.5} /> Reject
@@ -710,33 +702,33 @@ const Bookings = () => {
                     </div>
 
                     {/* Upcoming Events */}
-                    <div className="bg-white p-5 rounded-[16px] border border-gray-200">
+                    <div className="bg-white p-5 rounded-[24px] border border-[#E5E0D8]">
                         <div className="mb-4">
-                            <h2 className="text-[16px] font-[600] text-[#1A181B] mb-0.5">Upcoming Events</h2>
-                            <p className="text-[13px] text-[#71717A]">{String(upcomingEvents.length).padStart(2, '0')} confirmed upcoming bookings</p>
+                            <h2 className="text-[16px] font-[700] text-[#3B2A1A] mb-0.5">Upcoming Events</h2>
+                            <p className="text-[13px] text-[#8F6F50]">{String(upcomingEvents.length).padStart(2, '0')} confirmed upcoming bookings</p>
                         </div>
                         {upcomingEvents.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center py-10 text-center border border-dashed border-gray-200 rounded-[12px]">
-                                <CalendarX2 size={32} className="text-gray-300 mb-2" strokeWidth={1.5} />
-                                <p className="text-[14px] font-[600] text-[#1A181B]">No upcoming events</p>
-                                <p className="text-[12px] text-[#71717A] mt-0.5">Confirmed bookings for the days ahead will show up here.</p>
+                            <div className="flex flex-col items-center justify-center py-10 text-center border border-dashed border-[#E5E0D8] rounded-[20px]">
+                                <CalendarX2 size={32} className="text-[#D0D5DD] mb-2" strokeWidth={1.5} />
+                                <p className="text-[14px] font-[700] text-[#3B2A1A]">No upcoming events</p>
+                                <p className="text-[12px] text-[#8F6F50] mt-0.5">Confirmed bookings for the days ahead will show up here.</p>
                             </div>
                         ) : (
                         <div className="space-y-3">
                             {upcomingEvents.map((booking, i) => (
-                                <div key={i} className="flex flex-col sm:flex-row justify-between p-4 border border-gray-200 rounded-[12px] bg-white gap-3 sm:gap-0">
+                                <div key={i} className="flex flex-col sm:flex-row justify-between p-4 border border-[#E5E0D8] rounded-[20px] bg-white gap-3 sm:gap-0">
                                     {/* Left Container */}
                                     <div className="flex flex-col">
-                                        <span className="text-[12px] font-[500] text-[#A1A1AA] mb-0.5">{booking.id}</span>
-                                        <span className="text-[15px] font-[600] text-[#1A181B] mb-0.5">{booking.name}</span>
-                                        <div className="text-[13px] text-[#71717A] mb-2.5 flex items-center gap-1.5">
-                                            <span className="font-[600] text-[#1A181B]">{booking.type}</span>
-                                            <span className="text-gray-300">&#8226;</span>
+                                        <span className="text-[12px] font-[500] text-[#8F6F50] mb-0.5">{booking.id}</span>
+                                        <span className="text-[15px] font-[700] text-[#3B2A1A] mb-0.5">{booking.name}</span>
+                                        <div className="text-[13px] text-[#8F6F50] mb-2.5 flex items-center gap-1.5">
+                                            <span className="font-[700] text-[#3B2A1A]">{booking.type}</span>
+                                            <span className="text-[#D0D5DD]">&#8226;</span>
                                             <span>{booking.guests}</span>
                                         </div>
                                         <div className="flex flex-wrap gap-2">
                                             {booking.tags.map((tag, idx) => (
-                                                <span key={idx} className="bg-[#FDF4FF] text-[#C026D3] px-2.5 py-0.5 rounded-full text-[11px] font-[600]">
+                                                <span key={idx} className="bg-white border border-[#D96C00] text-[#D96C00] px-2.5 py-0.5 rounded-full text-[11px] font-[700]">
                                                     {tag}
                                                 </span>
                                             ))}
@@ -746,20 +738,20 @@ const Bookings = () => {
                                     {/* Right Container */}
                                     <div className="flex sm:flex-col justify-between items-center sm:items-end sm:py-0.5 w-full sm:w-auto mt-2 sm:mt-0">
                                         <div className="flex flex-col items-start sm:items-end gap-1 sm:gap-1.5">
-                                            <span className="bg-[#DCFCE7] text-[#16A34A] px-2.5 py-0.5 rounded-full text-[10px] font-[600]">
+                                            <span className="bg-white border border-[#12B76A] text-[#12B76A] px-2.5 py-0.5 rounded-full text-[10px] font-[700]">
                                                 {booking.status}
                                             </span>
-                                            <span className="text-[12px] text-[#71717A] font-[400] hidden sm:block">{booking.date} {booking.time}</span>
+                                            <span className="text-[12px] text-[#8F6F50] font-[400] hidden sm:block">{booking.date} {booking.time}</span>
                                         </div>
-                                        <span className="text-[12px] text-[#71717A] font-[400] sm:hidden">{booking.date} {booking.time}</span>
+                                        <span className="text-[12px] text-[#8F6F50] font-[400] sm:hidden">{booking.date} {booking.time}</span>
                                         <div className="flex items-center gap-1.5 sm:mt-auto sm:pb-0.5">
-                                            <span className="text-[16px] font-[700] text-[#1A181B]">₹{booking.price}</span>
+                                            <span className="text-[16px] font-[700] text-[#3B2A1A]">₹{booking.price}</span>
                                             <button
                                                 onClick={() => {
                                                     setSelectedBooking(booking)
                                                     setIsDrawerOpen(true)
                                                 }}
-                                                className="text-gray-400 hover:text-gray-600 transition-colors ml-1"
+                                                className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors ml-1"
                                             >
                                                 <Eye size={18} strokeWidth={2} />
                                             </button>
@@ -775,18 +767,18 @@ const Bookings = () => {
 
 
             {/* Navigation Bar */}
-            <div className="bg-[#EAEAEA] p-1 rounded-full mb-4 flex overflow-x-auto no-scrollbar shrink-0">
+            <div className="mb-4 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
                 {navItems.map((item) => (
                     <button
                         key={item.name}
                         onClick={() => setActiveTab(item.name)}
-                        className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-[14px] font-[700] whitespace-nowrap transition-all flex-1 justify-center
+                        className={`flex items-center gap-2 px-5 py-2 rounded-full border text-[13px] font-[700] whitespace-nowrap transition-all justify-center
                             ${activeTab === item.name
-                                ? 'bg-white text-[#F97316] shadow-sm'
-                                : 'text-gray-500 hover:bg-gray-200'
+                                ? 'border-[#D96C00] text-[#D96C00] bg-white'
+                                : 'border-transparent text-[#8F6F50] hover:text-[#3B2A1A]'
                             }`}
                     >
-                        <item.icon size={18} />
+                        <item.icon size={16} />
                         {item.name}
                     </button>
                 ))}
@@ -795,13 +787,13 @@ const Bookings = () => {
             {/* Content Area */}
             {activeTab === 'Bookings' && (
                 <div className="sticky top-0 z-10 animate-in fade-in duration-300" style={{ height: 'calc(100vh - 80px)' }}>
-                    <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm h-full flex flex-col">
+                    <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-5 h-full flex flex-col">
                         <div className="mb-3 flex-shrink-0 flex items-center justify-between">
                             <div>
-                                <h2 className="text-[18px] font-[700] text-[#1A181B]">All Bookings</h2>
-                                <p className="text-[13px] text-gray-500 font-[500]">Manage and approve booking requests</p>
+                                <h2 className="text-[18px] font-[700] text-[#3B2A1A]">All Bookings</h2>
+                                <p className="text-[13px] text-[#8F6F50] font-[500]">Manage and approve booking requests</p>
                             </div>
-                            <span className="text-[13px] text-gray-400 font-[500]">{(() => { const n = bookingsTableData.filter(b => filter === 'All' || b.status === filter).length; return `${n} ${n === 1 ? 'booking' : 'bookings'}` })()}</span>
+                            <span className="text-[13px] text-[#8F6F50] font-[500]">{(() => { const n = bookingsTableData.filter(b => filter === 'All' || b.status === filter).length; return `${n} ${n === 1 ? 'booking' : 'bookings'}` })()}</span>
                         </div>
 
                         <div className="flex gap-2 mb-3 flex-shrink-0">
@@ -813,10 +805,10 @@ const Bookings = () => {
                                 <button
                                     key={tab.label}
                                     onClick={() => setFilter(tab.label)}
-                                    className={`px-5 py-2 rounded-full text-[14px] font-[700] border transition-all
+                                    className={`px-4 py-1.5 rounded-full text-[13px] font-[700] border transition-all
                                         ${filter === tab.label
-                                            ? 'border-[#702083] text-[#702083] bg-white'
-                                            : 'border-gray-200 text-gray-500 bg-white hover:bg-gray-50'
+                                            ? 'border-[#D96C00] text-[#D96C00] bg-white'
+                                            : 'border-transparent text-[#8F6F50] bg-white hover:text-[#3B2A1A]'
                                         }`}
                                 >
                                     {tab.label} ({String(tab.count).padStart(2, '0')})
@@ -832,14 +824,14 @@ const Bookings = () => {
                                 // doesn't claim the rest of the page height with
                                 // a giant blank area below.
                                 return (
-                                    <div className="flex-shrink-0 flex flex-col items-center justify-center py-12 px-6 text-center border border-dashed border-gray-200 rounded-[12px]">
-                                        <CalendarX2 size={32} className="text-gray-300 mb-2" strokeWidth={1.5} />
-                                        <p className="text-[14px] font-[600] text-[#1A181B]">
+                                    <div className="flex-shrink-0 flex flex-col items-center justify-center py-12 px-6 text-center border border-dashed border-[#E5E0D8] rounded-[20px]">
+                                        <CalendarX2 size={32} className="text-[#D0D5DD] mb-2" strokeWidth={1.5} />
+                                        <p className="text-[14px] font-[700] text-[#3B2A1A]">
                                             {bookingsTableData.length === 0
                                                 ? 'No bookings yet'
                                                 : `No ${filter.toLowerCase()} bookings`}
                                         </p>
-                                        <p className="text-[12px] text-[#71717A] mt-0.5">
+                                        <p className="text-[12px] text-[#8F6F50] mt-0.5">
                                             {bookingsTableData.length === 0
                                                 ? 'New booking requests from customers will appear here.'
                                                 : `Bookings with status "${filter}" will show up here.`}
@@ -848,43 +840,43 @@ const Bookings = () => {
                                 );
                             }
                             return (
-                        <div className="rounded-xl border border-gray-200 shadow-sm flex-1 min-h-0 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                        <div className="rounded-[24px] border border-[#E5E0D8] flex-1 min-h-0 overflow-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                             <table className="w-full text-left border-collapse">
-                                <thead className="bg-[#EAEAEA] border-b border-gray-100 sticky top-0 z-10">
+                                <thead className="bg-white border-b border-dashed border-[#E5E0D8] sticky top-0 z-10">
                                     <tr>
-                                        <th className="px-6 py-4 text-[12px] font-[700] text-[#4B5563] uppercase tracking-wider">ID</th>
-                                        <th className="px-6 py-4 text-[12px] font-[700] text-[#4B5563] uppercase tracking-wider">Customer Name</th>
-                                        <th className="px-6 py-4 text-[12px] font-[700] text-[#4B5563] uppercase tracking-wider">Date & Time</th>
-                                        <th className="px-6 py-4 text-[12px] font-[700] text-[#4B5563] uppercase tracking-wider">Guests</th>
-                                        <th className="px-6 py-4 text-[12px] font-[700] text-[#4B5563] uppercase tracking-wider">Type</th>
-                                        <th className="px-6 py-4 text-[12px] font-[700] text-[#4B5563] uppercase tracking-wider">Amount</th>
-                                        <th className="px-6 py-4 text-[12px] font-[700] text-[#4B5563] uppercase tracking-wider">Status</th>
-                                        <th className="px-6 py-4 text-[12px] font-[700] text-[#4B5563] uppercase tracking-wider text-center">Action</th>
+                                        <th className="px-6 py-4 text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide">ID</th>
+                                        <th className="px-6 py-4 text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide">Customer Name</th>
+                                        <th className="px-6 py-4 text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide">Date & Time</th>
+                                        <th className="px-6 py-4 text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide">Guests</th>
+                                        <th className="px-6 py-4 text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide">Type</th>
+                                        <th className="px-6 py-4 text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide">Amount</th>
+                                        <th className="px-6 py-4 text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide">Status</th>
+                                        <th className="px-6 py-4 text-[11px] font-[700] text-[#8F6F50] uppercase tracking-wide text-center">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-100">
+                                <tbody className="divide-y divide-[#EFE9E0]">
                                     {filteredBookings
                                         .map((booking, index) => (
-                                            <tr key={index} className="hover:bg-gray-50/50 transition-colors">
-                                                <td className="px-6 py-4 text-[14px] font-[700] text-[#1A181B]">{booking.id}</td>
-                                                <td className="px-6 py-4 text-[14px] font-[700] text-[#1A181B]">{booking.name}</td>
+                                            <tr key={index} className="hover:shadow-[inset_3px_0_0_#FE8301] transition-colors">
+                                                <td className="px-6 py-4 text-[14px] font-[700] text-[#3B2A1A]">{booking.id}</td>
+                                                <td className="px-6 py-4 text-[14px] font-[700] text-[#3B2A1A]">{booking.name}</td>
                                                 <td className="px-6 py-4">
-                                                    <div className="text-[14px] font-[700] text-[#1A181B]">{booking.date}</div>
-                                                    <div className="text-[12px] text-gray-400">{booking.time}</div>
+                                                    <div className="text-[14px] font-[700] text-[#3B2A1A]">{booking.date}</div>
+                                                    <div className="text-[12px] text-[#8F6F50]">{booking.time}</div>
                                                 </td>
-                                                <td className="px-6 py-4 text-[14px] text-gray-600 font-[500]">{booking.guests}</td>
+                                                <td className="px-6 py-4 text-[14px] text-[#8F6F50] font-[500]">{booking.guests}</td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex gap-2">
                                                         {booking.tags.map((tag, i) => (
-                                                            <span key={i} className={`text-[10px] px-2 py-0.5 rounded-full font-[600] ${getTagStyle(tag)}`}>
+                                                            <span key={i} className={`text-[10px] px-2 py-0.5 rounded-full font-[700] ${getTagStyle(tag)}`}>
                                                                 {tag}
                                                             </span>
                                                         ))}
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 text-[14px] font-[500] text-gray-600">₹{booking.amount}</td>
+                                                <td className="px-6 py-4 text-[14px] font-[500] text-[#8F6F50]">₹{booking.amount}</td>
                                                 <td className="px-6 py-4">
-                                                    <span className={`text-[12px] px-3 py-1 rounded-full font-[700] ${getStatusStyle(booking.status)}`}>
+                                                    <span className={`text-[11px] px-3 py-1 rounded-full font-[700] ${getStatusStyle(booking.status)}`}>
                                                         {booking.status}
                                                     </span>
                                                 </td>
@@ -895,7 +887,7 @@ const Bookings = () => {
                                                                 setSelectedBooking(booking)
                                                                 setIsDrawerOpen(true)
                                                             }}
-                                                            className="text-gray-500 hover:text-gray-700 transition-colors"
+                                                            className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors"
                                                             title="View Details"
                                                         >
                                                             <Eye size={18} />
@@ -904,14 +896,14 @@ const Bookings = () => {
                                                             <>
                                                                 <button
                                                                     onClick={() => handleOpenConfirm(booking, 'Approve')}
-                                                                    className="text-[#22C55E] hover:text-green-700 transition-colors"
+                                                                    className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#12B76A] hover:border-[#12B76A] transition-colors"
                                                                     title="Approve"
                                                                 >
                                                                     <CheckCircle2 size={18} strokeWidth={2.5} />
                                                                 </button>
                                                                 <button
                                                                     onClick={() => handleOpenConfirm(booking, 'Reject')}
-                                                                    className="text-[#EF4444] hover:text-red-700 transition-colors"
+                                                                    className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#F04438] hover:border-[#F04438] transition-colors"
                                                                     title="Reject"
                                                                 >
                                                                     <XCircle size={18} strokeWidth={2.5} />
@@ -929,12 +921,12 @@ const Bookings = () => {
                         })()}
 
                         {/* Footer — sticky at bottom */}
-                        <div className="flex items-center justify-between pt-3 mt-2 border-t border-gray-100 flex-shrink-0">
-                            <span className="text-[13px] text-gray-500 font-[500]">
+                        <div className="flex items-center justify-between pt-3 mt-2 border-t border-[#EFE9E0] flex-shrink-0">
+                            <span className="text-[13px] text-[#8F6F50] font-[500]">
                                 Showing {bookingsTableData.filter(b => filter === 'All' || b.status === filter).length} of {bookingsTableData.length} bookings
                             </span>
                             <div className="flex items-center gap-4">
-                                <span className="text-[13px] text-gray-400 font-[500]">
+                                <span className="text-[13px] text-[#8F6F50] font-[500]">
                                     {bookingsTableData.filter(b => b.status === 'Pending').length} pending · {bookingsTableData.filter(b => b.status === 'Confirmed').length} confirmed
                                 </span>
                             </div>
@@ -947,20 +939,20 @@ const Bookings = () => {
                 // Event Types Layout
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 mb-8">
                     {/* Event Types Container */}
-                    <div className="bg-white rounded-2xl border border-gray-100 p-8 shadow-sm">
+                    <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-8">
                         {/* Header with Title & Add Button */}
                         <div className="mb-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div>
-                                <h2 className="text-[20px] font-[700] text-[#1A181B] mb-1">Event Type Management</h2>
-                                <p className="text-[14px] text-[#645E66] font-[500]">Create and manage different types of events your venue can host</p>
+                                <h2 className="text-[20px] font-[700] text-[#3B2A1A] mb-1">Event Type Management</h2>
+                                <p className="text-[14px] text-[#8F6F50] font-[500]">Create and manage different types of events your venue can host</p>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setIsBulkAddEventTypeOpen(true)}
-                                    className="flex items-center gap-2 bg-white text-[#FE8301] border border-[#FE8301] px-5 py-3 rounded-[12px] font-[700] hover:bg-[#FFF3E6] transition-colors"
+                                    className="flex items-center gap-2 bg-white text-[#D96C00] border border-[#D96C00] px-5 py-2 rounded-full text-[13px] font-[700] hover:bg-white transition-colors"
                                     title="Roster many event types in one upload"
                                 >
-                                    <Upload size={20} />
+                                    <Upload size={16} />
                                     Bulk Add
                                 </button>
                                 <button
@@ -968,16 +960,16 @@ const Bookings = () => {
                                         setEditingEventType(null)
                                         setIsAddEventTypeModalOpen(true)
                                     }}
-                                    className="flex items-center gap-2 bg-[#FE8301] text-white px-6 py-3 rounded-[12px] font-[700] hover:bg-[#e07400] transition-colors shadow-sm"
+                                    className="flex items-center gap-2 bg-[#FE8301] text-white px-5 py-2 rounded-full text-[13px] font-[700] hover:bg-[#D96C00] transition-colors"
                                 >
-                                    <Plus size={22} strokeWidth={3} />
+                                    <Plus size={16} strokeWidth={2.5} />
                                     Add Event Type
                                 </button>
                             </div>
                         </div>
 
                         {/* Existing Event Types Sub-header */}
-                        <h3 className="text-[16px] font-[700] text-[#1A181B] mt-10 mb-6">Existing Event Types ({eventTypesData.length})</h3>
+                        <h3 className="text-[16px] font-[700] text-[#3B2A1A] mt-10 mb-6">Existing Event Types ({eventTypesData.length})</h3>
 
                         {/* Event Type Cards */}
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -995,10 +987,10 @@ const Bookings = () => {
                                 <div
                                     key={event.id}
                                     style={{ borderLeftColor: accent }}
-                                    className={`bg-white border border-gray-100 rounded-[16px] p-4 border-l-[6px] shadow-sm hover:shadow-md transition-all flex items-center justify-between group ${!event.status ? 'opacity-60' : ''}`}
+                                    className={`bg-white border border-[#E5E0D8] rounded-[24px] p-4 border-l-[6px] transition-all flex items-center justify-between group ${!event.status ? 'opacity-60' : ''}`}
                                 >
                                     <div className="flex items-center gap-4">
-                                        <div className="w-[48px] h-[48px] bg-[#F8F9FA] rounded-[12px] flex items-center justify-center">
+                                        <div className="w-[48px] h-[48px] bg-white border border-[#EFE9E0] rounded-[20px] flex items-center justify-center">
                                             {isImagePath ? (
                                                 <img
                                                     src={rawIcon.startsWith('/uploads/') ? `${BACKEND_URL}${rawIcon}` : rawIcon}
@@ -1011,7 +1003,7 @@ const Bookings = () => {
                                                 {rawIcon && !isImagePath ? rawIcon : '🎂'}
                                             </span>
                                         </div>
-                                        <h3 className="text-[15px] font-[700] text-[#1A181B] whitespace-nowrap overflow-hidden text-ellipsis max-w-[150px]">{event.title}</h3>
+                                        <h3 className="text-[15px] font-[700] text-[#3B2A1A] whitespace-nowrap overflow-hidden text-ellipsis max-w-[150px]">{event.title}</h3>
                                     </div>
 
                                     <div className="flex items-center gap-3">
@@ -1022,7 +1014,7 @@ const Bookings = () => {
                                             }}
                                             aria-label={`Edit event type ${event.title}`}
                                             title="Edit event type"
-                                            className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors">
+                                            className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors">
                                             <Edit2 size={20} />
                                         </button>
                                         <button
@@ -1033,7 +1025,7 @@ const Bookings = () => {
                                             }}
                                             aria-label={`Delete event type ${event.title}`}
                                             title="Delete event type"
-                                            className="p-1.5 text-gray-400 hover:text-red-500 transition-colors">
+                                            className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#F04438] hover:text-[#F04438] transition-colors">
                                             <Trash2 size={20} />
                                         </button>
                                         
@@ -1048,9 +1040,9 @@ const Bookings = () => {
                                             aria-checked={!!event.status}
                                             aria-label={`${event.title} is ${event.status ? 'active' : 'inactive'}`}
                                             title={event.status ? 'Deactivate event type' : 'Activate event type'}
-                                            className={`relative w-[44px] h-[24px] rounded-full transition-colors duration-200 focus:outline-none ml-1 ${event.status ? 'bg-[#34C759]' : 'bg-gray-200'}`}
+                                            className={`relative w-[44px] h-[24px] rounded-full transition-colors duration-200 focus:outline-none ml-1 ${event.status ? 'bg-[#FE8301]' : 'bg-[#D0D5DD]'}`}
                                         >
-                                            <div className={`absolute top-[2px] left-[2px] bg-white w-[20px] h-[20px] rounded-full transition-transform duration-200 shadow-sm ${event.status ? 'translate-x-[20px]' : ''}`} />
+                                            <div className={`absolute top-[2px] left-[2px] bg-white w-[20px] h-[20px] rounded-full transition-transform duration-200 ${event.status ? 'translate-x-[20px]' : ''}`} />
                                         </button>
                                     </div>
                                 </div>
@@ -1065,17 +1057,17 @@ const Bookings = () => {
                 // Packages Layout
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 mb-8">
                     {/* Packages Container */}
-                    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                    <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-6">
                         {/* Header with Title & Create Button */}
                         <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div>
-                                <h2 className="text-[20px] font-[700] text-[#1A181B]">Combo Package Management</h2>
-                                <p className="text-[14px] text-gray-500 font-[500]">Create and manage combo packages for events</p>
+                                <h2 className="text-[20px] font-[700] text-[#3B2A1A]">Combo Package Management</h2>
+                                <p className="text-[14px] text-[#8F6F50] font-[500]">Create and manage combo packages for events</p>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setIsBulkAddPackageOpen(true)}
-                                    className="flex items-center gap-2 bg-white text-[#F97316] border border-[#F97316] px-4 py-2.5 rounded-xl font-[600] hover:bg-[#FFF3E6] transition-colors"
+                                    className="flex items-center gap-2 bg-white text-[#D96C00] border border-[#D96C00] px-5 py-2 rounded-full text-[13px] font-[700] hover:bg-white transition-colors"
                                     title="Add many packages in one upload"
                                 >
                                     <Upload size={18} />
@@ -1083,7 +1075,7 @@ const Bookings = () => {
                                 </button>
                                 <button
                                     onClick={() => setIsAddPackageModalOpen(true)}
-                                    className="flex items-center gap-2 bg-[#F97316] text-white px-5 py-2.5 rounded-xl font-[600] hover:bg-[#EA580C] transition-colors shadow-sm"
+                                    className="flex items-center gap-2 bg-[#FE8301] text-white px-5 py-2 rounded-full text-[13px] font-[700] hover:bg-[#D96C00] transition-colors"
                                 >
                                     <Plus size={20} />
                                     Create Package
@@ -1092,7 +1084,7 @@ const Bookings = () => {
                         </div>
 
                         {/* Existing Packages Sub-header */}
-                        <h3 className="text-[16px] font-[700] text-[#1A181B] mb-4">Existing Packages ({allPackages.length})</h3>
+                        <h3 className="text-[16px] font-[700] text-[#3B2A1A] mb-4">Existing Packages ({allPackages.length})</h3>
 
                         {/* Package Cards */}
                         <div className="space-y-4">
@@ -1112,11 +1104,11 @@ const Bookings = () => {
                                 else if (lowerName.includes('non-veg') || lowerName.includes('non veg')) pkgEmoji = '🍗';
                                 else if (lowerName.includes('veg')) pkgEmoji = '🥗';
                                 return (
-                                <div key={pkg._id || pkg.id || index} className={`bg-white border border-gray-200 rounded-xl hover:shadow-md transition-shadow flex flex-col ${!pkg.status ? 'opacity-60' : ''}`}>
+                                <div key={pkg._id || pkg.id || index} className={`bg-white border border-[#E5E0D8] rounded-[24px] flex flex-col ${!pkg.status ? 'opacity-60' : ''}`}>
                                     {/* Card Header Section */}
                                     <div className="p-5 flex flex-col md:flex-row items-center justify-between gap-4">
                                         <div className="flex items-center gap-4 w-full md:w-auto">
-                                            <div className="bg-gray-100 p-3 rounded-xl text-gray-500 w-[48px] h-[48px] flex items-center justify-center">
+                                            <div className="bg-white border border-[#EFE9E0] p-3 rounded-[20px] text-[#8F6F50] w-[48px] h-[48px] flex items-center justify-center">
                                                 {pkgEmoji ? (
                                                     <span className="text-[22px] leading-none">{pkgEmoji}</span>
                                                 ) : (
@@ -1125,16 +1117,16 @@ const Bookings = () => {
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-3 mb-1">
-                                                    <h3 className="text-[16px] font-[700] text-[#1A181B]">{pkg.name}</h3>
-                                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${pkg.badgeColor}`}>
+                                                    <h3 className="text-[16px] font-[700] text-[#3B2A1A]">{pkg.name}</h3>
+                                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-[700] border border-current !bg-white ${pkg.badgeColor}`}>
                                                         {pkg.badge}
                                                     </span>
                                                 </div>
-                                                <div className="flex items-center gap-4 text-[13px] text-gray-500">
-                                                    <span className="font-semibold text-gray-600">{typeof pkg.price === 'number' ? `₹${pkg.price}/person` : pkg.price}</span>
-                                                    <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                                <div className="flex items-center gap-4 text-[13px] text-[#8F6F50]">
+                                                    <span className="font-[700] text-[#8F6F50]">{typeof pkg.price === 'number' ? `₹${pkg.price}/person` : pkg.price}</span>
+                                                    <span className="w-1 h-1 bg-[#D0D5DD] rounded-full"></span>
                                                     <span>Min: {pkg.minPeople} people</span>
-                                                    <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                                    <span className="w-1 h-1 bg-[#D0D5DD] rounded-full"></span>
                                                     <span>Max: {pkg.maxPeople} people</span>
                                                 </div>
                                             </div>
@@ -1143,7 +1135,7 @@ const Bookings = () => {
                                         <div className="flex items-center gap-4 self-end md:self-center">
                                             <button
                                                 onClick={() => setExpandedPackageId(expandedPackageId === pkg.id ? null : pkg.id)}
-                                                className="text-gray-400 hover:text-gray-600 transition-colors">
+                                                className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors">
                                                 <ChevronDown size={20} className={`transition-transform duration-200 ${expandedPackageId === pkg.id ? 'rotate-180' : ''}`} />
                                             </button>
                                             <button
@@ -1153,7 +1145,7 @@ const Bookings = () => {
                                                 }}
                                                 aria-label={`Edit package ${pkg.name}`}
                                                 title="Edit package"
-                                                className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors">
+                                                className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors">
                                                 <Edit2 size={18} />
                                             </button>
                                             <button
@@ -1164,7 +1156,7 @@ const Bookings = () => {
                                                 }}
                                                 aria-label={`Delete package ${pkg.name}`}
                                                 title="Delete package"
-                                                className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-red-500 transition-colors">
+                                                className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#F04438] hover:text-[#F04438] transition-colors">
                                                 <Trash2 size={18} />
                                             </button>
                                             <div
@@ -1173,33 +1165,33 @@ const Bookings = () => {
                                                     setPackageConfirmAction(pkg.status ? 'deactivate' : 'activate')
                                                     setIsPackageConfirmModalOpen(true)
                                                 }}
-                                                className={`w-12 h-6 bg-[#22C55E] rounded-full relative cursor-pointer transition-colors ${pkg.status ? 'bg-[#22C55E]' : 'bg-gray-300'}`}>
-                                                <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm transition-all ${pkg.status ? 'right-1' : 'left-1'}`}></div>
+                                                className={`w-12 h-6 rounded-full relative cursor-pointer transition-colors ${pkg.status ? 'bg-[#FE8301]' : 'bg-[#D0D5DD]'}`}>
+                                                <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${pkg.status ? 'right-1' : 'left-1'}`}></div>
                                             </div>
                                         </div>
                                     </div>
 
                                     {/* Card Expanded Content */}
                                     {expandedPackageId === pkg.id && (
-                                        <div className="px-5 pb-5 pt-2 border-t border-gray-100 animate-in slide-in-from-top-2 duration-200">
-                                            <p className="text-[14px] text-gray-500 font-medium mb-6">{pkg.description}</p>
+                                        <div className="px-5 pb-5 pt-2 border-t border-[#EFE9E0] animate-in slide-in-from-top-2 duration-200">
+                                            <p className="text-[14px] text-[#8F6F50] font-medium mb-6">{pkg.description}</p>
 
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 mb-6">
                                                 {/* Left Column */}
                                                 <div>
                                                     <div className="mb-6">
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Starters ({pkg.starters?.length || 0})</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Starters ({pkg.starters?.length || 0})</h4>
                                                         <ul className="list-disc pl-5 space-y-1">
                                                             {pkg.starters?.map((item, i) => (
-                                                                <li key={i} className="text-[13px] text-gray-500">{item.name}</li>
+                                                                <li key={i} className="text-[13px] text-[#8F6F50]">{item.name}</li>
                                                             ))}
                                                         </ul>
                                                     </div>
                                                     <div>
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Desserts ({pkg.desserts?.length || 0})</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Desserts ({pkg.desserts?.length || 0})</h4>
                                                         <ul className="list-disc pl-5 space-y-1">
                                                             {pkg.desserts?.map((item, i) => (
-                                                                <li key={i} className="text-[13px] text-gray-500">{item.name}</li>
+                                                                <li key={i} className="text-[13px] text-[#8F6F50]">{item.name}</li>
                                                             ))}
                                                         </ul>
                                                     </div>
@@ -1208,18 +1200,18 @@ const Bookings = () => {
                                                 {/* Right Column */}
                                                 <div>
                                                     <div className="mb-6">
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Main Course ({pkg.mainCourse?.length || 0})</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Main Course ({pkg.mainCourse?.length || 0})</h4>
                                                         <ul className="list-disc pl-5 space-y-1">
                                                             {pkg.mainCourse?.map((item, i) => (
-                                                                <li key={i} className="text-[13px] text-gray-500">{item.name}</li>
+                                                                <li key={i} className="text-[13px] text-[#8F6F50]">{item.name}</li>
                                                             ))}
                                                         </ul>
                                                     </div>
                                                     <div>
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Drinks ({pkg.drinks?.length || 0})</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Drinks ({pkg.drinks?.length || 0})</h4>
                                                         <ul className="list-disc pl-5 space-y-1">
                                                             {pkg.drinks?.map((item, i) => (
-                                                                <li key={i} className="text-[13px] text-gray-500">{item.name}</li>
+                                                                <li key={i} className="text-[13px] text-[#8F6F50]">{item.name}</li>
                                                             ))}
                                                         </ul>
                                                     </div>
@@ -1228,10 +1220,10 @@ const Bookings = () => {
 
                                             {/* Package Features Tags */}
                                             <div>
-                                                <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Package Features</h4>
+                                                <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Package Features</h4>
                                                 <div className="flex flex-wrap gap-2">
                                                     {pkg.features?.map((feature, i) => (
-                                                        <span key={i} className="bg-[#E0F2FE] text-[#0284C7] px-3 py-1 rounded-full text-[12px] font-[600]">
+                                                        <span key={i} className="bg-white border border-[#2E90FA] text-[#2E90FA] px-3 py-1 rounded-full text-[12px] font-[700]">
                                                             {feature}
                                                         </span>
                                                     ))}
@@ -1251,17 +1243,17 @@ const Bookings = () => {
                 // Halls Layout
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 mb-8">
                     {/* Halls Container */}
-                    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                    <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-6">
                         {/* Header with Title & Add Button */}
                         <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div>
-                                <h2 className="text-[20px] font-[700] text-[#1A181B]">Hall Management</h2>
-                                <p className="text-[14px] text-gray-500 font-[500]">Complete hall setup with all configurations</p>
+                                <h2 className="text-[20px] font-[700] text-[#3B2A1A]">Hall Management</h2>
+                                <p className="text-[14px] text-[#8F6F50] font-[500]">Complete hall setup with all configurations</p>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setIsBulkAddHallOpen(true)}
-                                    className="flex items-center gap-2 bg-white text-[#F97316] border border-[#F97316] px-4 py-2.5 rounded-xl font-[600] hover:bg-[#FFF3E6] transition-colors"
+                                    className="flex items-center gap-2 bg-white text-[#D96C00] border border-[#D96C00] px-5 py-2 rounded-full text-[13px] font-[700] hover:bg-white transition-colors"
                                     title="Add many halls in one upload"
                                 >
                                     <Upload size={18} />
@@ -1272,7 +1264,7 @@ const Bookings = () => {
                                         setEditingHall(null)
                                         setIsAddHallModalOpen(true)
                                     }}
-                                    className="flex items-center gap-2 bg-[#F97316] text-white px-5 py-2.5 rounded-xl font-[600] hover:bg-[#EA580C] transition-colors shadow-sm"
+                                    className="flex items-center gap-2 bg-[#FE8301] text-white px-5 py-2 rounded-full text-[13px] font-[700] hover:bg-[#D96C00] transition-colors"
                                 >
                                     <Plus size={20} />
                                     Add New Hall
@@ -1281,12 +1273,12 @@ const Bookings = () => {
                         </div>
 
                         {/* Existing Halls Sub-header */}
-                        <h3 className="text-[16px] font-[700] text-[#1A181B] mb-4">Existing Halls ({hallsData.length})</h3>
+                        <h3 className="text-[16px] font-[700] text-[#3B2A1A] mb-4">Existing Halls ({hallsData.length})</h3>
 
                         {/* Hall Cards */}
                         <div className="space-y-4">
                             {hallsData.map((hall, index) => (
-                                <div key={hall._id || hall.id || index} className={`bg-white border border-gray-200 rounded-xl hover:shadow-md transition-shadow flex flex-col ${!hall.status ? 'opacity-60' : ''}`}>
+                                <div key={hall._id || hall.id || index} className={`bg-white border border-[#E5E0D8] rounded-[24px] flex flex-col ${!hall.status ? 'opacity-60' : ''}`}>
                                     {/* Card Header */}
                                     <div className="p-5 flex flex-col items-start gap-4 w-full">
                                         <div className="w-full flex items-start justify-between gap-4">
@@ -1299,30 +1291,30 @@ const Bookings = () => {
                                                     alt={hall.name}
                                                     loading="lazy"
                                                     onError={hideBrokenImage}
-                                                    className="w-24 h-24 rounded-lg object-cover flex-shrink-0 bg-gray-50"
+                                                    className="w-24 h-24 rounded-lg object-cover flex-shrink-0 bg-white"
                                                 />
                                             ) : (
-                                                <div className="w-24 h-24 rounded-lg bg-gray-50 flex-shrink-0" aria-hidden="true" />
+                                                <div className="w-24 h-24 rounded-lg bg-white flex-shrink-0" aria-hidden="true" />
                                             )}
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-3 mb-2 flex-wrap">
-                                                    <h3 className="text-[16px] font-[700] text-[#1A181B]">{hall.name}</h3>
+                                                    <h3 className="text-[16px] font-[700] text-[#3B2A1A]">{hall.name}</h3>
                                                     <div className="flex gap-2">
                                                         {hall.status && (
-                                                            <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#DCFCE7] text-[#16A34A]">
+                                                            <span className="text-[10px] px-2 py-0.5 rounded-full font-[700] bg-white border border-[#12B76A] text-[#12B76A]">
                                                                 Active
                                                             </span>
                                                         )}
                                                         {hall.badges && hall.badges.map((badge, i) => (
-                                                            <span key={i} className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${getBadgeStyle(badge)}`}>
+                                                            <span key={i} className={`text-[10px] px-2 py-0.5 rounded-full font-[700] border border-current !bg-white ${getBadgeStyle(badge)}`}>
                                                                 {badge}
                                                             </span>
                                                         ))}
                                                     </div>
                                                 </div>
-                                                <p className="text-[14px] text-gray-500 font-[500] mb-2">{hall.description}</p>
-                                                <div className="flex items-center gap-4 text-[13px] text-gray-500">
-                                                    <span className="font-semibold text-gray-600">{hall.price}</span>
+                                                <p className="text-[14px] text-[#8F6F50] font-[500] mb-2">{hall.description}</p>
+                                                <div className="flex items-center gap-4 text-[13px] text-[#8F6F50]">
+                                                    <span className="font-[700] text-[#8F6F50]">{hall.price}</span>
                                                     {hall.minPeople ? <span>Min: {hall.minPeople} people</span> : null}
                                                     <span>Max: {hall.maxPeople} people</span>
                                                 </div>
@@ -1330,7 +1322,7 @@ const Bookings = () => {
                                             <div className="flex items-center gap-4">
                                                 <button
                                                     onClick={() => setExpandedHallId(expandedHallId === hall.id ? null : hall.id)}
-                                                    className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors">
+                                                    className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors">
                                                     <ChevronDown size={20} className={`transition-transform duration-200 ${expandedHallId === hall.id ? 'rotate-180' : ''}`} />
                                                 </button>
                                                 <button
@@ -1340,7 +1332,7 @@ const Bookings = () => {
                                                     }}
                                                     aria-label={`Edit hall ${hall.name}`}
                                                     title="Edit hall"
-                                                    className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors">
+                                                    className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors">
                                                     <Edit2 size={18} />
                                                 </button>
                                                 <button
@@ -1351,7 +1343,7 @@ const Bookings = () => {
                                                     }}
                                                     aria-label={`Delete hall ${hall.name}`}
                                                     title="Delete hall"
-                                                    className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-red-500 transition-colors">
+                                                    className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#F04438] hover:text-[#F04438] transition-colors">
                                                     <Trash2 size={18} />
                                                 </button>
                                                 <div
@@ -1360,8 +1352,8 @@ const Bookings = () => {
                                                         setHallConfirmAction(hall.status ? 'deactivate' : 'activate')
                                                         setIsHallConfirmModalOpen(true)
                                                     }}
-                                                    className={`w-12 h-6 rounded-full relative cursor-pointer transition-colors ${hall.status ? 'bg-[#22C55E]' : 'bg-gray-300'}`}>
-                                                    <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm transition-all ${hall.status ? 'right-1' : 'left-1'}`}></div>
+                                                    className={`w-12 h-6 rounded-full relative cursor-pointer transition-colors ${hall.status ? 'bg-[#FE8301]' : 'bg-[#D0D5DD]'}`}>
+                                                    <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${hall.status ? 'right-1' : 'left-1'}`}></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -1369,36 +1361,36 @@ const Bookings = () => {
 
                                     {/* Expanded Details */}
                                     {expandedHallId === hall.id && (
-                                        <div className="px-5 pb-5 pt-2 border-t border-gray-100 animate-in slide-in-from-top-2 duration-200">
+                                        <div className="px-5 pb-5 pt-2 border-t border-[#EFE9E0] animate-in slide-in-from-top-2 duration-200">
                                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-8 mt-4">
                                                 {/* Left Column */}
                                                 <div className="space-y-6">
                                                     {/* Features */}
                                                     <div>
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Features:</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Features:</h4>
                                                         <div className="flex flex-wrap gap-2">
                                                             {hall.features?.map((f, i) => (
-                                                                <span key={i} className="bg-[#FAE8FF] text-[#D946EF] text-[12px] font-[600] px-3 py-1 rounded-full">{f}</span>
+                                                                <span key={i} className="bg-white border border-[#D96C00] text-[#D96C00] text-[12px] font-[700] px-3 py-1 rounded-full">{f}</span>
                                                             ))}
                                                         </div>
                                                     </div>
 
                                                     {/* Audio/Visual */}
                                                     <div>
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Audio/Visual:</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Audio/Visual:</h4>
                                                         <ul className="list-disc pl-5 space-y-2">
                                                             {hall.audioVisual?.map((item, i) => (
-                                                                <li key={i} className="text-[13px] text-gray-500 font-[500]">{item}</li>
+                                                                <li key={i} className="text-[13px] text-[#8F6F50] font-[500]">{item}</li>
                                                             ))}
                                                         </ul>
                                                     </div>
 
                                                     {/* Policies */}
                                                     <div>
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Policies:</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Policies:</h4>
                                                         <ul className="list-disc pl-5 space-y-2">
                                                             {hall.policies?.map((item, i) => (
-                                                                <li key={i} className="text-[13px] text-gray-500 font-[500]">{item}</li>
+                                                                <li key={i} className="text-[13px] text-[#8F6F50] font-[500]">{item}</li>
                                                             ))}
                                                         </ul>
                                                     </div>
@@ -1408,31 +1400,31 @@ const Bookings = () => {
                                                 <div className="space-y-6">
                                                     {/* Best For */}
                                                     <div>
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Best For:</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Best For:</h4>
                                                         <div className="flex flex-wrap gap-2">
                                                             {hall.bestFor?.map((b, i) => (
-                                                                <span key={i} className="bg-orange-50 text-[#F97316] px-3 py-1 rounded-full text-[12px] font-[600]">{b}</span>
+                                                                <span key={i} className="bg-white border border-[#D96C00] text-[#D96C00] px-3 py-1 rounded-full text-[12px] font-[700]">{b}</span>
                                                             ))}
                                                         </div>
                                                     </div>
 
                                                     {/* Infrastructure */}
                                                     <div>
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Infrastructure:</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Infrastructure:</h4>
                                                         <ul className="list-disc pl-5 space-y-2">
                                                             {hall.infrastructure?.map((item, i) => (
-                                                                <li key={i} className="text-[13px] text-gray-500 font-[500]">{item}</li>
+                                                                <li key={i} className="text-[13px] text-[#8F6F50] font-[500]">{item}</li>
                                                             ))}
                                                         </ul>
                                                     </div>
 
                                                     {/* Contact */}
                                                     <div>
-                                                        <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Contact:</h4>
+                                                        <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Contact:</h4>
                                                         <div className="flex flex-col gap-1">
-                                                            <span className="text-[13px] text-gray-500 font-[500]">{hall.contact?.name}</span>
-                                                            <span className="text-[13px] text-gray-500 font-[500]">{hall.contact?.phone}</span>
-                                                            <span className="text-[13px] text-gray-500 font-[500]">{hall.contact?.email}</span>
+                                                            <span className="text-[13px] text-[#8F6F50] font-[500]">{hall.contact?.name}</span>
+                                                            <span className="text-[13px] text-[#8F6F50] font-[500]">{hall.contact?.phone}</span>
+                                                            <span className="text-[13px] text-[#8F6F50] font-[500]">{hall.contact?.email}</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1440,22 +1432,22 @@ const Bookings = () => {
 
                                             {/* Images Area (Spans full width at bottom) */}
                                             <div className="mt-8">
-                                                <h4 className="text-[14px] font-[700] text-[#1A181B] mb-3">Images (Max 5 images):</h4>
+                                                <h4 className="text-[14px] font-[700] text-[#3B2A1A] mb-3">Images (Max 5 images):</h4>
                                                 <div className="flex flex-wrap gap-4">
                                                     {/* Upload Placeholder */}
-                                                    <div className="w-[180px] h-[180px] border-2 border-dashed border-gray-200 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
-                                                        <svg className="w-6 h-6 text-gray-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <div className="w-[180px] h-[180px] border-2 border-dashed border-[#E5E0D8] rounded-[20px] flex flex-col items-center justify-center cursor-pointer hover:border-[#D96C00] transition-colors">
+                                                        <svg className="w-6 h-6 text-[#8F6F50] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                                                         </svg>
-                                                        <span className="text-[12px] font-[600] text-gray-500 text-center px-4">Click to upload or drag and drop</span>
-                                                        <span className="text-[10px] text-gray-400 mt-1">Any image up to 5MB</span>
+                                                        <span className="text-[12px] font-[700] text-[#8F6F50] text-center px-4">Click to upload or drag and drop</span>
+                                                        <span className="text-[10px] text-[#8F6F50] mt-1">Any image up to 5MB</span>
                                                     </div>
 
                                                     {/* Existing Images Thumbnails */}
                                                     {hall.images?.map((img, i) => (
-                                                        <div key={i} className="w-[180px] h-[180px] rounded-xl relative group overflow-hidden">
+                                                        <div key={i} className="w-[180px] h-[180px] rounded-[20px] relative group overflow-hidden">
                                                             <img src={img} alt={`Hall image ${i + 1}`} className="w-full h-full object-cover" />
-                                                            <button className="absolute top-2 right-2 bg-white rounded-full p-1 text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                                                            <button className="absolute top-2 right-2 bg-white rounded-full p-1 text-[#8F6F50] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
                                                                 <XCircle size={16} />
                                                             </button>
                                                         </div>
@@ -1475,17 +1467,17 @@ const Bookings = () => {
                 // Decorations Layout
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 mb-8">
                     {/* Decorations Container */}
-                    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                    <div className="bg-white rounded-[24px] border border-[#E5E0D8] p-6">
                         {/* Header with Title & Add Button */}
                         <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div>
-                                <h2 className="text-[20px] font-[700] text-[#1A181B]">Decoration Package Management</h2>
-                                <p className="text-[14px] text-gray-500 font-[500]">Create and manage comprehensive decoration packages</p>
+                                <h2 className="text-[20px] font-[700] text-[#3B2A1A]">Decoration Package Management</h2>
+                                <p className="text-[14px] text-[#8F6F50] font-[500]">Create and manage comprehensive decoration packages</p>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setIsBulkAddDecorationOpen(true)}
-                                    className="flex items-center gap-2 bg-white text-[#F97316] border border-[#F97316] px-4 py-2.5 rounded-xl font-[600] hover:bg-[#FFF3E6] transition-colors"
+                                    className="flex items-center gap-2 bg-white text-[#D96C00] border border-[#D96C00] px-5 py-2 rounded-full text-[13px] font-[700] hover:bg-white transition-colors"
                                     title="Add many decoration packages in one upload"
                                 >
                                     <Upload size={18} />
@@ -1496,7 +1488,7 @@ const Bookings = () => {
                                         setEditingDecoration(null)
                                         setIsAddDecorationModalOpen(true)
                                     }}
-                                    className="flex items-center gap-2 bg-[#F97316] text-white px-5 py-2.5 rounded-xl font-[600] hover:bg-[#EA580C] transition-colors shadow-sm"
+                                    className="flex items-center gap-2 bg-[#FE8301] text-white px-5 py-2 rounded-full text-[13px] font-[700] hover:bg-[#D96C00] transition-colors"
                                 >
                                     <Plus size={20} />
                                     Add Decoration Package
@@ -1505,14 +1497,14 @@ const Bookings = () => {
                         </div>
 
                         {/* Existing Decoration Packages Sub-header */}
-                        <h3 className="text-[16px] font-[700] text-[#1A181B] mb-4">Existing Decoration Packages ({decorationsData.length})</h3>
+                        <h3 className="text-[16px] font-[700] text-[#3B2A1A] mb-4">Existing Decoration Packages ({decorationsData.length})</h3>
 
                         {/* Decoration Cards */}
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                             {decorationsData.map((deco, index) => (
-                                <div key={deco._id || deco.id || index} className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow">
+                                <div key={deco._id || deco.id || index} className="bg-white border border-[#E5E0D8] rounded-[24px] overflow-hidden">
                                     {/* Image */}
-                                    <div className="w-full h-[200px] overflow-hidden bg-gray-50">
+                                    <div className="w-full h-[200px] overflow-hidden bg-white">
                                         {getItemImage(deco) ? (
                                             <img
                                                 src={getItemImage(deco)}
@@ -1521,7 +1513,7 @@ const Bookings = () => {
                                                 onError={hideBrokenImage}
                                             />
                                         ) : (
-                                            <div className="w-full h-full bg-gray-50" aria-hidden="true" />
+                                            <div className="w-full h-full bg-white" aria-hidden="true" />
                                         )}
                                     </div>
 
@@ -1529,10 +1521,10 @@ const Bookings = () => {
                                     <div className="p-4">
                                         {/* Title Row with Actions */}
                                         <div className="flex items-center justify-between mb-2">
-                                            <h3 className="text-[15px] font-[700] text-[#1A181B] truncate" title={deco.name}>{deco.name}</h3>
+                                            <h3 className="text-[15px] font-[700] text-[#3B2A1A] truncate" title={deco.name}>{deco.name}</h3>
                                             <div className="flex items-center gap-2">
                                                 {(deco.featured || deco.isFeatured) && (
-                                                    <Star size={16} className="text-[#F59E0B] fill-[#F59E0B]" />
+                                                    <Star size={16} className="text-[#E5A100] fill-[#E5A100]" />
                                                 )}
                                                 <button
                                                     onClick={() => {
@@ -1541,7 +1533,7 @@ const Bookings = () => {
                                                     }}
                                                     aria-label={`Edit decoration ${deco.name}`}
                                                     title="Edit decoration"
-                                                    className="text-gray-400 hover:text-gray-600 transition-colors">
+                                                    className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#D96C00] hover:text-[#D96C00] transition-colors">
                                                     <Edit2 size={16} />
                                                 </button>
                                                 <button
@@ -1552,7 +1544,7 @@ const Bookings = () => {
                                                     }}
                                                     aria-label={`Delete decoration ${deco.name}`}
                                                     title="Delete decoration"
-                                                    className="text-gray-400 hover:text-red-500 transition-colors">
+                                                    className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[#E5E0D8] text-[#8F6F50] hover:border-[#F04438] hover:text-[#F04438] transition-colors">
                                                     <Trash2 size={16} />
                                                 </button>
                                                 <div
@@ -1561,24 +1553,24 @@ const Bookings = () => {
                                                         setDecorationConfirmAction(deco.isActive ? 'deactivate' : 'activate')
                                                         setIsDecorationConfirmModalOpen(true)
                                                     }}
-                                                    className={`w-10 h-5 rounded-full relative cursor-pointer transition-colors ${deco.isActive ? 'bg-[#22C55E]' : 'bg-gray-300'}`}>
-                                                    <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-all ${deco.isActive ? 'right-0.5' : 'left-0.5'}`}></div>
+                                                    className={`w-10 h-5 rounded-full relative cursor-pointer transition-colors ${deco.isActive ? 'bg-[#FE8301]' : 'bg-[#D0D5DD]'}`}>
+                                                    <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${deco.isActive ? 'right-0.5' : 'left-0.5'}`}></div>
                                                 </div>
                                             </div>
                                         </div>
 
                                         {/* Tag */}
                                         <div className="mb-2">
-                                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${deco.tagColor}`}>
+                                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-[700] border border-current !bg-white ${deco.tagColor}`}>
                                                 {deco.category || deco.tag}
                                             </span>
                                         </div>
 
                                         {/* Description */}
-                                        <p className="text-[12px] text-gray-400 mb-3 line-clamp-2">{deco.description}</p>
+                                        <p className="text-[12px] text-[#8F6F50] mb-3 line-clamp-2">{deco.description}</p>
 
                                         {/* Setup & Team */}
-                                        <div className="flex items-center gap-4 text-[12px] text-gray-500">
+                                        <div className="flex items-center gap-4 text-[12px] text-[#8F6F50]">
                                             <span>Setup: {deco.setupTime}</span>
                                             <span>Team: {deco.teamSize}</span>
                                         </div>
